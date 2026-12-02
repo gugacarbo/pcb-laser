@@ -315,7 +315,7 @@ ficou só a ideia da LSU fixa com a mesa passando por baixo.
 | Fim de curso | sensor óptico de garfo | **micro chave KW12** na cabeceira da frente |
 | Registro | esquadro + 2 pinos | só o **esquadro** |
 | Itens de compra (BOM) | 45 | 33 |
-| Filamento (estimativa) | ~190 g | ~314 g (~345 g com perda) |
+| Filamento (estimativa) | ~190 g | ~328 g (~360 g com perda) |
 
 **Como é montada:**
 
@@ -487,16 +487,21 @@ por calço e o `lsu_focus` é um parâmetro.
 
 #### 6.5.1 Adaptação do diodo 405 nm
 
-Arquivo próprio: [`cad/parts/ld405.py`](../cad/parts/ld405.py). `parts()` gera as peças,
-`beam()` dá o feixe até o polígono, e os parâmetros ficam em `LD` (`ld_x`, `ld_ped_x0`,
-`ld_off`, `lid_clear` e `ld`). A `lsu_brother.brother_parts()` chama esse arquivo e inclina as
-peças junto com a LSU.
+Arquivo próprio: [`cad/parts/ld405.py`](../cad/parts/ld405.py). `parts()` gera todas as peças
+(mecânica, fixadores e elétrica) e os furos a fazer na carcaça; `beam()` dá o feixe até o
+polígono; os parâmetros ficam em `LD`. A `lsu_brother.brother_parts()` chama esse arquivo,
+fura a carcaça e inclina tudo junto com a LSU. Os fixadores são modelados com as medidas de
+norma, e as roscas no diâmetro nominal.
 
 ![Conjunto do diodo 405 nm dentro da LSU (tampa oculta, carcaça transparente)](fotos_v2/10_diodo405_iso.png)
 
-![Vista pela ponta +X: sela, carro, pedestal e o leque passando por baixo](fotos_v2/11_diodo405_corte_lateral.png)
+![Vista explodida: pedestal, insertos, molas, carro, sela, fenda, módulo, diodo e driver](fotos_v2/13_diodo405_explodida.png)
 
-**Duas restrições definem a forma:**
+![Vista pela ponta +X: molas entre o carro e o pedestal, porca sob o piso, driver na plataforma](fotos_v2/11_diodo405_corte_lateral.png)
+
+![Vista de cima: fios do diodo até o J1 e cabo do driver saindo pelo passa-fio da parede +X](fotos_v2/14_diodo405_topo.png)
+
+**Três restrições definem a forma:**
 
 1. **A tampa está perto.** O feixe corre no plano do polígono, só ~7,3 mm abaixo da tampa. Um
    dissipador redondo comercial não cabe em volta do módulo Ø12. Por isso o dissipador é uma
@@ -504,46 +509,91 @@ peças junto com a LSU.
    e deixa 1 mm até a tampa.
 2. **O leque passa por baixo.** O leque que desce do espelho do fundo até o espelho final, e
    o próprio espelho final, ocupam a largura útil da varredura embaixo do diodo. O pedestal só
-   desce até o piso **na ponta +X**, de x = 106 até a parede, fora do leque. O carro e a sela
-   avançam em balanço por cima do leque. A ponta +X também é por onde sai o chicote do LD
-   original (Fig. 4-22).
+   desce até o piso **na ponta +X**, de x = 106 até 135 (a parede interna fica em 137,5). O
+   carro avança em balanço por cima do leque, com uma nervura de 2,5 mm por baixo, a 3,5 mm do
+   espelho final.
+3. **A janela está no piso.** O rasgo da janela vai até x = ±115. Sobre ele, o pedestal vira
+   uma ponte, e os 2 parafusos do piso ficam além dele (x = 120 e 130).
 
-**Peças (do polígono para fora):**
+O driver fica **dentro** da LSU, numa plataforma do próprio pedestal, atrás (+Y) do carro. Os
+fios até o diodo têm ~5 cm, o que é bom para modular em MHz. O cabo de saída passa por um
+passa-fio na parede +X, onde saía o flat cable do LD original. Isso substitui o "driver fora
+da LSU" da versão anterior: atrás do carro há espaço livre, fora dos leques e das lentes.
 
-| Peça | O que é | Material |
-|---|---|---|
-| `LSU_LD405_Slit` | Fenda 1 × 5 mm em chapa de 0,5 mm, presa por 2 M2 na frente da sela. É trocável: fazer várias larguras. | latão/alumínio |
-| `LSU_LD405_Heatsink` | Sela 36 × 22 × 16 com furo Ø12, sem-cabeça M3 com ponta de nylon de lado e 2 M3 por baixo | alumínio usinado |
-| `LSU_LD405_Module` + `LSU_Laser405` | Módulo comercial Ø12 × 30 com lente de vidro M9 e TO-18 405 nm prensado | comprado |
-| `LSU_LD405_Carriage_print` | Carro de mira de 4 mm sob a sela, com 3 pontos de ajuste | PETG |
-| `LSU_LD405_Pedestal_print` | Pedestal que segue o piso da LSU, com 3 insertos M3 e 2 furos oblongos no piso | PETG |
-| Driver (fora da LSU) | Corrente constante + modulação, junto à saída do chicote (+X), fios ≤ 10 cm | placa própria |
+**Lista de peças** (tudo está na BOM, [`bom_v2.md`](bom_v2.md)):
+
+| Grupo | Peça | Qtd | Observação |
+|---|---|---:|---|
+| Óptica | Diodo 405 nm TO-18 Ø5,6 (`LSU_Laser405`) | 1 | já disponível; prensado no fundo do módulo; pino do PD cortado |
+| | Carcaça de módulo Ø12 × 30 com célula M9 × 0,5 e lente de vidro 405 nm | 1 | comprar **sem** diodo; a célula rosqueada ajusta a colimação |
+| | Fenda 1 × 5 mm em chapa de 0,5 mm (22 × 18) | 1+ | trocável; fazer várias larguras |
+| Usinado | Sela de alumínio 36 × 22 × 16 | 1 | 6061; Ø12 H7 passante; M3 de lado; 2× M3 × 7 embaixo; 2× M2 × 5 na frente; chanfros 0,5 |
+| Impresso | Carro de mira 49 × 40 × 4, com nervura | 1 | PETG |
+| | Pedestal + plataforma do driver 29 × 84 × 36 | 1 | PETG; 3 bolsos de mola, 3 insertos, 2 oblongos, 4 bossas |
+| Fixação | M2 × 4 DIN 7985 | 2 | fenda → sela |
+| | Sem-cabeça M3 × 4 com ponta de nylon | 1 | trava o módulo e deixa girar |
+| | M3 × 8 DIN 7984 (cabeça baixa) | 2 | carro → sela, por baixo (rebaixo de 2,2) |
+| | M3 × 16 DIN 912 + arruela DIN 125 | 3 + 3 | pontos de mira |
+| | Mola de compressão Ø5 × 8, fio 0,5 | 3 | no bolso de 3 mm + vão de 3 mm (pré-carga de 2 mm) |
+| | Inserto M3 × 5,7 de calor (furo Ø4,0) | 3 | no pedestal |
+| | M3 × 10 DIN 912 + 2 arruelas + porca fina DIN 439 | 2 + 4 + 2 | pedestal → piso; porca por baixo, 2,5 mm acima da chapa do berço |
+| | Autoatarraxante 2,2 × 6,5 DIN 7981 | 4 | placa do driver → bossas (piloto Ø1,8) |
+| | Passa-fio de borracha para furo Ø6 | 1 | parede +X |
+| Elétrica | Placa do driver 26,5 × 40 (projeto próprio) | 1 | corrente constante + modulação; esquemático a definir (seção 5) |
+| | Componentes indicativos: MOSFET DPAK, amp. op. SOIC-8, shunt 2512, eletrolítico Ø6,3, trimpot 3296W | 1 | reserva de espaço; definir no esquemático |
+| | JST-PH 2 vias vertical (J1, diodo) e JST-XH 4 vias lateral (J2, entrada) | 1 + 1 | + terminais crimpáveis |
+| | Fio de silicone 26 AWG vermelho/preto, ~15 cm | 1 | pinos → J1 |
+| | Termo-retrátil Ø1,5 | 2 | emendas nos pinos |
+| | Cabo de 4 vias blindado (alimentação, GND, EN, MOD) | 1 | driver → eletrônica principal |
+| | Pasta térmica | — | módulo → sela |
+
+**Furos na carcaça da LSU** (já modelados): 2 de Ø3,4 no piso, em x = 120 e 130, e 1 de Ø6 na
+parede +X para o passa-fio. Furar os do piso **depois** de posicionar o pedestal na peça real:
+os oblongos dão ±2 mm em Y.
+
+**Sequência de montagem:**
+
+1. Prensar o diodo no fundo do módulo (com os pinos em curto, por ESD). Soldar os fios no LD+
+   e no LD−, pôr o termo-retrátil e cortar o pino do PD.
+2. Pasta térmica no módulo. Encaixar na sela e travar com o sem-cabeça, sem apertar demais
+   (o nylon só segura). Prender a fenda com os 2 M2.
+3. Prender a sela no carro por baixo com os 2 M3 × 8 de cabeça baixa.
+4. Pôr os 3 insertos no pedestal com o ferro de solda. Prender o pedestal no piso (M3 × 10,
+   arruelas e porca fina por baixo) **antes** do carro, porque ele cobre os parafusos.
+5. Prender a placa do driver nas bossas e passar o cabo de saída pelo passa-fio.
+6. Molas nos bolsos, carro por cima, e os 3 M3 × 16 com arruela. Ligar o J1.
 
 **Ajustes:**
 
-- **Colimação / foco do feixe:** girar a lente rosqueada do módulo.
+- **Colimação / foco do feixe:** girar a célula da lente (M9 × 0,5) com a chave nos 2 rasgos.
 - **Orientação da elipse:** soltar o sem-cabeça e girar o módulo no próprio eixo. O eixo
   rápido fica vertical, alinhado à fenda.
-- **Mira na face do polígono** (altura e inclinação): 3 parafusos M3 × 16 com molas entre o
-  carro e o pedestal, 2 atrás e 1 na frente, em push-pull com os insertos.
-- **Posição em X/Y:** furos oblongos (±2 mm) dos 2 M3 que prendem o pedestal no piso. O piso
-  precisa ser furado.
+- **Mira na face do polígono** (altura e inclinação): os 3 M3 × 16 em L. O de trás de −Y é o
+  pivô; o da frente ajusta a inclinação e o de trás de +Y ajusta o rolamento. As molas fazem o
+  contra-ponto.
+- **Posição em Y** (onde o feixe bate na face): oblongos de ±2 mm do pedestal.
 
 **Checagem:** `cad/checar.sh` tem a seção *Diodo 405 nm*, que verifica:
 
-- nenhuma interferência entre as peças do conjunto nem com a carcaça, a tampa e a óptica;
+- 28 objetos (51 sólidos), entre peças, ferragens, fios e conectores, sem interferência entre
+  si nem com a carcaça, a tampa, a óptica, a janela e o berço (insertos e autoatarraxantes no
+  plástico são permitidos);
 - folga ≥ 0,5 mm até a tampa;
 - folga ≥ 3 mm até os leques e o espelho final;
+- folga ≥ 0,5 mm entre a porca sob o piso e a chapa do berço (hoje 2,5 mm);
 - feixe livre até o polígono.
 
 **Em aberto (medir na peça):**
 
 - Posição real do bloco LD original: X, Y, altura e se o feixe é mesmo paralelo a X. A Fig. 2-24
   só mostra a vista de cima de forma esquemática, e `ld_x`/`ld_off` são estimados.
-- Folga real entre a tampa e o plano do feixe, e se há nervuras na tampa sobre o diodo.
+- Folga real entre a tampa e o plano do feixe, e se há nervuras na tampa sobre o diodo e o driver.
 - Se existe uma lente cilíndrica depois da CO lens, que precisaria ser mantida ou trocada.
 - Se o sensor BD tem filtro de IR, o que pode fazer ele não enxergar 405 nm.
-- Espaço livre no piso na ponta +X: ressaltos, parafusos e o caminho dos flat cables.
+- Espaço livre no piso na ponta +X (ressaltos, parafusos) e espessura do piso.
+- Comprimento real da célula e da lente da carcaça comprada (o modelo usa célula de 20 mm,
+  lente Ø6 e f ≈ 4 mm).
+- Dissipação do driver dentro da LSU fechada (estimar quando houver esquemático).
 
 ## 7. Software
 

@@ -325,7 +325,8 @@ def build():
     lparts, linfo = lsu_brother.brother_parts(P["scan_len"])
     lcol = dict(lsu_body=(0.22, 0.22, 0.24), steel=COL["steel"], glass=(0.55, 0.80, 0.95),
                 mirror=(0.85, 0.88, 0.92), pcb=COL["pcb"], black=COL["black"], alu=COL["alu"], beam=COL["beam"],
-                print=COL["print"], brass=(0.80, 0.65, 0.30))
+                print=COL["print"], print2=COL["print2"], brass=(0.80, 0.65, 0.30),
+                white=(0.92, 0.92, 0.88), wire_red=(0.85, 0.10, 0.10), wire_black=(0.08, 0.08, 0.08))
     z_low = None
     for nm, shp, ck, tr in lparts:
         o = B.add("G_Optics", nm, moved(shp, 0, sy, z_exit), lcol[ck], transp=tr)
@@ -429,15 +430,11 @@ def build():
         ("Inserto roscado M3 (heat-set)", "Fixação", "", 12, "colunas da LSU (6 no topo, 6 na base)"),
         ("Arruela M3 (calço de foco, sortidas)", "Fixação", "", 18, "ajuste de foco: calços sob as orelhas"),
         ("Parafuso M3x8 DIN 912", "Fixação", "", 2, "micro chave -> cabeceira"),
-        ("Parafuso M3x16 DIN 912", "Fixação", "", 3, "diodo 405: carro -> pedestal (3 pontos de mira)"),
-        ("Mola de compressão Ø5 x 8 (fio 0,5)", "Fixação", "", 3, "diodo 405: entre o carro e o pedestal"),
-        ("Inserto roscado M3 (heat-set)", "Fixação", "", 3, "diodo 405: pedestal (3 pontos de mira)"),
-        ("Parafuso M3x8 DIN 912", "Fixação", "", 2, "diodo 405: carro -> sela (rosca M3 na sela)"),
-        ("Parafuso sem cabeça M3x4 ponta de nylon", "Fixação", "", 1, "diodo 405: trava o módulo na sela (deixa girar)"),
-        ("Parafuso M2x4", "Fixação", "", 2, "diodo 405: fenda -> sela (rosca M2 na sela)"),
-        ("Parafuso M3x10 DIN 912 + porca", "Fixação", "", 2, "diodo 405: pedestal -> piso da LSU (furar o piso)"),
-        ("Driver do laser 405 nm (projeto próprio)", "Outros", "", 1,
-         "corrente constante + modulação; fora da LSU, na saída do chicote (+X), fios ≤ 10 cm"),
+        ("Pasta térmica (não condutiva)", "Outros", "", 1, "diodo 405: módulo -> sela"),
+        ("Fio de silicone 26 AWG, vermelho e preto", "Outros", "", 1, "diodo 405: ~15 cm de cada (pinos -> J1)"),
+        ("Cabo 4 vias blindado ~0,2 mm² (alimentação, GND, EN, MOD)", "Outros", "", 1,
+         "diodo 405: driver -> eletrônica principal, malha no GND do driver; comprimento conforme montagem"),
+        ("Terminais crimpáveis JST-PH e JST-XH", "Outros", "", 1, "kit; 2 PH + 4 XH"),
         ("Anel de trava Ø8 com parafuso (shaft collar)", "Transmissão", "", 2,
          "fuso, um de cada lado do 608: segura o empuxo nos dois sentidos"),
     ])

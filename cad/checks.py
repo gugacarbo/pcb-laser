@@ -235,25 +235,37 @@ def check_gaps(doc, R, gaps):
 
 
 LD_NEIGHBORS = ("LSU_Housing", "LSU_Lid", "LSU_Polygon", "LSU_PolygonMotor", "LSU_MotorPCB",
-                "LSU_Lens1", "LSU_Lens2", "LSU_BackMirror", "LSU_FinalMirror", "LSU_FlatCable_")
+                "LSU_Lens1", "LSU_Lens2", "LSU_BackMirror", "LSU_FinalMirror", "LSU_FlatCable_",
+                "LSU_Window", "LSU_Cradle", "LSU_Standoffs_", "LSU_Shims")
+# interferências de projeto: inserto de calor e autoatarraxante entram no plástico
+LD_ALLOW = (("LSU_LD405F_Insert_M3", "LSU_LD405_Pedestal_print"),
+            ("LSU_LD405F_Scr_ST2_2", "LSU_LD405_Pedestal_print"))
+LD_NUT_CLEAR = 0.5           # porca sob o piso -> chapa do berço
 
 
 LD_OPT_CLEAR = 3.0
 
 
+def _n_solids(o):
+    return max(1, len(o.Shape.Solids))
+
+
 def check_ld405(doc, R):
-    """Conjunto do diodo 405 dentro da LSU: sem interferência entre as peças dele nem com
-    a carcaça, a tampa e a óptica; folga até a tampa; feixe livre até o polígono."""
+    """Conjunto do diodo 405 (peças, ferragens e elétrica): sem interferência entre si nem
+    com a carcaça, a tampa, a óptica e o berço; folgas até a tampa, os leques e a chapa do
+    berço; feixe livre até o polígono."""
     R.sec("Diodo 405 nm (dentro da LSU)")
     ld = [o for o in doc.Objects if o.TypeId == "Part::Feature"
-          and (o.Name.startswith("LSU_LD405_") or o.Name == "LSU_Laser405")]
+          and (o.Name.startswith("LSU_LD405") or o.Name == "LSU_Laser405")]
     if not ld:
         R.warn("conjunto do diodo 405 ausente")
         return
     nb = [o for o in doc.Objects if o.TypeId == "Part::Feature" and o.Name.startswith(LD_NEIGHBORS)]
     hits = []
+    allow = lambda a, b: any((a.Name.startswith(p) and b.Name.startswith(q)) or   # noqa: E731
+                             (b.Name.startswith(p) and a.Name.startswith(q)) for p, q in LD_ALLOW)
     for a, b in itertools.combinations(ld, 2):
-        if a.Shape.BoundBox.intersect(b.Shape.BoundBox):
+        if a.Shape.BoundBox.intersect(b.Shape.BoundBox) and not allow(a, b):
             v = a.Shape.common(b.Shape).Volume
             if v > VOL_TOL:
                 hits.append(f"{a.Name} x {b.Name} = {v:.2f} mm³")
@@ -266,15 +278,20 @@ def check_ld405(doc, R):
     for h in hits:
         R.fail(h)
     if not hits:
-        R.ok(f"{len(ld)} peças sem interferência entre si nem com carcaça, tampa e óptica")
+        n = sum(_n_solids(o) for o in ld)
+        R.ok(f"{len(ld)} objetos ({n} sólidos) sem interferência entre si nem com carcaça, tampa, óptica e berço")
     lid = doc.getObject("LSU_Lid")
     if lid:
         dmin, nm = min((o.Shape.distToShape(lid.Shape)[0], o.Name) for o in ld)
         (R.ok if dmin >= 0.5 else R.fail)(f"folga até a tampa: {dmin:.2f} mm ({nm})")
+    nut, cr = doc.getObject("LSU_LD405F_Nut_M3_DIN439"), doc.getObject("LSU_Cradle")
+    if nut and cr:
+        dn = nut.Shape.distToShape(cr.Shape)[0]
+        (R.ok if dn >= LD_NUT_CLEAR else R.fail)(f"porcas sob o piso x chapa do berço: {dn:.2f} mm")
     # leques e espelho final passam por baixo do diodo: o pedestal tem de ficar fora deles
     opt = [doc.getObject(n) for n in ("Beam_Fan_1", "Beam_Fan_2", "LSU_FinalMirror")]
     dmin, pair = min((a.Shape.distToShape(b.Shape)[0], f"{a.Name} x {b.Name}")
-                     for a in ld for b in opt if b)
+                     for a in ld if not a.Name.startswith("LSU_LD405F_Nut") for b in opt if b)
     (R.ok if dmin >= LD_OPT_CLEAR else R.fail)(f"folga até leques/espelho final: {dmin:.2f} mm ({pair})")
     beam = doc.getObject("Beam_LD")
     if beam:

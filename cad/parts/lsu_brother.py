@@ -162,7 +162,11 @@ def brother_parts(scan_len, d=None):
     out.append(("LSU_MotorPCB", Part.makeBox(70.0, m1 - m0, 1.6, V(-35.0, m0, rotor_z0 - 1.6)), "pcb", 0))
 
     # ---------- diodo 405 nm (parts/ld405.py) ----------
-    out += ld405.parts(d, inner, Z0)
+    ld_out, ld_cuts = ld405.parts(d, inner, Z0, tray)
+    out += ld_out
+    if ld_cuts:                                         # furos do diodo na carcaça (piso e parede +X)
+        out = [(nm, sh.cut(Part.makeCompound(ld_cuts)).removeSplitter() if nm == "LSU_Housing" else sh, ck, tr)
+               for nm, sh, ck, tr in out]
     ld, p_hit = ld405.beam(d, Z0)
 
     # ---------- lentes e espelhos ----------
@@ -189,8 +193,9 @@ def brother_parts(scan_len, d=None):
     n_fm = beam_dir_h - d2
     out.append(("LSU_FinalMirror", _plate(p_fm, (n_fm.y, n_fm.z), span(path1 + path2), 2.0, 9.0), "mirror", 0))
 
-    # ---------- flat cables (ponta +X: motor do polígono e LD) ----------
-    for i, zc in enumerate((-14.0, -24.0)):
+    # ---------- flat cable do motor do polígono (ponta +X); o do LD original sai com o bloco
+    # de 780 nm -- no lugar dele vai o cabo do driver 405 (ld405.py) ----------
+    for i, zc in enumerate((-14.0,)):
         out.append((f"LSU_FlatCable_{i + 1}", Part.makeBox(40.0, 16.0, 0.3, V(W / 2, 20.0 + 22 * i, zc + Z0)),
                     "steel", 0))
 
