@@ -53,6 +53,8 @@ CONTACT_OK = [
     ("LeadScrew_Tr8_core", "Nut_T8"),
     ("Rod_8mm_", "LM8LUU_"),
     ("LM8LUU_Block_L_print", "Endstop_Switch"),   # o bloco aciona a micro chave no fim do curso
+    ("BeamMon_Scr_M3x8", "LSU_Cradle"),           # rosca M3 na chapa
+    ("BeamMon_Scr_ST2", "BeamMon_Block_print"),    # autoatarraxante no plástico
 ]
 
 # folgas de projeto: (a, b, mínimo, máximo ou None, descrição)
@@ -330,6 +332,36 @@ def check_optics(doc, R, p):
                    f"alcance {ys - hi:.1f}..{ys - lo:.1f})")
 
 
+def check_beam_mon(doc, R, p):
+    """Monitor fixo: não sombreia a placa, recebe o feixe pelo rasgo e fica acima da mesa."""
+    blk = doc.getObject("BeamMon_Block_print")
+    if not blk:
+        return
+    R.sec("Monitor de potência fixo (BPW34 sob o berço)")
+    parts = [o for o in doc.Objects if o.Name.startswith("BeamMon_") and o.TypeId == "Part::Feature"]
+    fan, ray, plate = (doc.getObject(n) for n in ("Beam_Fan", "Beam_Monitor", "LSU_Cradle"))
+    dmin = min(fan.Shape.distToShape(o.Shape)[0] for o in parts)
+    (R.ok if dmin >= 1.0 else R.fail)(f"folga até o leque da placa (|X| ≤ 75 no foco): {dmin:.2f} mm (mín. 1,0)")
+    for o in (blk, plate):
+        v = ray.Shape.common(o.Shape).Volume
+        (R.ok if v < 1e-3 else R.fail)(f"feixe até o sensor livre de {o.Name} (interseção {v:.3f} mm³)")
+    top = p["z_table"] + p["table_t"]
+    zlo = min(o.Shape.BoundBox.ZMin for o in parts if o.Shape.BoundBox.XMin < p["table_x"] / 2)
+    gap = zlo - top
+    (R.ok if gap >= 2.0 else R.fail)(f"folga até o topo da mesa (que passa por baixo): {gap:.2f} mm (mín. 2,0)")
+    fv = [v.Point for v in ray.Shape.Vertexes]
+    zf, zs = max(q.z for q in fv), min(q.z for q in fv)
+    xs = sorted({round(q.x, 3) for q in fv if abs(q.z - zs) < 1e-6})
+    xm = sorted({round(q.x, 3) for q in fv if abs(q.z - zf) < 1e-6})
+    # posição no plano focal: prolonga o raio espelho -> sensor até z_focus
+    zfo = p["z_focus"]
+    xfoc = [xa + (xb - xa) * (zfo - zf) / (zs - zf) for xa, xb in zip(xm, xs)]
+    R.ok(f"sensor em x = {xs[0]:.1f}..{xs[-1]:.1f} na face (z = {zs:.1f}, "
+         f"{zs - zfo:+.1f} mm do foco); no plano focal equivale a X = {xfoc[0]:.1f}..{xfoc[1]:.1f}")
+    (R.ok if xfoc[0] > p["scan_len"] / 2 + 3 and xfoc[1] < 105.0 else R.warn)(
+        f"dentro da sobra da varredura ({p['scan_len'] / 2:.0f} < X < ~108 da LSU)")
+
+
 def check_filament(doc, R):
     R.sec("Filamento (estimativa da BOM)")
     rows = []
@@ -368,6 +400,7 @@ def run(regen=False):
         check_gaps(doc, R, gaps)
         check_ld405(doc, R)
         check_optics(doc, R, p)
+        check_beam_mon(doc, R, p)
         check_filament(doc, R)
     finally:
         mv.Placement = home

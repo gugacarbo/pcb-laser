@@ -520,7 +520,8 @@ fios até o diodo têm ~5 cm, o que é bom para modular em MHz. O cabo de saída
 passa-fio na parede +X, onde saía o flat cable do LD original. Isso substitui o "driver fora
 da LSU" da versão anterior: atrás do carro há espaço livre, fora dos leques e das lentes.
 
-**Lista de peças** (tudo está na BOM, [`bom_v2.md`](bom_v2.md)):
+**Lista de peças** (tudo está na BOM, [`bom_v2.md`](bom_v2.md); links de compra da óptica,
+dos óculos e da medição em [`compras_otica.md`](compras_otica.md)):
 
 | Grupo | Peça | Qtd | Observação |
 |---|---|---:|---|
@@ -595,6 +596,72 @@ os oblongos dão ±2 mm em Y.
   lente Ø6 e f ≈ 4 mm).
 - Dissipação do driver dentro da LSU fechada (estimar quando houver esquemático).
 
+#### 6.5.2 Monitor de potência fixo (BPW34 sob o berço)
+
+Mede a potência **durante** a exposição, sem tirar a placa (`cad/parts/beam_monitor.py`,
+grupo do berço). A LSU varre ~216 mm, mas a placa usa só os 150 mm do centro, e o rasgo do
+berço deixa o feixe passar até X ≈ ±90 no foco. Nessa sobra, do lado +X, um BPW34 fica virado
+para cima num bloco impresso (5 g) preso por baixo da chapa do berço com 4 M3 × 8, rosqueados
+na própria chapa (furo Ø2,5 + macho M3). A mesa passa por baixo, com 3 mm de folga.
+
+![Monitor fixo sob a chapa do berço (chapa transparente): raio até o sensor e leque da placa](fotos_v2/18_monitor_iso.png)
+
+![Por baixo: placa do TIA embutida, terminais do BPW34 e saída do cabo](fotos_v2/19_monitor_baixo.png)
+
+![Corte no plano da varredura: raio inclinado até o sensor, difusor, MCP6022 e cabo](fotos_v2/20_monitor_corte.png)
+
+**Geometria:**
+
+- A face do sensor fica em x = 81, 7,2 mm acima do foco, o que equivale a X = 82–85 no plano
+  focal. Fora da placa (75) e longe da borda da varredura (~108).
+- Os raios para a placa (|X| ≤ 75) passam a 1,8 mm da face interna do bloco, então o monitor
+  não faz sombra na placa.
+- Um difusor de PTFE de 6 × 6 × 1 mm fica apoiado no sensor. Acima dele há uma janela aberta
+  para −X, porque o feixe chega inclinado (~18°) depois da f-theta.
+
+**Eletrônica:** a leitura não é por multímetro, porque o ponto cruza o sensor em poucos µs.
+
+- Uma plaquinha perfurada de 17 × 17 mm fica embutida por baixo do bloco (2 parafusos
+  ST2,2) e leva um MCP6022: uma metade faz a transimpedância (BPW34 sem polarização, Rf
+  10–47 kΩ, Cf para alargar o pulso) e a outra faz o filtro e o buffer.
+- O cabo blindado de 3 vias vai ao Pico: 3V3, GND e a saída para o ADC.
+
+**Firmware:**
+
+- A cada linha (ou a cada N linhas), o firmware acende o laser só na janela em que o ponto
+  passa pelo sensor. O instante vem do BD, como o resto da linha.
+- O ADC amostra o pulso e soma as amostras. Como a velocidade do ponto é constante, a área do
+  pulso é proporcional à potência.
+- Com isso dá para registrar a potência do trabalho inteiro, compensar a corrente quando o
+  diodo envelhecer e abortar se a potência cair.
+- Fora dessa janela e da placa o laser continua apagado.
+
+**Calibração:** a leitura é relativa (não sai em mW). A primeira leitura com o diodo novo vira
+a referência para o resto da vida dele. Para ter mW absoluto, comparar uma vez com um medidor
+de potência emprestado.
+
+**Curva P × I (4.0):** com o polígono girando, varrer a corrente do driver e anotar a leitura
+do monitor em cada passo.
+
+**Limites:**
+
+- Só vê a ponta +X da linha: não mede a uniformidade ao longo de X. Para isso, expor uma placa
+  de teste com faixas de tempo e comparar o resultado no centro e nas bordas.
+- Fica na borda da f-theta, a parte menos linear. Para potência isso não importa.
+- Se a borda real da LSU ficar ruim ou cortada, mexer em `x_c` (o check avisa se sair da
+  sobra da varredura).
+
+**Checagem:** a seção *Monitor de potência fixo* de `cad/checar.sh` confere:
+
+- a folga até o leque da placa;
+- o feixe livre até o sensor (bloco e chapa);
+- a folga até o topo da mesa;
+- a posição equivalente no plano focal.
+
+**BOM:** bloco impresso, BPW34,
+difusor de PTFE de 6 × 6 × 1 mm, placa perfurada, MCP6022, resistores e capacitores, cabo
+blindado de 3 vias, 4 M3 × 8 e 2 ST2,2 × 6,5.
+
 ## 7. Software
 
 **Pipeline:** KiCad → Gerber → rasterização em Python (bitmap ~1000 dpi) →
@@ -637,7 +704,7 @@ streaming linha a linha por USB → firmware sincroniza cada linha com o BD.
 - [x] Área útil: 150 × 150 mm
 - [x] Impressora 3D disponível → suportes, carcaça e mesa impressos
 - [ ] Dry film escolhido (marca, sensibilidade espectral)?
-- [ ] Instrumento para medir potência (medidor de potência laser ou fotodiodo calibrado)?
+- [x] Instrumento para medir potência: monitor fixo com BPW34 sob o berço, lido pelo Pico (6.5.2); medida relativa
 
 ---
 

@@ -33,7 +33,7 @@ if _CAD_DIR not in sys.path:
 for _k in [k for k in sys.modules if k in ("parts", "bom") or k.startswith("parts.")]:
     del sys.modules[_k]
 import bom  # noqa: E402
-from parts import fasteners, linear_motion, lsu_brother, motors, profiles  # noqa: E402
+from parts import beam_monitor, fasteners, linear_motion, lsu_brother, motors, profiles  # noqa: E402
 from parts._util import moved, poly_face  # noqa: E402
 
 P = dict(
@@ -77,6 +77,8 @@ P = dict(
     foot_block=16.0,          # pé: bloco sob o ombro (X), junto da longarina; o miolo fica foot_h acima do chão
     endstop=True,
     registration=True,
+    beam_mon=True,            # monitor de potência fixo (BPW34 sob o berço, na ponta da varredura)
+    beam_mon_clear=3.0,       # fundo do bloco do monitor -> topo da mesa
 )
 
 DOC_NAME = "mvp"
@@ -396,6 +398,24 @@ def build():
                 plate = plate.cut(Part.makeCylinder(2.75, ct, V(sgn * post_x, yy, z_cb)))
     for x, y in base_holes:
         plate = plate.cut(Part.makeCylinder(1.7, ct, V(x, y, z_cb)))
+    if P["beam_mon"]:
+        # monitor de potência fixo: bloco por baixo da chapa, sensor na sobra da varredura
+        bm = dict(h=z_cb - (z_tb + P["table_t"] + P["beam_mon_clear"]))
+        for x, y in beam_monitor.BM["screws"]:
+            plate = plate.cut(Part.makeCylinder(1.25, ct, V(x, sy + y, z_cb)))      # rosca M3 na chapa
+        bmcol = dict(black=COL["black"], steel=COL["steel"], pcb=(0.15, 0.15, 0.35),
+                     white=(0.92, 0.92, 0.88), green=(0.10, 0.45, 0.20))
+        for nm, shp, ck in beam_monitor.parts(bm):
+            B.add("G_Portal", nm, moved(shp, 0, sy, z_cb), bmcol[ck])
+        # raios que chegam ao sensor (espelho final -> face), para conferência visual
+        bmd = dict(beam_monitor.BM, **bm)
+        z_face = z_cb + beam_monitor.face_z(bmd)
+        kf = lambda z: 1.0 - (1.0 - hw / half) * (z - z_focus) / (zf - z_focus)   # noqa: E731
+        a2 = bmd["active"] / 2
+        xf0, xf1 = (bmd["x_c"] - a2) / kf(z_face), (bmd["x_c"] + a2) / kf(z_face)
+        ray = poly_face([(xf0 * hw / half, sy - 0.3, zf), (xf1 * hw / half, sy - 0.3, zf),
+                         (bmd["x_c"] + a2, sy - 0.3, z_face), (bmd["x_c"] - a2, sy - 0.3, z_face)])
+        B.add("G_Optics", "Beam_Monitor", ray.extrude(V(0, 0.6, 0)), COL["beam"], transp=40)
     B.add("G_Portal", "LSU_Cradle", plate, COL["alu"])
 
     # ================= Fixações =================
@@ -437,7 +457,12 @@ def build():
         ("Terminais crimpáveis JST-PH e JST-XH", "Outros", "", 1, "kit; 2 PH + 4 XH"),
         ("Anel de trava Ø8 com parafuso (shaft collar)", "Transmissão", "", 2,
          "fuso, um de cada lado do 608: segura o empuxo nos dois sentidos"),
-    ])
+    ] + ([
+        ("Cabo blindado 3 vias ~0,2 mm², ~0,6 m", "Outros", "", 1,
+         "monitor de potência: placa do TIA -> Pico (3V3, GND, saída -> ADC)"),
+        ("Resistores e capacitores 0805/PTH sortidos (TIA)", "Outros", "", 1,
+         "monitor de potência: Rf 10–47 kΩ, Cf 10–100 pF, filtro RC, desacoplamento 100 nF"),
+    ] if P["beam_mon"] else []))
 
     # ================= Parâmetros =================
     sh = doc.addObject("Spreadsheet::Sheet", "Params")

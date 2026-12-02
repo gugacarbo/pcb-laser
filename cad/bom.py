@@ -256,6 +256,21 @@ RULES = [
     (r"^LSU_LD405E_J2_XH4$", _fixed("Conector JST-XH 4 vias entrada lateral (S4B-XH-A + plugue)", "Outros",
                                     note="entrada do driver")),
     (r"^LSU_LD405E_(Wire_\w+|Cable)$", None),       # fio e cabo: na BOM_Extra (por comprimento)
+    (r"^BeamMon_Block_print$", _fixed("Bloco do monitor de potência fixo (BPW34 + TIA)", "Impresso 3D",
+                                      note="sob a chapa do berço, ponta +X da varredura; PETG preto")),
+    (r"^BeamMon_BPW34$", _fixed("Fotodiodo BPW34 (DIP, Vishay)", "Outros", note="monitor de potência fixo")),
+    (r"^BeamMon_Active$", None),                      # área sensível: parte do BPW34
+    (r"^BeamMon_Diffuser$", _fixed("Difusor de PTFE 6 × 6 × 1 mm", "Outros",
+                                   note="monitor fixo; alternativa: 2–4 folhas de papel sulfite")),
+    (r"^BeamMon_TIA_PCB$", _fixed("Placa perfurada 17 × 17 mm (TIA do monitor)", "Outros",
+                                  note="cortar de uma placa padrão 2,54 mm")),
+    (r"^BeamMon_TIA_Opamp$", _fixed("Amp. op. MCP6022 (DIP-8, 10 MHz, rail-to-rail)", "Outros",
+                                    note="monitor fixo: transimpedância + filtro/buffer")),
+    (r"^BeamMon_Cable$", None),                       # cabo: na BOM_Extra
+    (r"^BeamMon_Scr_M3x8_DIN912$", _fixed("Parafuso M3x8 DIN 912", "Fixação",
+                                          note="monitor fixo: bloco -> chapa do berço (rosca M3 na chapa)", qty="solids")),
+    (r"^BeamMon_Scr_ST2_2x6_5_DIN7981$", _fixed("Parafuso autoatarraxante 2,2 x 6,5 DIN 7981 (panela)", "Fixação",
+                                                note="monitor fixo: placa do TIA -> bloco", qty="solids")),
     (r"^LSU_LD405F_Scr_M2x4_DIN7985$", _fixed("Parafuso M2x4 DIN 7985 (panela Phillips)", "Fixação",
                                               note="diodo 405: fenda -> sela", qty="solids")),
     (r"^LSU_LD405F_Grub_M3x4_nylon$", _fixed("Parafuso sem cabeça M3x4 com ponta de nylon", "Fixação",
