@@ -431,6 +431,10 @@ igual à v1), não da largura.
 `cad/parts/lsu_brother.py`. A mesma unidade serve HL-5340D/5350DN/5370DW, DCP-8080DN/8085DN
 e MFC-8480DN/8690DW. Fonte: *Service Manual* da família MFC-8890DW (SM-FAX105): Fig. 2-24
 (corte do caminho óptico), Fig. 4-22 e 5-164 (remoção) e a tabela de torques.
+Cópia local: [`referencias/brother_MFC-8890DW_service_manual_SM-FAX105.pdf`](referencias/brother_MFC-8890DW_service_manual_SM-FAX105.pdf)
+(519 páginas; a Fig. 2-24 fica na página 65 do PDF).
+
+![Fig. 2-24 do manual: caminho óptico da LU7176001](referencias/brother_LU7176001_fig2-24_caminho_optico.png)
 
 **Do manual (confiável):**
 
@@ -535,5 +539,6 @@ streaming linha a linha por USB → firmware sincroniza cada linha com o BD.
 - [PCBLaserMkII — terjeio](https://github.com/terjeio/PCBLaserMkII)
 - [PCB exposer com diodo Blu-ray](https://www.hackaday.io/project/26216-pcb-exposer)
 - [OPAL — controlador galvo XY2-100](https://github.com/opengalvo/OPAL) (referência da opção B)
-- [Service Manual Brother MFC-8890DW e família (SM-FAX105)](https://archive.org/download/manualsonline-id-c9137d48-f3d1-4e93-a8c7-8fb1baa8b1bf/c9137d48-f3d1-4e93-a8c7-8fb1baa8b1bf.pdf)
+- Service Manual Brother MFC-8890DW e família (SM-FAX105): cópia em
+  `docs/referencias/`, [original no archive.org](https://archive.org/download/manualsonline-id-c9137d48-f3d1-4e93-a8c7-8fb1baa8b1bf/c9137d48-f3d1-4e93-a8c7-8fb1baa8b1bf.pdf)
 - [UC2 galvo add-on](https://openuc2.github.io/archive/galvo-addon/reference) (referência da opção B)
