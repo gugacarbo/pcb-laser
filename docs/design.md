@@ -487,8 +487,10 @@ por calço e o `lsu_focus` é um parâmetro.
 
 #### 6.5.1 Adaptação do diodo 405 nm
 
-`ld405()` em `cad/parts/lsu_brother.py`. Parâmetros em `BR["ld"]`, `ld_x`, `ld_ped_x0`,
-`ld_off` e `lid_clear`.
+Arquivo próprio: [`cad/parts/ld405.py`](../cad/parts/ld405.py). `parts()` gera as peças,
+`beam()` dá o feixe até o polígono, e os parâmetros ficam em `LD` (`ld_x`, `ld_ped_x0`,
+`ld_off`, `lid_clear` e `ld`). A `lsu_brother.brother_parts()` chama esse arquivo e inclina as
+peças junto com a LSU.
 
 ![Conjunto do diodo 405 nm dentro da LSU (tampa oculta, carcaça transparente)](fotos_v2/10_diodo405_iso.png)
 
