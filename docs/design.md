@@ -315,7 +315,7 @@ ficou só a ideia da LSU fixa com a mesa passando por baixo.
 | Fim de curso | sensor óptico de garfo | **micro chave KW12** na cabeceira da frente |
 | Registro | esquadro + 2 pinos | só o **esquadro** |
 | Itens de compra (BOM) | 45 | 33 |
-| Filamento (estimativa) | ~190 g | ~296 g (~325 g com perda) |
+| Filamento (estimativa) | ~190 g | ~314 g (~345 g com perda) |
 
 **Como é montada:**
 
@@ -467,7 +467,7 @@ ao longo da tampa (y, a partir da boca da janela) e perpendiculares a ela (z, a 
 
 **Estimado (não aparece no manual):** largura do corpo 280 mm (+14 mm de orelha de cada lado),
 3 orelhas por ponta num plano paralelo à tampa (z = −20, y = −40 / 40 / 105), polígono de
-6 faces Ø22, posição do diodo em X, e a varredura centrada na carcaça. A caixa de
+6 faces Ø22, posição do diodo (ver 6.5.1), e a varredura centrada na carcaça. A caixa de
 reposição mede 363 × 234 × 135 mm, o que bate com ~300 mm de largura.
 
 **Medir na peça antes de imprimir as colunas:**
@@ -481,9 +481,67 @@ reposição mede 363 × 234 × 135 mm, o que bate com ~300 mm de largura.
    linha mais fina num papel/cartão IR, medindo da boca da janela. Depois repetir com o
    405 nm, já com o colimador refocado.
 
-**A 405 nm:** o LD de 780 nm sai do bloco LD + lente CO e entra o TO-18 de 405 nm. O
-colimador precisa ser refocado, e a f-theta plástica muda o foco com o comprimento de onda.
-Por isso o foco é ajustado por calço e o `lsu_focus` é um parâmetro.
+**A 405 nm:** sai o bloco LD + lente CO de 780 nm inteiro e entra o conjunto da seção
+seguinte. A f-theta plástica muda o foco com o comprimento de onda. Por isso o foco é ajustado
+por calço e o `lsu_focus` é um parâmetro.
+
+#### 6.5.1 Adaptação do diodo 405 nm
+
+`ld405()` em `cad/parts/lsu_brother.py`. Parâmetros em `BR["ld"]`, `ld_x`, `ld_ped_x0`,
+`ld_off` e `lid_clear`.
+
+![Conjunto do diodo 405 nm dentro da LSU (tampa oculta, carcaça transparente)](fotos_v2/10_diodo405_iso.png)
+
+![Vista pela ponta +X: sela, carro, pedestal e o leque passando por baixo](fotos_v2/11_diodo405_corte_lateral.png)
+
+**Duas restrições definem a forma:**
+
+1. **A tampa está perto.** O feixe corre no plano do polígono, só ~7,3 mm abaixo da tampa. Um
+   dissipador redondo comercial não cabe em volta do módulo Ø12. Por isso o dissipador é uma
+   **sela** de alumínio que envolve o módulo por baixo e pelos lados, até 4 mm acima do eixo,
+   e deixa 1 mm até a tampa.
+2. **O leque passa por baixo.** O leque que desce do espelho do fundo até o espelho final, e
+   o próprio espelho final, ocupam a largura útil da varredura embaixo do diodo. O pedestal só
+   desce até o piso **na ponta +X**, de x = 106 até a parede, fora do leque. O carro e a sela
+   avançam em balanço por cima do leque. A ponta +X também é por onde sai o chicote do LD
+   original (Fig. 4-22).
+
+**Peças (do polígono para fora):**
+
+| Peça | O que é | Material |
+|---|---|---|
+| `LSU_LD405_Slit` | Fenda 1 × 5 mm em chapa de 0,5 mm, presa por 2 M2 na frente da sela. É trocável: fazer várias larguras. | latão/alumínio |
+| `LSU_LD405_Heatsink` | Sela 36 × 22 × 16 com furo Ø12, sem-cabeça M3 com ponta de nylon de lado e 2 M3 por baixo | alumínio usinado |
+| `LSU_LD405_Module` + `LSU_Laser405` | Módulo comercial Ø12 × 30 com lente de vidro M9 e TO-18 405 nm prensado | comprado |
+| `LSU_LD405_Carriage_print` | Carro de mira de 4 mm sob a sela, com 3 pontos de ajuste | PETG |
+| `LSU_LD405_Pedestal_print` | Pedestal que segue o piso da LSU, com 3 insertos M3 e 2 furos oblongos no piso | PETG |
+| Driver (fora da LSU) | Corrente constante + modulação, junto à saída do chicote (+X), fios ≤ 10 cm | placa própria |
+
+**Ajustes:**
+
+- **Colimação / foco do feixe:** girar a lente rosqueada do módulo.
+- **Orientação da elipse:** soltar o sem-cabeça e girar o módulo no próprio eixo. O eixo
+  rápido fica vertical, alinhado à fenda.
+- **Mira na face do polígono** (altura e inclinação): 3 parafusos M3 × 16 com molas entre o
+  carro e o pedestal, 2 atrás e 1 na frente, em push-pull com os insertos.
+- **Posição em X/Y:** furos oblongos (±2 mm) dos 2 M3 que prendem o pedestal no piso. O piso
+  precisa ser furado.
+
+**Checagem:** `cad/checar.sh` tem a seção *Diodo 405 nm*, que verifica:
+
+- nenhuma interferência entre as peças do conjunto nem com a carcaça, a tampa e a óptica;
+- folga ≥ 0,5 mm até a tampa;
+- folga ≥ 3 mm até os leques e o espelho final;
+- feixe livre até o polígono.
+
+**Em aberto (medir na peça):**
+
+- Posição real do bloco LD original: X, Y, altura e se o feixe é mesmo paralelo a X. A Fig. 2-24
+  só mostra a vista de cima de forma esquemática, e `ld_x`/`ld_off` são estimados.
+- Folga real entre a tampa e o plano do feixe, e se há nervuras na tampa sobre o diodo.
+- Se existe uma lente cilíndrica depois da CO lens, que precisaria ser mantida ou trocada.
+- Se o sensor BD tem filtro de IR, o que pode fazer ele não enxergar 405 nm.
+- Espaço livre no piso na ponta +X: ressaltos, parafusos e o caminho dos flat cables.
 
 ## 7. Software
 

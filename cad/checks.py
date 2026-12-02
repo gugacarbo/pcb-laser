@@ -234,6 +234,55 @@ def check_gaps(doc, R, gaps):
             R.fail(f"só {touching} de {n} calços encostam nas orelhas")
 
 
+LD_NEIGHBORS = ("LSU_Housing", "LSU_Lid", "LSU_Polygon", "LSU_PolygonMotor", "LSU_MotorPCB",
+                "LSU_Lens1", "LSU_Lens2", "LSU_BackMirror", "LSU_FinalMirror", "LSU_FlatCable_")
+
+
+LD_OPT_CLEAR = 3.0
+
+
+def check_ld405(doc, R):
+    """Conjunto do diodo 405 dentro da LSU: sem interferência entre as peças dele nem com
+    a carcaça, a tampa e a óptica; folga até a tampa; feixe livre até o polígono."""
+    R.sec("Diodo 405 nm (dentro da LSU)")
+    ld = [o for o in doc.Objects if o.TypeId == "Part::Feature"
+          and (o.Name.startswith("LSU_LD405_") or o.Name == "LSU_Laser405")]
+    if not ld:
+        R.warn("conjunto do diodo 405 ausente")
+        return
+    nb = [o for o in doc.Objects if o.TypeId == "Part::Feature" and o.Name.startswith(LD_NEIGHBORS)]
+    hits = []
+    for a, b in itertools.combinations(ld, 2):
+        if a.Shape.BoundBox.intersect(b.Shape.BoundBox):
+            v = a.Shape.common(b.Shape).Volume
+            if v > VOL_TOL:
+                hits.append(f"{a.Name} x {b.Name} = {v:.2f} mm³")
+    for a in ld:
+        for b in nb:
+            if a.Shape.BoundBox.intersect(b.Shape.BoundBox):
+                v = a.Shape.common(b.Shape).Volume
+                if v > VOL_TOL:
+                    hits.append(f"{a.Name} x {b.Name} = {v:.2f} mm³")
+    for h in hits:
+        R.fail(h)
+    if not hits:
+        R.ok(f"{len(ld)} peças sem interferência entre si nem com carcaça, tampa e óptica")
+    lid = doc.getObject("LSU_Lid")
+    if lid:
+        dmin, nm = min((o.Shape.distToShape(lid.Shape)[0], o.Name) for o in ld)
+        (R.ok if dmin >= 0.5 else R.fail)(f"folga até a tampa: {dmin:.2f} mm ({nm})")
+    # leques e espelho final passam por baixo do diodo: o pedestal tem de ficar fora deles
+    opt = [doc.getObject(n) for n in ("Beam_Fan_1", "Beam_Fan_2", "LSU_FinalMirror")]
+    dmin, pair = min((a.Shape.distToShape(b.Shape)[0], f"{a.Name} x {b.Name}")
+                     for a in ld for b in opt if b)
+    (R.ok if dmin >= LD_OPT_CLEAR else R.fail)(f"folga até leques/espelho final: {dmin:.2f} mm ({pair})")
+    beam = doc.getObject("Beam_LD")
+    if beam:
+        blk = [o.Name for o in nb + [x for x in ld if x.Name.endswith("_Slit")] if not o.Name.startswith("LSU_Polygon")
+               and o.Shape.BoundBox.intersect(beam.Shape.BoundBox) and o.Shape.common(beam.Shape).Volume > VOL_TOL]
+        (R.fail if blk else R.ok)("feixe até o polígono " + (f"bloqueado por {', '.join(blk)}" if blk else "livre"))
+
+
 def check_optics(doc, R, p):
     R.sec("Óptica e curso")
     mv = doc.getObject("Mesa_Movel")
@@ -300,6 +349,7 @@ def run(regen=False):
         check_parts(doc, R)
         gaps = check_collisions(doc, R)
         check_gaps(doc, R, gaps)
+        check_ld405(doc, R)
         check_optics(doc, R, p)
         check_filament(doc, R)
     finally:
