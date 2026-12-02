@@ -1,0 +1,38 @@
+categoria,item,medida,qtd,obs,objetos,filamento_g,filamento_m
+Perfil 2020,Perfil 2020 B-type rasgo 6 — longarina,253.0 mm,2,corte reto,Frame_Y_L Frame_Y_R,,
+Movimento linear,Rolamento linear LM8LUU (longo),Ø8×Ø15×45,2,,LM8LUU_L LM8LUU_R,,
+Movimento linear,Varão retificado Ø8 h6,253 mm,2,,Rod_8mm_L Rod_8mm_R,,
+Transmissão,Acoplador flexível 5x8,Ø19x25,1,,Coupler_5x8,,
+Transmissão,Anel de trava Ø8 com parafuso (shaft collar),,2,"fuso, um de cada lado do 608: segura o empuxo nos dois sentidos",(não modelado),,
+Transmissão,Fuso trapezoidal Tr8 (passo conforme Params),224 mm,1,ponta Ø8 lisa no mancal; normalmente vendido com a porca,LeadScrew_Tr8_core,,
+Transmissão,Motor de passo NEMA17,corpo 40 mm,1,já disponível — sem custo,NEMA17_Y,,
+Transmissão,"Porca T8 anti-backlash (POM, com mola)",,1,no suporte com folga radial: desacopla o wobble do fuso,Nut_T8,,
+Transmissão,Rolamento 608ZZ,8×22×7,1,mancal do fuso na cabeceira,Bearing_608,,
+Fixação,"Arruela M3 (calço de foco, sortidas)",,18,ajuste de foco: calços sob as orelhas,(não modelado),,
+Fixação,Inserto roscado M3 (heat-set),,12,"colunas da LSU (6 no topo, 6 na base)",(não modelado),,
+Fixação,Inserto roscado M5 (heat-set),,8,topo dos pilares,(não modelado),,
+Fixação,Parafuso M3x10 DIN 912,,4,"NEMA17 -> cabeceira de trás (por dentro, no rebaixo)",(não modelado),,
+Fixação,Parafuso M3x10 DIN 912,,2,esquadro de registro -> mesa (macho M3),(não modelado),,
+Fixação,Parafuso M3x10 DIN 912,,6,colunas da LSU -> chapa (por baixo),(não modelado),,
+Fixação,Parafuso M3x10 DIN 912,,6,orelhas da LSU -> colunas (no lugar dos Taptite M3x6),(não modelado),,
+Fixação,Parafuso M3x12 DIN 912,,8,blocos LM8LUU -> mesa,(não modelado),,
+Fixação,Parafuso M3x16 DIN 912,,4,porca T8 -> suporte,(não modelado),,
+Fixação,Parafuso M3x8 DIN 912,,2,micro chave -> cabeceira,(não modelado),,
+Fixação,Parafuso M5x10 DIN 912,,8,chapa do berço -> pilares,(não modelado),,
+Fixação,Parafuso M5x12 ISO 7380,,16,cabeceiras e pilares -> longarinas,Fix_M5x12_x16,,
+Fixação,Porca M3,,8,blocos LM8LUU -> mesa,(não modelado),,
+Fixação,Porca M3,,4,porca T8 -> suporte,(não modelado),,
+Fixação,Porca T M5 rasgo 6,,16,cabeceiras e pilares -> longarinas,Fix_TNut_M5_x16,,
+Fixação,Pé adesivo de borracha Ø12×2 (tipo Bumpon),,8,"sob os pés das cabeceiras, 2 por canto",FootPads,,
+Chapas / usinados,Chapa do berço da LSU,324x172x3 mm,1,"alumínio 3 mm; rasgo do feixe (largura útil + 20) × 10; abaixo da LSU, acima da placa",LSU_Cradle,,
+Chapas / usinados,Mesa,165x160x3 mm,1,"alumínio ou MDF, 8 furos M3",Table,,
+Impresso 3D,Bloco do LM8LUU,,2,"PETG, 2× M3 na mesa",LM8LUU_Block_L_print LM8LUU_Block_R_print,29.2,9.57
+Impresso 3D,Cabeceira da frente (varões + 608 + fim de curso),,1,"PETG, 20% gyroid; prende as longarinas",End_Front_print,66.0,21.6
+Impresso 3D,Cabeceira de trás (varões + motor),,1,"PETG, 20% gyroid; prende as longarinas",End_Back_print,82.2,26.92
+Impresso 3D,Coluna da orelha da LSU (topo a 5°),,6,"PETG 40%; 3 alturas (frente/meio/trás), 2 de cada; inserto M3 em cima e embaixo",LSU_Standoffs_L_print LSU_Standoffs_R_print,21.7,7.12
+Impresso 3D,Esquadro de registro da placa (canto frente-esquerda),,1,"1,4 mm de altura: abaixo da superfície da placa",Reg_Fence_print,0.9,0.31
+Impresso 3D,Pilar do berço da LSU,,4,"PETG, 4 perímetros, 40% gyroid; 2× M5 no rasgo de fora da longarina, 2 insertos M5 no topo",Post_LF_print Post_LB_print Post_RF_print Post_RB_print,83.2,27.25
+Impresso 3D,Suporte da porca T8,,1,,NutBracket_print,12.2,4.01
+Outros,Diodo laser 405 nm TO-18 (substitui o de 780 nm),,1,+ driver de corrente; refocar o colimador,LSU_Laser405,,
+Outros,Micro chave fim de curso com alavanca (KW12),,1,,Endstop_Switch,,
+Outros,Unidade laser Brother LU7176001 (MFC-8890DW / HL-5340D) — doadora,,1,"1 feixe, polígono 6 faces, foco ~18 mm da janela; largura estimada",LSU_Housing,,

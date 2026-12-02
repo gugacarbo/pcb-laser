@@ -1,0 +1,315 @@
+"""Checagens automáticas do modelo v2 (cad/mvp.FCStd).
+
+Rode depois de cada geração. Funciona de dois jeitos:
+
+  * no FreeCAD aberto (console Python ou MCP), com o documento "mvp" aberto ou não:
+        exec(open("/home/gustavo/apps/pcb-laser/cad/checks.py").read())
+  * sem interface (não trava a GUI), pelo terminal:
+        cad/checar.sh            # só checa o cad/mvp.FCStd salvo
+        cad/checar.sh --gerar    # roda o gen_mvp.py antes (regrava mvp.FCStd e a BOM)
+
+O que confere:
+  1. Peças: todo sólido válido e não vazio; peças impressas cabem na mesa da impressora.
+  2. Colisões: interferência entre peças fixas, e entre a mesa móvel e as fixas em várias
+     posições do curso (CursoMin → CursoMax).
+  3. Folgas: menor distância entre a mesa móvel e as peças fixas ao longo do curso, e
+     folgas de projeto (LSU sobre a chapa, colunas x carcaça, calços).
+  4. Óptica: topo da placa no plano focal, linha de varredura cobre a largura útil e o curso
+     leva a placa inteira por baixo da linha.
+  5. Filamento: total e por peça (da estimativa da BOM).
+
+Termina com "RESULTADO: OK" ou "RESULTADO: FALHOU (n)". Avisos (⚠) não reprovam.
+Não salva o documento.
+"""
+import itertools
+import os
+import sys
+
+import FreeCAD as App
+
+CAD_DIR = "/home/gustavo/apps/pcb-laser/cad"
+DOC_NAME = "mvp"
+DOC_PATH = os.path.join(CAD_DIR, "mvp.FCStd")
+
+# --- limites ---------------------------------------------------------------------------
+VOL_TOL = 0.01            # mm³ de interferência tolerada (ruído do booleano)
+GAP_MIN = 1.0             # folga mínima mesa móvel <-> fixas (mm); abaixo disso reprova
+GAP_WARN = 1.99           # abaixo disso só avisa (end_clear do projeto = 2 mm nas pontas)
+GAP_LIST = 3.0            # folgas abaixo disso aparecem no relatório (informativo)
+SWEEP_STEPS = 9           # posições do curso testadas (inclui as duas pontas)
+BED = (220.0, 220.0, 250.0)   # volume útil da impressora (mm)
+FOCUS_TOL = 0.05          # topo da placa x plano focal (mm)
+
+# objetos fora das checagens geométricas (feixes, linhas, peças que se cruzam por desenho)
+SKIP_PREFIX = ("Beam_", "Scan_Line", "LSU_Lid", "LeadScrew_Tr8_thread", "Fix_")
+# da LSU só entram a carcaça, a chapa, os calços e as colunas (o miolo é interno)
+LSU_KEEP = ("LSU_Housing", "LSU_Cradle", "LSU_Shims", "LSU_Standoffs_")
+
+# pares que se tocam ou se cruzam de propósito (eixo no furo, rolamento no varão...)
+CONTACT_OK = [
+    ("LeadScrew_Tr8_core", "Coupler_5x8"),
+    ("NEMA17_Y_Shaft", "Coupler_5x8"),
+    ("LeadScrew_Tr8_core", "Bearing_608"),
+    ("LeadScrew_Tr8_core", "Nut_T8"),
+    ("Rod_8mm_", "LM8LUU_"),
+    ("LM8LUU_Block_L_print", "Endstop_Switch"),   # o bloco aciona a micro chave no fim do curso
+]
+
+# folgas de projeto: (a, b, mínimo, máximo ou None, descrição)
+DESIGN_GAPS = [
+    ("LSU_Housing", "LSU_Cradle", 1.5, None, "LSU acima da chapa do berço"),
+    ("LSU_Housing", "LSU_Standoffs_L_print", 1.0, None, "coluna esquerda x carcaça"),
+    ("LSU_Housing", "LSU_Standoffs_R_print", 1.0, None, "coluna direita x carcaça"),
+    ("LSU_Housing", "Post_", 1.0, None, "pilares x carcaça"),
+]
+
+
+class Report:
+    def __init__(self):
+        self.fails, self.warns = [], []
+
+    def sec(self, title):
+        print(f"\n== {title} ==")
+
+    def ok(self, msg):
+        print(f"  ok  {msg}")
+
+    def warn(self, msg):
+        self.warns.append(msg)
+        print(f"  ⚠   {msg}")
+
+    def fail(self, msg):
+        self.fails.append(msg)
+        print(f"  ✗   {msg}")
+
+
+def _pair_ok(a, b):
+    for p, q in CONTACT_OK:
+        if (a.startswith(p) and b.startswith(q)) or (a.startswith(q) and b.startswith(p)):
+            return True
+    return False
+
+
+def _geo_objs(doc):
+    out = []
+    for o in doc.Objects:
+        if o.TypeId != "Part::Feature" or o.Name.startswith(SKIP_PREFIX):
+            continue
+        if o.Name.startswith("LSU_") and not o.Name.startswith(LSU_KEEP):
+            continue
+        out.append(o)
+    return out
+
+
+def _params(doc):
+    sh = doc.getObject("Params")
+    p = {}
+    for r in range(2, 300):
+        a = sh.getContents(f"A{r}")
+        if not a:
+            continue
+        try:
+            p[sh.get(f"A{r}")] = float(sh.get(f"B{r}"))
+        except Exception:
+            pass
+    return p
+
+
+def _placed(o, mv, moving, dy):
+    s = o.Shape.copy()
+    if o.Name in moving:
+        pl = App.Placement(mv.Placement)
+        pl.Base = App.Vector(0, dy, 0)
+        s.Placement = pl.multiply(s.Placement)
+    return s
+
+
+def check_parts(doc, R):
+    R.sec("Peças")
+    bad = []
+    for o in doc.Objects:
+        if o.TypeId != "Part::Feature" or o.Name.startswith(("Beam_", "Scan_Line")):
+            continue
+        s = o.Shape
+        if s.isNull() or not s.isValid():
+            bad.append(o.Name)
+    if bad:
+        R.fail(f"forma inválida ou vazia: {', '.join(bad)}")
+    else:
+        R.ok("todas as formas válidas")
+    prints = [o for o in doc.Objects if o.TypeId == "Part::Feature" and o.Name.endswith("_print")]
+    bed = sorted(BED)
+    for o in prints:
+        sols = o.Shape.Solids
+        if not sols:
+            R.fail(f"{o.Name}: peça impressa sem sólido")
+            continue
+        for i, s in enumerate(sols):
+            bb = s.BoundBox
+            dims = sorted((bb.XLength, bb.YLength, bb.ZLength))
+            if any(d > b for d, b in zip(dims, bed)):
+                R.fail(f"{o.Name}[{i}] {bb.XLength:.0f}×{bb.YLength:.0f}×{bb.ZLength:.0f} não cabe na impressora {BED}")
+    R.ok(f"{len(prints)} peças impressas, {sum(len(o.Shape.Solids) for o in prints)} sólidos, cabem em {BED[0]:.0f}×{BED[1]:.0f}×{BED[2]:.0f}")
+
+
+def check_collisions(doc, R):
+    R.sec("Colisões")
+    mv = doc.getObject("Mesa_Movel")
+    moving = set(o.Name for o in mv.Group)
+    objs = _geo_objs(doc)
+    fixed = [o for o in objs if o.Name not in moving]
+    mov = [o for o in objs if o.Name in moving]
+
+    hits = []
+    for a, b in itertools.combinations(fixed, 2):
+        if _pair_ok(a.Name, b.Name) or not a.Shape.BoundBox.intersect(b.Shape.BoundBox):
+            continue
+        v = a.Shape.common(b.Shape).Volume
+        if v > VOL_TOL:
+            hits.append((a.Name, b.Name, v))
+    for a, b, v in hits:
+        R.fail(f"fixas: {a} x {b} = {v:.2f} mm³")
+    if not hits:
+        R.ok(f"{len(fixed)} peças fixas sem interferência")
+
+    lo, hi = float(mv.CursoMin), float(mv.CursoMax)
+    steps = [lo + (hi - lo) * i / (SWEEP_STEPS - 1) for i in range(SWEEP_STEPS)]
+    static = [(o.Name, o.Shape) for o in fixed]
+    gaps = {}                              # (mov, fixa) -> (menor folga, posição)
+    nhits = 0
+    for dy in steps:
+        for m in mov:
+            sm = _placed(m, mv, moving, dy)
+            bm = sm.BoundBox
+            bm_big = App.BoundBox(bm)
+            bm_big.enlarge(GAP_LIST)
+            for n, sf in static:
+                if _pair_ok(m.Name, n) or not bm_big.intersect(sf.BoundBox):
+                    continue
+                if bm.intersect(sf.BoundBox):
+                    v = sm.common(sf).Volume
+                    if v > VOL_TOL:
+                        nhits += 1
+                        R.fail(f"móvel em dy={dy:+.0f}: {m.Name} x {n} = {v:.2f} mm³")
+                        continue
+                d = sm.distToShape(sf)[0]
+                if d < GAP_LIST and d < gaps.get((m.Name, n), (1e9, 0))[0]:
+                    gaps[(m.Name, n)] = (d, dy)
+    if not nhits:
+        R.ok(f"mesa móvel sem interferência em {SWEEP_STEPS} posições ({lo:+.0f} → {hi:+.0f})")
+    return gaps
+
+
+def check_gaps(doc, R, gaps):
+    R.sec("Folgas")
+    for (m, n), (d, dy) in sorted(gaps.items(), key=lambda kv: kv[1][0]):
+        msg = f"{m} x {n}: {d:.2f} mm (dy={dy:+.0f})"
+        if d < GAP_MIN:
+            R.fail(msg + f" < {GAP_MIN}")
+        elif d < GAP_WARN:
+            R.warn(msg)
+        else:
+            R.ok(msg)
+    if not gaps:
+        R.ok(f"mesa móvel a ≥ {GAP_LIST} mm de tudo ao longo do curso (exceto contatos de projeto)")
+    for a, b, dmin, dmax, desc in DESIGN_GAPS:
+        oa = doc.getObject(a)
+        obs = [o for o in doc.Objects if o.TypeId == "Part::Feature" and o.Name.startswith(b)]
+        if oa is None or not obs:
+            R.warn(f"{desc}: objeto ausente ({a} / {b})")
+            continue
+        d = min(oa.Shape.distToShape(o.Shape)[0] for o in obs)
+        msg = f"{desc}: {d:.2f} mm"
+        if d < dmin or (dmax is not None and d > dmax):
+            R.fail(msg + f" (esperado ≥ {dmin}" + (f" e ≤ {dmax})" if dmax else ")"))
+        else:
+            R.ok(msg)
+    sh, hs = doc.getObject("LSU_Shims"), doc.getObject("LSU_Housing")
+    if sh and hs:
+        n = len(sh.Shape.Solids)
+        touching = sum(1 for s in sh.Shape.Solids if s.distToShape(hs.Shape)[0] < 0.05)
+        if touching == n:
+            R.ok(f"{n} calços encostados nas orelhas")
+        else:
+            R.fail(f"só {touching} de {n} calços encostam nas orelhas")
+
+
+def check_optics(doc, R, p):
+    R.sec("Óptica e curso")
+    mv = doc.getObject("Mesa_Movel")
+    board = doc.getObject("PCB_Board")
+    if board:
+        moving = set(o.Name for o in mv.Group)
+        board = type("B", (), {"Shape": _placed(board, mv, moving, 0.0)})()
+    zf = p.get("z_focus")
+    if board and zf is not None:
+        top = board.Shape.BoundBox.ZMax
+        d = top - zf
+        (R.ok if abs(d) <= FOCUS_TOL else R.fail)(f"topo da placa z={top:.2f}, plano focal z={zf:.2f} (Δ {d:+.2f})")
+    scan = doc.getObject("Scan_Line")
+    if scan and board:
+        sb, bb = scan.Shape.BoundBox, board.Shape.BoundBox
+        if sb.XMin <= bb.XMin + 1e-6 and sb.XMax >= bb.XMax - 1e-6:
+            R.ok(f"varredura {sb.XLength:.0f} mm cobre a placa ({bb.XLength:.0f} mm)")
+        else:
+            R.fail(f"varredura x {sb.XMin:.1f}..{sb.XMax:.1f} não cobre a placa x {bb.XMin:.1f}..{bb.XMax:.1f}")
+        ys = (sb.YMin + sb.YMax) / 2
+        lo, hi = float(mv.CursoMin), float(mv.CursoMax)
+        # um ponto y da placa (mesa em dy=0) passa pela linha se ys - hi <= y <= ys - lo
+        if bb.YMin >= ys - hi - 1e-6 and bb.YMax <= ys - lo + 1e-6:
+            R.ok(f"curso leva a placa inteira pela linha (sobra {bb.YMin - (ys - hi):.1f} / "
+                 f"{(ys - lo) - bb.YMax:.1f} mm nas pontas)")
+        else:
+            R.fail(f"a linha y={ys:.1f} não varre a placa inteira (placa y {bb.YMin:.1f}..{bb.YMax:.1f}, "
+                   f"alcance {ys - hi:.1f}..{ys - lo:.1f})")
+
+
+def check_filament(doc, R):
+    R.sec("Filamento (estimativa da BOM)")
+    rows = []
+    for o in doc.Objects:
+        g = getattr(o, "BOM_Grams", 0.0) or 0.0
+        if g > 0:
+            rows.append((g, o.Name))
+    if not rows:
+        R.warn("sem estimativa (rode o gen_mvp.py, que chama bom.update)")
+        return
+    for g, n in sorted(rows, reverse=True):
+        print(f"      {g:6.0f} g  {n}")
+    R.ok(f"total ≈ {sum(g for g, _ in rows):.0f} g")
+
+
+def get_doc(regen=False):
+    if regen:
+        g = {}
+        exec(open(os.path.join(CAD_DIR, "gen_mvp.py")).read(), g)
+    try:
+        return App.getDocument(DOC_NAME)
+    except Exception:
+        return App.openDocument(DOC_PATH)
+
+
+def run(regen=False):
+    doc = get_doc(regen)
+    mv = doc.getObject("Mesa_Movel")
+    home = App.Placement(mv.Placement)
+    R = Report()
+    print(f"Checagem de {doc.FileName or doc.Name}")
+    try:
+        p = _params(doc)
+        check_parts(doc, R)
+        gaps = check_collisions(doc, R)
+        check_gaps(doc, R, gaps)
+        check_optics(doc, R, p)
+        check_filament(doc, R)
+    finally:
+        mv.Placement = home
+    print()
+    if R.fails:
+        print(f"RESULTADO: FALHOU ({len(R.fails)} erro(s), {len(R.warns)} aviso(s))")
+    else:
+        print(f"RESULTADO: OK ({len(R.warns)} aviso(s))")
+    return R
+
+
+_R = run(regen=os.environ.get("CHECKS_GERAR") == "1")

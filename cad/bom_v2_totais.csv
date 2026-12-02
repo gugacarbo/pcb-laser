@@ -1,0 +1,34 @@
+categoria,item,qtd,mm,usos,filamento_g,filamento_m
+Perfil 2020,Perfil 2020 B-type rasgo 6,2,506.0,longarina,,
+Movimento linear,Rolamento linear LM8LUU (longo),2,,,,
+Movimento linear,Varão retificado Ø8 h6,2,506.0,,,
+Transmissão,Acoplador flexível 5x8,1,,,,
+Transmissão,Anel de trava Ø8 com parafuso (shaft collar),2,,"fuso, um de cada lado do 608: segura o empuxo nos dois sentidos",,
+Transmissão,Fuso trapezoidal Tr8 (passo conforme Params),1,223.5,ponta Ø8 lisa no mancal; normalmente vendido com a porca,,
+Transmissão,Motor de passo NEMA17,1,,já disponível — sem custo,,
+Transmissão,"Porca T8 anti-backlash (POM, com mola)",1,,no suporte com folga radial: desacopla o wobble do fuso,,
+Transmissão,Rolamento 608ZZ,1,,mancal do fuso na cabeceira,,
+Fixação,"Arruela M3 (calço de foco, sortidas)",18,,ajuste de foco: calços sob as orelhas,,
+Fixação,Inserto roscado M3 (heat-set),12,,"colunas da LSU (6 no topo, 6 na base)",,
+Fixação,Inserto roscado M5 (heat-set),8,,topo dos pilares,,
+Fixação,Parafuso M3x10 DIN 912,18,,"NEMA17 -> cabeceira de trás (por dentro, no rebaixo); esquadro de registro -> mesa (macho M3); colunas da LSU -> chapa (por baixo); orelhas da LSU -> colunas (no lugar dos Taptite M3x6)",,
+Fixação,Parafuso M3x12 DIN 912,8,,blocos LM8LUU -> mesa,,
+Fixação,Parafuso M3x16 DIN 912,4,,porca T8 -> suporte,,
+Fixação,Parafuso M3x8 DIN 912,2,,micro chave -> cabeceira,,
+Fixação,Parafuso M5x10 DIN 912,8,,chapa do berço -> pilares,,
+Fixação,Parafuso M5x12 ISO 7380,16,,cabeceiras e pilares -> longarinas,,
+Fixação,Porca M3,12,,blocos LM8LUU -> mesa; porca T8 -> suporte,,
+Fixação,Porca T M5 rasgo 6,16,,cabeceiras e pilares -> longarinas,,
+Fixação,Pé adesivo de borracha Ø12×2 (tipo Bumpon),8,,"sob os pés das cabeceiras, 2 por canto",,
+Chapas / usinados,Chapa do berço da LSU,1,,"alumínio 3 mm; rasgo do feixe (largura útil + 20) × 10; abaixo da LSU, acima da placa",,
+Chapas / usinados,Mesa,1,,"alumínio ou MDF, 8 furos M3",,
+Impresso 3D,Bloco do LM8LUU,2,,"PETG, 2× M3 na mesa",29.2,9.57
+Impresso 3D,Cabeceira da frente (varões + 608 + fim de curso),1,,"PETG, 20% gyroid; prende as longarinas",66.0,21.6
+Impresso 3D,Cabeceira de trás (varões + motor),1,,"PETG, 20% gyroid; prende as longarinas",82.2,26.92
+Impresso 3D,Coluna da orelha da LSU (topo a 5°),6,,"PETG 40%; 3 alturas (frente/meio/trás), 2 de cada; inserto M3 em cima e embaixo",21.7,7.12
+Impresso 3D,Esquadro de registro da placa (canto frente-esquerda),1,,"1,4 mm de altura: abaixo da superfície da placa",0.9,0.31
+Impresso 3D,Pilar do berço da LSU,4,,"PETG, 4 perímetros, 40% gyroid; 2× M5 no rasgo de fora da longarina, 2 insertos M5 no topo",83.2,27.25
+Impresso 3D,Suporte da porca T8,1,,,12.2,4.01
+Outros,Diodo laser 405 nm TO-18 (substitui o de 780 nm),1,,+ driver de corrente; refocar o colimador,,
+Outros,Micro chave fim de curso com alavanca (KW12),1,,,,
+Outros,Unidade laser Brother LU7176001 (MFC-8890DW / HL-5340D),1,,doadora,,

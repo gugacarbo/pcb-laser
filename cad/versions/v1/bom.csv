@@ -1,0 +1,58 @@
+categoria,item,medida,qtd,obs,objetos,filamento_g,filamento_m
+Perfil 2020,Perfil 2020 B-type rasgo 6 — coluna,109.6 mm,2,corte reto,Upright_L Upright_R,,
+Perfil 2020,Perfil 2020 B-type rasgo 6 — longarina,278.0 mm,2,corte reto,Frame_Y_L Frame_Y_R,,
+Perfil 2020,Perfil 2020 B-type rasgo 6 — travessa da base,190.0 mm,2,corte reto,Frame_X_Front Frame_X_Back,,
+Movimento linear,"Pino-guia Ø3 x 7,4 (dowel h6)",,2,"registro dupla face, em X=0; furo Ø3 na placa",Reg_Pins_x2,,
+Movimento linear,Rolamento linear LM8UU,,4,,LM8UU_L0 LM8UU_L1 LM8UU_R0 LM8UU_R1,,
+Movimento linear,Suporte de varão SK8,,4,,SK8_LF SK8_LB SK8_RF SK8_RB,,
+Movimento linear,Varão retificado Ø8 h6,278 mm,2,,Rod_8mm_L Rod_8mm_R,,
+Transmissão,Acoplador flexível 5x8,Ø19x25,1,,Coupler_5x8,,
+Transmissão,Fuso trapezoidal Tr8 (passo conforme Params),258 mm,1,ponta Ø8 lisa no mancal; normalmente vendido com a porca,LeadScrew_Tr8_core,,
+Transmissão,Mancal KP08,,1,,KP08_Housing,,
+Transmissão,Motor de passo NEMA17,corpo 40 mm,1,já disponível — sem custo,NEMA17_Y,,
+Transmissão,"Porca T8 anti-backlash (POM, com mola)",,1,no suporte com folga radial: desacopla o wobble do fuso,Nut_T8,,
+Fixação,Arruela M5,,2,cabeça do M5x30 sob a longarina (vence o rasgo),(não modelado),,
+Fixação,Cantoneira 2020 (zamac),,6,,Bracket_2020_00 Bracket_2020_01 Bracket_2020_02 Bracket_2020_03 Bracket_2020_04 Bracket_2020_05,,
+Fixação,Mola de compressão Ø8 x 20 (mola de mesa de impressora 3D),,3,nivelamento da LSU,Level_Springs_x3,,
+Fixação,Parafuso M3x12 DIN 912,,8,blocos LM8UU -> mesa,(não modelado),,
+Fixação,Parafuso M3x16 DIN 912,,4,porca T8 -> suporte,(não modelado),,
+Fixação,Parafuso M3x6 DIN 7991 (escareado),,2,esquadro de registro -> mesa (macho M3),(não modelado),,
+Fixação,Parafuso M3x8 DIN 912,,4,NEMA17 -> placa,(não modelado),,
+Fixação,Parafuso M3x8 DIN 912,,1,bandeira do fim de curso -> mesa (macho M3),(não modelado),,
+Fixação,Parafuso M4x35 DIN 7991 (escareado),,3,nivelamento da LSU,Level_Screws_M4x35_x3,,
+Fixação,Parafuso M5x10 DIN 912,,14,"SK8 (8), KP08 (2), placa do motor (2), esquadros -> coluna (2)",(não modelado),,
+Fixação,Parafuso M5x10 ISO 7380,,8,mãos francesas impressas,Screws_ISO7380_M5x10_gusset_x8,,
+Fixação,Parafuso M5x10 ISO 7380,,1,suporte do fim de curso,Screw_ISO7380_M5x10_endstop,,
+Fixação,Parafuso M5x16 DIN 912,,2,chapa da LSU -> núcleo da coluna (macho M5),(não modelado),,
+Fixação,Parafuso M5x16 DIN 912,,2,chapa da LSU -> esquadro,(não modelado),,
+Fixação,Parafuso M5x30 DIN 912,,2,"longarina -> núcleo da coluna (furo Ø5,5 + macho M5; usar arruela)",Screws_DIN912_M5x30_column_x2,,
+Fixação,Parafuso M5x30 DIN 912,,4,longarina -> ponta da travessa (macho M5 no núcleo; furo de acesso Ø10 na face externa),(não modelado),,
+Fixação,Parafuso M5x8 ISO 7380,,18,cantoneiras,Screws_ISO7380_M5x8_x12 Screws_ISO7380_M5x8_shear_x6,,
+Fixação,Porca M3,,8,blocos LM8UU -> mesa,(não modelado),,
+Fixação,Porca M3,,4,porca T8 -> suporte,(não modelado),,
+Fixação,Porca M4 autotravante,,3,contra-porca do ajuste de foco,(não modelado),,
+Fixação,Porca M5,,2,chapa da LSU -> esquadro,(não modelado),,
+Fixação,Porca T M5 rasgo 6,,12,cantoneiras,TNuts_M5_slot6_x12,,
+Fixação,Porca T M5 rasgo 6,,8,mãos francesas impressas,TNuts_M5_gusset_x8,,
+Fixação,Porca T M5 rasgo 6,,6,chapa de contraventamento -> colunas,TNuts_M5_shear_x6,,
+Fixação,Porca T M5 rasgo 6,,1,suporte do fim de curso,TNut_M5_endstop,,
+Fixação,Porca T M5 rasgo 6,,14,"SK8 (8), KP08 (2), placa do motor (2), esquadros -> coluna (2)",(não modelado),,
+Fixação,Porca T M5 rasgo 6,,4,pés de borracha,(não modelado),,
+Fixação,Porca serrilhada M4 (manípulo),,3,ajuste de foco por baixo da chapa,Level_Knobs_M4_x3,,
+Fixação,Pé de borracha Ø20x10 com rosca M5,,4,"sob as longarinas, porca T no rasgo de baixo",Foot_LF Foot_LB Foot_RF Foot_RB,,
+Chapas / usinados,Berço da LSU (ajuste de foco),220x130x4 mm,1,alumínio 4 mm; 3 furos escareados M4 + furação da LSU,LSU_Carrier,,
+Chapas / usinados,Chapa de apoio da LSU,240x130x6 mm,1,alumínio 6 mm (é a travessa do pórtico); janela do feixe,LSU_Plate,,
+Chapas / usinados,Chapa de contraventamento do pórtico,230x52x3 mm,1,"alumínio 3 mm, atrás das colunas; janela p/ cabos",Portal_ShearPanel,,
+Chapas / usinados,Mesa,180x160x6 mm,1,"alumínio ou MDF, 8 furos M3",Table,,
+Impresso 3D,Bandeira do fim de curso (sob a mesa),,1,,Endstop_Flag_print,2.0,0.65
+Impresso 3D,Bloco duplo dos LM8UU (1 por lado),,2,"PETG/ABS, 4× M3",LM8UU_Block_L_print LM8UU_Block_R_print,67.3,22.03
+Impresso 3D,Esquadro coluna -> chapa da LSU (frontal),,2,"PETG, 100% na região dos furos",Gusset_Front_L_print Gusset_Front_R_print,22.8,7.45
+Impresso 3D,Esquadro coluna -> chapa da LSU (lateral),,2,"PETG, 100% na região dos furos",Gusset_Top_L_print Gusset_Top_R_print,24.3,7.95
+Impresso 3D,Esquadro de registro da placa (canto frente-esquerda),,1,"1,4 mm de altura: abaixo da superfície da placa",Reg_Fence_print,1.1,0.35
+Impresso 3D,Mão francesa impressa (esquadro vazado 70 mm),,2,"PETG, 4 paredes / 40% infill; substitui a cantoneira do canto",Brace_Print_LF Brace_Print_RF,44.1,14.44
+Impresso 3D,Placa do motor,61x60x5 mm,1,,MotorPlate,14.9,4.86
+Impresso 3D,Suporte da porca T8,,1,,NutBracket_print,13.4,4.39
+Impresso 3D,Suporte do fim de curso,,1,,Endstop_Mount_print,3.3,1.07
+Outros,Diodo laser 405 nm TO-18 (substitui o de 780 nm),,1,+ driver de corrente; refocar o colimador,LSU_Laser405,,
+Outros,"Fim de curso óptico (chave de fenda TCST2103, placa endstop)",,1,"Y, na travessa da frente",Endstop_Y,,
+Outros,Unidade laser (LSU) de impressora A4 mono — doadora,,1,polígono + f-theta + espelho + BD; medidas do modelo são estimadas,LSU_Housing,,

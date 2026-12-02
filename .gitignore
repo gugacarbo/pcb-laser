@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.pyc
+
+# backups automáticos do FreeCAD (criados a cada salvamento)
+*.FCBak
+*.FCStd1
+*.FCStd.bak
+
+# resultados de FEM / temporários
+*.frd
+*.inp
+*.dat
+*.sta
+*.cvg
+*.12d
+
+# configurações locais do Claude Code
+.claude/settings.local.json
