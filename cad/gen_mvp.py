@@ -34,7 +34,7 @@ for _k in [k for k in sys.modules if k in ("parts", "bom") or k.startswith("part
     del sys.modules[_k]
 import bom  # noqa: E402
 from parts import beam_monitor, fasteners, linear_motion, lsu_brother, motors, profiles  # noqa: E402
-from parts._util import moved, poly_face  # noqa: E402
+from parts._util import moved, poly_face, round_edges, rounded_box  # noqa: E402
 
 P = dict(
     # --- placa / mesa ---
@@ -48,14 +48,27 @@ P = dict(
     brg_len=45.0,             # LM8LUU
     blk_len=49.0, blk_w=26.0,
     blk_above=12.0,           # eixo do varão -> fundo da mesa
-    end_d_front=16.0,         # cabeceira da frente: profundidade (608 de 7 mm + micro chave)
-    end_d_back=24.0,          # cabeceira de trás: profundidade (acoplador dentro)
-    motor_flange=5.0,         # plástico entre o rebaixo dos M3 e a face do motor (M3x10)
-    end_wing=30.0,            # cabeceira: aba sobre a longarina (comprimento em Y)
+    end_d_front=15.0,         # cabeceira da frente: profundidade (608 de 7 mm + micro chave; FEM: >= 14)
+    end_d_back=16.0,          # cabeceira de trás: profundidade (FEM: >= 14; o acoplador avança para dentro)
+    back_extra=4.0,           # perfil +4 mm atrás: folga acoplador -> suporte da porca no fim do curso
+    motor_flange=11.0,        # plástico entre o fundo do rebaixo dos M3 e a face do motor
+    motor_grow_bot=3.5,       # bloco do motor cresce embaixo (parede do rebaixo dos M3: 6 mm)
+    motor_grow_top=1.0,       # e em cima (3,5 mm; a mesa passa 1 mm acima no fim do curso)
+    motor_cb_d=8.0,           # rebaixo dos M3 do motor: Ø para a arruela DIN 125 (Ø7) + folga de impressão
+    motor_screw_l=16.0,       # M3 DIN 912: 0,5 de arruela + 11 de plástico + 4,5 na rosca do motor
+    end_wing=32.5,            # cabeceira: aba sobre a longarina (Y) = 3 paredes + 2 rebaixos Ø11
+    wing_cb_wall=3.5,         # parede mínima em volta dos rebaixos dos M5 das abas (pontas e entre eles)
     end_style="skeleton",     # "skeleton" (vigas + janelas) ou "solid" (bloco maciço)
     end_beam=12.0,            # esqueleto: altura da viga de baixo (Z)
     end_top=10.0,             # esqueleto: altura da banda de cima (Z)
-    wing_gusset=8.0,          # esqueleto: esquadro 45° entre o topo da aba e o ombro
+    end_beam_back=8.0,        # trás (menos carregada, FEM): viga de baixo
+    end_top_back=8.0,         # trás: banda de cima
+    wing_gusset=9.8,          # esqueleto: raio do canto aba/ombro (onde a FEM dava o pico); + R2 do topo ≈ degrau de 12
+    shoulder_in=7.0,          # o degrau aba/ombro recua isto para dentro (o raio não invade o rebaixo do M5)
+    end_r_out=2.0,            # cabeceiras: raio das quinas de fora
+    end_r_in=3.0,             # cabeceiras: raio dos cantos de dentro e das janelas
+    foot_r=5.0,               # cabeceiras: raio do canto pé/viga de baixo
+    end_r_root=5.0,           # cabeceiras: raio vertical onde a aba sai do corpo
     hub_r=16.0,               # esqueleto: raio do cubo do 608 (frente)
     motor_hw=24.0,            # esqueleto: meia largura do bloco do motor (trás)
     wing_h=12.0,              # altura da aba sobre a longarina (M5x12, cabeça em rebaixo)
@@ -74,7 +87,7 @@ P = dict(
     # --- extras ---
     feet=True, foot_h=10.0,   # pés integrados às cabeceiras: altura abaixo das longarinas
     foot_wall=0.0,            # parede do lado de fora da longarina (0 = sem: perfil aparente por fora)
-    foot_block=16.0,          # pé: bloco sob o ombro (X), junto da longarina; o miolo fica foot_h acima do chão
+    foot_block=10.0,          # pé: bloco sob o ombro (X), junto da longarina; o miolo fica foot_h acima do chão
     endstop=True,
     registration=True,
     beam_mon=True,            # monitor de potência fixo (BPW34 sob o berço, na ponta da varredura)
@@ -135,8 +148,8 @@ def lm8luu(L=45.0):
 
 
 def top_screw(x, y, z_face, seat, length=12.0):
-    """M5 ISO 7380 vertical numa porca T no rasgo de cima da longarina (rasgo ao longo de Y)."""
-    return fasteners.slot_screw(V(x, y, z_face), V(0, 0, 1), V(0, 1, 0), length, "iso7380", seat)
+    """M5 DIN 912 + arruela, vertical, numa porca T no rasgo de cima da longarina (rasgo ao longo de Y)."""
+    return fasteners.slot_screw_washer(V(x, y, z_face), V(0, 0, 1), V(0, 1, 0), length, seat)
 
 
 def build():
@@ -148,7 +161,7 @@ def build():
     travel = P["board_y"] + P["travel_margin"]
     edf, edb = P["end_d_front"], P["end_d_back"]
     tp_min = edf + P["end_clear"] + P["blk_len"] / 2
-    tp_back = edb + P["end_clear"] + P["blk_len"] / 2     # distância da traseira ao carro no fim
+    tp_back = edb + P["end_clear"] + P["blk_len"] / 2 + P["back_extra"]   # traseira -> carro no fim
     fy = float(math.ceil(tp_min + travel + tp_back))
     tp_max = fy - tp_back
     tc_mid = (tp_min + tp_max) / 2
@@ -173,7 +186,10 @@ def build():
         B.add("G_Frame", name, moved(profiles.extrusion_2020(fy, "Y"), sgn * xb - e / 2, 0, 0), COL["alu"])
 
     ew = P["end_wing"]
-    seat = 6.0                                        # plástico sob a cabeça do M5 (rebaixo Ø10)
+    seat = 6.0                                        # plástico sob a arruela do M5 (rebaixo Ø11)
+
+    def motor_holes():
+        return [(sx * 15.5, sz + szz * 15.5) for sx in (-1, 1) for szz in (-1, 1)]
 
     def end_piece(front):
         ed = edf if front else edb
@@ -190,15 +206,11 @@ def build():
             # Esqueleto: a carga que manda (empuxo do fuso / esquadro) flete a peça em Y;
             # a rigidez vem da altura total de material em cada X, então ficam uma viga
             # embaixo, uma banda em cima, os ombros (varão + encosto na longarina) e o cubo.
-            hb, ht = P["end_beam"], P["end_top"]
+            hb, ht = (P["end_beam"], P["end_top"]) if front else (P["end_beam_back"], P["end_top_back"])
             xs = P["rod_x"] - 9.0                       # começo do ombro (parede de 5 mm no varão)
             bits += [prism(-xin, xin, 0, hb), prism(-xin, xin, end_h - ht, end_h)]
-            gw, zw = P["wing_gusset"], e + P["wing_h"]
             for sgn in (-1, 1):
                 bits.append(prism(min(sgn * xs, sgn * xin), max(sgn * xs, sgn * xin), 0, end_h))
-                if gw > 0:                               # tira o canto vivo aba/ombro
-                    tri = poly_face([(sgn * xin, y0, zw), (sgn * (xin + gw), y0, zw), (sgn * xin, y0, zw + gw)])
-                    bits.append(tri.extrude(V(0, ed, 0)))
             if front:
                 r = P["hub_r"]
                 bits += [Part.makeCylinder(r, ed, V(0, y0, sz), V(0, 1, 0)), prism(-r, r, 0, end_h)]
@@ -206,7 +218,8 @@ def build():
                     bits += [prism(-46.0, -P["hub_r"] + 2, z_rod - 8.0, end_h), prism(P["hub_r"] - 2, 46.0, z_rod - 8.0, end_h)]
             else:
                 mh = P["motor_hw"]
-                bits.append(prism(-mh, mh, 0, end_h))
+                gb, gt = P["motor_grow_bot"], P["motor_grow_top"]               # parede em volta dos rebaixos dos M3
+                bits.append(prism(-mh, mh, -gb, end_h + gt))
         if P["feet"]:
             # pé integrado: a cabeceira pega a ponta da longarina por cima (aba), por baixo
             # (apoio) e por dentro (corpo) e desce foot_h. Só os cantos descem: o miolo fica
@@ -221,17 +234,59 @@ def build():
                     xw = xb + e / 2 if sgn > 0 else -xb - e / 2 - fw_
                     bits.append(Part.makeBox(fw_, ew, fh + e + wing_h, V(xw, wy0, -fh)))
         body = bits[0].fuse(bits[1:]).removeSplitter()
+        si = P["shoulder_in"]
+        if si > 0:                                      # degrau aba/ombro mais perto dos varões
+            for sgn in (-1, 1):
+                x0 = xin - si if sgn > 0 else -xin
+                body = body.cut(Part.makeBox(si, fy + 2.0, end_h, V(x0, -1.0, e + P["wing_h"])))
+            body = body.removeSplitter()
+        ri = P["end_r_in"]
         if P["end_style"] == "skeleton":                # janela no ombro, abaixo do varão
             for sgn in (-1, 1):
                 wx0, wx1 = P["rod_x"] - 4.0, xin - 7.0
-                wz0, wz1 = P["end_beam"], z_rod - 9.0 - 3.0
+                wz0, wz1 = P["end_beam"] if front else P["end_beam_back"], z_rod - 9.0 - 3.0
                 if wx1 - wx0 > 6 and wz1 - wz0 > 6:
-                    body = body.cut(prism(min(sgn * wx0, sgn * wx1), max(sgn * wx0, sgn * wx1), wz0, wz1))
+                    body = body.cut(rounded_box(min(sgn * wx0, sgn * wx1), max(sgn * wx0, sgn * wx1),
+                                                y0 - 1, y0 + ed + 1, wz0, wz1, ri))
+
+        # canto vertical onde a aba e o pé passam do corpo (aba mais funda que o corpo)
+        y_in = y0 + ed if front else y0
+        def radius_z(m, concave):
+            if not concave or abs(m.y - y_in) > 0.01:
+                return 0.0
+            ok = abs(abs(m.x) - xin) < 0.01
+            return P["end_r_root"] if ok and m.z < 0 else 0.0     # só nos pés (na aba ele embolava no R9,8)
+        if ew > ed and P["end_r_root"] > 0:
+            body, bad = round_edges(body, V(0, 0, 1), radius_z)
+            for r, pt in bad:
+                print(f"  aviso: cabeceira {'frente' if front else 'trás'}: raiz da aba R{r} em "
+                      f"x={pt.x:.1f} z={pt.z:.1f} ficou viva")
+
+        # arredonda o perfil (arestas paralelas a Y). O encaixe da longarina fica vivo.
+        def radius(m, concave):
+            ax = abs(m.x)
+            if xin - 0.01 <= ax <= xin + e + 0.01 and -0.01 <= m.z <= e + 0.01:
+                return 0.0                              # canto onde a longarina encosta
+            if concave and abs(ax - (xin - P["shoulder_in"])) < 0.01 and abs(m.z - (e + P["wing_h"])) < 0.01:
+                return P["wing_gusset"]                 # canto aba/ombro
+            if concave and P["feet"] and abs(ax - (xin - P["foot_block"])) < 0.01 and abs(m.z) < 0.01:
+                return P["foot_r"]                      # canto pé/viga
+            if P["feet"] and m.z < -P["foot_h"] + 0.01:
+                return 0.0                              # sola do pé: fica reta (pastilhas)
+            if not front and abs(ax - P["motor_hw"]) < 0.01 and max(P["motor_grow_bot"], P["motor_grow_top"]) > 0:
+                g = P["motor_grow_bot"] if m.z < e else P["motor_grow_top"]
+                return min(1.5, 0.45 * g)               # degrau do bloco do motor
+            return ri if concave else P["end_r_out"]
+        body, bad = round_edges(body, V(0, 1, 0), radius)
+        for r, pt in bad:
+            print(f"  aviso: cabeceira {'frente' if front else 'trás'}: canto R{r} em "
+                  f"x={pt.x:.1f} z={pt.z:.1f} ficou vivo")
         for sgn in (-1, 1):                          # varões (furo passante)
             body = body.cut(Part.makeCylinder(4.0, ed, V(sgn * P["rod_x"], y0, z_rod), V(0, 1, 0)))
-            for yy in (wy0 + 8, wy0 + ew - 8):        # M5 nas abas -> rasgo de cima
+            wc = P["wing_cb_wall"] + 5.5             # centro do M5: parede + raio do rebaixo Ø11
+            for yy in (wy0 + wc, wy0 + ew - wc):      # M5 nas abas -> rasgo de cima
                 body = body.cut(Part.makeCylinder(2.75, end_h - e, V(sgn * xb, yy, e)))
-                body = body.cut(Part.makeCylinder(5.0, end_h, V(sgn * xb, yy, e + seat)))
+                body = body.cut(Part.makeCylinder(5.5, end_h, V(sgn * xb, yy, e + seat)))   # arruela Ø10
                 fix.append(top_screw(sgn * xb, yy, e, seat))
         if front:
             # 608 no lado de dentro + furo do fuso
@@ -240,13 +295,12 @@ def build():
         else:
             # acoplador dentro da cabeceira; motor na face de trás (4 M3, 31 mm)
             body = body.cut(Part.makeCylinder(12.0, ed, V(0, y0, sz), V(0, 1, 0)))
-            # M3x10 por dentro: rebaixo Ø6,5 deixa só motor_flange de plástico sob a cabeça
+            # M3 + arruela por dentro: rebaixo de 7 mm (cabeça embutida), motor_flange de plástico sob a arruela
             mf = P["motor_flange"]
-            for sx in (-1, 1):
-                for szz in (-1, 1):
-                    c = V(sx * 15.5, y0, sz + szz * 15.5)
-                    body = body.cut(Part.makeCylinder(1.7, ed, c, V(0, 1, 0)))
-                    body = body.cut(Part.makeCylinder(3.25, ed - mf, c, V(0, 1, 0)))
+            for x, z in motor_holes():
+                c = V(x, y0, z)
+                body = body.cut(Part.makeCylinder(1.7, ed, c, V(0, 1, 0)))
+                body = body.cut(Part.makeCylinder(P["motor_cb_d"] / 2, ed - mf, c, V(0, 1, 0)))
         return body
 
     front = end_piece(True)
@@ -318,6 +372,21 @@ def build():
         s.rotate(V(0, 0, 0), V(1, 0, 0), 90)       # +Z -> -Y
         s.translate(V(0, fy, sz))
         B.add("G_Stage", nm, s, col)
+    # fixação do motor: M3 DIN 912 + arruela DIN 125 no rebaixo, por dentro da cabeceira (+Y)
+    y_seat = fy - P["motor_flange"]
+    wt = fasteners.DIN125[3.0]["t"]
+    m_scr, m_wsh = [], []
+    for x, z in motor_holes():
+        w = fasteners.washer_din125(3.0)
+        w.rotate(V(0, 0, 0), V(1, 0, 0), 90)       # +Z -> -Y: arruela de y_seat - t a y_seat
+        w.translate(V(x, y_seat, z))
+        m_wsh.append(w)
+        s = fasteners.din912(3.0, P["motor_screw_l"])
+        s.rotate(V(0, 0, 0), V(1, 0, 0), 90)       # haste para +Y (entra no motor)
+        s.translate(V(x, y_seat - wt, z))
+        m_scr.append(s)
+    B.add("G_Stage", f"Motor_Scr_M3x{P['motor_screw_l']:g}_DIN912", Part.makeCompound(m_scr), COL["steel"])
+    B.add("G_Stage", "Motor_Washer_M3_DIN125", Part.makeCompound(m_wsh), COL["zinc"])
     B.add("G_Stage", "Coupler_5x8", moved(linear_motion.coupler_5x8(P["coupler_l"], P["coupler_d"]),
                                            0, coupler_y0, sz), COL["alu"])
 
@@ -385,8 +454,8 @@ def build():
             post = post.cut(Part.makeBox(pwd - pw, pl - 2 * pw, h_p - 3.0 - 12.0, V(wx0, py0 + pw, 3.0)))
             for yy in (py0 + 10.0, py0 + pl - 10.0):
                 post = post.cut(Part.makeCylinder(2.75, pw, V(sgn * xo, yy, e / 2), V(sgn, 0, 0)))
-                fix.append(fasteners.slot_screw(V(sgn * xo, yy, e / 2), V(sgn, 0, 0), V(0, 1, 0), 12.0,
-                                                "iso7380", pw))
+                fix.append(fasteners.slot_screw_washer(V(sgn * xo, yy, e / 2), V(sgn, 0, 0), V(0, 1, 0),
+                                                       12.0, pw))
                 post = post.cut(Part.makeCylinder(3.2, 10.0, V(sgn * post_x, yy, z_cb - 10.0)))   # inserto M5
             B.add("G_Portal", f"Post_{side}{tag}_print", post.removeSplitter(), COL["print"])
     cw = max(b.XMax for b in yb_all) + 4.0
@@ -420,8 +489,9 @@ def build():
 
     # ================= Fixações =================
     B.group("G_Fix", "Fixações")
-    B.add("G_Fix", f"Fix_M5x12_x{len(fix)}", Part.makeCompound([a for a, _ in fix]), COL["black"])
-    B.add("G_Fix", f"Fix_TNut_M5_x{len(fix)}", Part.makeCompound([b for _, b in fix]), COL["steel"])
+    B.add("G_Fix", f"Fix_M5x12_DIN912_x{len(fix)}", Part.makeCompound([f[0] for f in fix]), COL["black"])
+    B.add("G_Fix", f"Fix_TNut_M5_x{len(fix)}", Part.makeCompound([f[1] for f in fix]), COL["steel"])
+    B.add("G_Fix", f"Fix_Washer_M5_x{len(fix)}", Part.makeCompound([f[2] for f in fix]), COL["zinc"])
 
     # ================= Mesa móvel (arrastável em Y) =================
     mov = doc.addObject("App::Part", "Mesa_Movel")
@@ -437,12 +507,14 @@ def build():
 
     # ================= BOM: o que não está modelado =================
     bom.write_extras(doc, [
-        ("Parafuso M3x10 DIN 912", "Fixação", "", 4, "NEMA17 -> cabeceira de trás (por dentro, no rebaixo)"),
         ("Parafuso M3x12 DIN 912", "Fixação", "", 8, "blocos LM8LUU -> mesa"),
         ("Porca M3", "Fixação", "", 8, "blocos LM8LUU -> mesa"),
+        ("Arruela M3 DIN 125", "Fixação", "", 8, "blocos LM8LUU: sob a porca, no plástico"),
         ("Parafuso M3x16 DIN 912", "Fixação", "", 4, "porca T8 -> suporte"),
         ("Porca M3", "Fixação", "", 4, "porca T8 -> suporte"),
+        ("Arruela M3 DIN 125", "Fixação", "", 4, "suporte da porca T8: sob a porca, no plástico"),
         ("Parafuso M3x10 DIN 912", "Fixação", "", 2, "esquadro de registro -> mesa (macho M3)"),
+        ("Arruela M3 DIN 125", "Fixação", "", 2, "esquadro de registro: sob a cabeça"),
         ("Parafuso M5x10 DIN 912", "Fixação", "", 8, "chapa do berço -> pilares"),
         ("Inserto roscado M5 (heat-set)", "Fixação", "", 8, "topo dos pilares"),
         ("Parafuso M3x10 DIN 912", "Fixação", "", 6, "colunas da LSU -> chapa (por baixo)"),

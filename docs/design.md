@@ -305,8 +305,8 @@ ficou só a ideia da LSU fixa com a mesa passando por baixo.
 | | v1 | v2 MVP |
 |---|---|---|
 | Área útil | 150 × 150 | **150 × 150** (X × Y), igual |
-| Base | 230 × 278 (H de 2020) | **180 × 253** + motor ~40 mm atrás |
-| Perfil 2020 | 1155 mm, 6 peças | **506 mm, 2 peças** (1 barra de 1 m) |
+| Base | 230 × 278 (H de 2020) | **180 × 248** + motor ~40 mm atrás |
+| Perfil 2020 | 1155 mm, 6 peças | **496 mm, 2 peças** (1 barra de 1 m) |
 | Guias | Ø8 + 4 LM8UU em blocos duplos | Ø8 + **2 LM8LUU** (1 por lado) |
 | Mancal do fuso | KP08 | **608ZZ** dentro da cabeceira |
 | LSU | típica A4 (medidas chutadas), foco ~80 mm | **Brother LU7176001** (MFC-8890DW), foco ~18 mm |
@@ -315,26 +315,43 @@ ficou só a ideia da LSU fixa com a mesa passando por baixo.
 | Fim de curso | sensor óptico de garfo | **micro chave KW12** na cabeceira da frente |
 | Registro | esquadro + 2 pinos | só o **esquadro** |
 | Itens de compra (BOM) | 45 | 33 |
-| Filamento (estimativa) | ~190 g | ~328 g (~360 g com perda) |
+| Filamento (estimativa) | ~190 g | ~314 g (~345 g com perda) |
 
 **Como é montada:**
 
-- **Longarinas** 2020 × 253 em x = ±80. Não têm pés próprios: ficam penduradas nas cabeceiras,
+- **Fixações:** todos os parafusos são Allen (DIN 912; DIN 7984 onde falta altura). Onde a
+  cabeça ou a porca aperta plástico impresso vai uma arruela DIN 125, para espalhar a carga
+  e não marcar a peça; os rebaixos são Ø7,6 (M3) e Ø11 (M5). Em chapa de alumínio, na LSU e
+  em placas de circuito não há arruela. Os M2 que prendem placas rosqueiam direto no
+  plástico (furo Ø1,7).
+
+- **Longarinas** 2020 × 248 em x = ±80. Não têm pés próprios: ficam penduradas nas cabeceiras,
   10 mm acima da bancada.
-- **Cabeceiras** impressas (frente e trás): um esqueleto entre as longarinas (16 mm de
-  profundidade na frente, 24 mm atrás), com abas de 12 × 30 mm que sentam em cima delas e 2 M5
-  por aba em porcas T no rasgo de cima. O porquê da forma está na análise estrutural abaixo. Os furos Ø8 dos varões
+- **Cabeceiras** impressas (frente e trás): um esqueleto entre as longarinas (15 mm de
+  profundidade na frente, 16 mm atrás), com abas de 12 × 32,5 mm que sentam em cima delas e 2 M5
+  por aba em porcas T no rasgo de cima (M5 × 12 DIN 912 + arruela DIN 125, num rebaixo
+  Ø11 que deixa a cabeça rente; 3,5 mm de parede até as pontas da aba e entre os rebaixos). O porquê da forma está na análise estrutural abaixo. Os furos Ø8 dos varões
   ficam nas cabeceiras: são elas que garantem o paralelismo. Imprima os furos um pouco
   justos e passe uma broca de 8 mm.
   - A da frente leva o **608ZZ** (lado de dentro) e o rebaixo da **micro chave**. A chave é
     acionada pelo bloco do LM8LUU da esquerda quando o carro está no fim do curso da frente.
-  - A de trás tem o **acoplador** dentro dela, e o **NEMA17** fica preso na face de trás
-    (4 M3x10, furação de 31 mm). Os parafusos entram por dentro, num rebaixo Ø6,5 que deixa
-    5 mm de plástico sob a cabeça.
+  - A de trás tem o **NEMA17** preso na face de trás e o acoplador logo à frente dela: com
+    16 mm de cabeceira o eixo de 24 mm passa 8 mm para dentro, e o acoplador (centrado na
+    ponta do eixo) avança sobre o curso. Por isso o perfil tem 4 mm a mais atrás
+    (`back_extra`): no fim do curso sobram 2 mm entre o suporte da porca e o acoplador. O
+    motor fica preso na face de trás
+    (4 M3x16 DIN 912 + arruela DIN 125, furação de 31 mm). Os parafusos entram por dentro,
+    num rebaixo Ø8 × 5 mm que recebe a arruela e deixa a cabeça embutida (1,5 mm de sobra). O
+    bloco do motor cresce 3,5 mm embaixo e 1 mm em cima (a mesa passa 1 mm acima) para a
+    parede em volta do rebaixo ter 3,5 mm em cima e 6 mm embaixo;
+    sob a arruela ficam 11 mm de plástico, o dobro da área de arrancamento dos 5 mm
+    anteriores, e sobram 4,5 mm de rosca no motor.
+
+    ![Fixação do motor em corte](fotos_v2/23_motor_arruelas.png)
   - **Pés integrados** (`feet`): cada cabeceira pega a ponta das longarinas por cima (aba),
     por baixo (apoio de 10 mm) e por dentro (corpo); o lado de fora do perfil fica aparente.
     Só os cantos descem 10 mm abaixo das longarinas: o apoio sob o perfil mais um bloco de
-    16 mm sob o ombro (`foot_block`). São os 4 pés, com 2 pastilhas adesivas de borracha Ø12
+    10 mm sob o ombro (`foot_block`). São os 4 pés, com 2 pastilhas adesivas de borracha Ø12
     cada. O miolo fica 10 mm acima da bancada, então a máquina apoia só nos cantos e não manca. A longarina fica presa em Z pela aba e
     pelo apoio, e em X pelo corpo e pelos M5 da aba (`foot_wall` > 0 acrescenta uma parede
     do lado de fora, se precisar).
@@ -368,16 +385,34 @@ ficou só a ideia da LSU fixa com a mesa passando por baixo.
 - **Curso** 160 mm (42,5 → 202,5). A linha de varredura fica no meio do curso (y = 122,5).
   Com isso a placa inteira passa por ela e o carro nunca sai das cabeceiras.
 
+![Cabeceira da frente, vista de fora: perfil arredondado, janelas e pés](fotos_v2/21_cabeceira_frente.png)
+
+![Cabeceira de trás: raízes das abas e dos pés arredondadas, viga e banda de 8 mm](fotos_v2/22_cabeceira_tras_iso.png)
+
 **Análise estrutural das cabeceiras** (`cad/fem_cabeceiras.py`, CalculiX, PETG E = 2 GPa):
 
 - **Carga que manda:** o empuxo do fuso. Com o NEMA17 travado ou a mesa batendo no fim,
   são 2π·0,4 N·m·η/2 mm ≈ **500 N** (η ≈ 0,4). Em uso normal são 5 a 10 N. O esquadro do
   quadro dobra a peça no mesmo sentido.
-- **Como a peça trabalha:** ela é uma viga entre as abas, fletida em Y, onde tem só 16 a 24 mm.
+- **Como a peça trabalha:** ela é uma viga entre as abas, fletida em Y, onde tem só 15 a 16 mm.
   A rigidez vem da altura de material em cada X (a profundidade em Y fica fixa), não do
   miolo maciço. Por isso o esqueleto tem viga embaixo (12 mm), banda em cima (10 mm), ombros
   nos varões e no encosto da longarina, cubo do 608 (frente) ou bloco do motor (trás), e
-  janelas entre eles. O canto aba/ombro leva um esquadro de 8 mm.
+  janelas entre eles. A de trás, menos carregada, tem viga e banda de 8 mm.
+- **Acabamento do perfil:** o perfil é arredondado em vez de ter cantos vivos. Os raios
+  (`round_edges` em `parts/_util.py`) são:
+  - R9,8 no canto aba/ombro, onde ficava o esquadro e onde a FEM dava o pico. Com o R2 do
+    topo ele cobre quase todo o degrau de 12 mm, sem faixa reta. O degrau do ombro fica
+    7 mm para dentro da face da longarina (`shoulder_in`), para o raio terminar 1,7 mm
+    antes do rebaixo do M5;
+  - R5 na vertical, onde o pé passa do corpo (na aba ele foi tirado: embolava no R9,8);
+  - R5 entre o pé e a viga de baixo;
+  - R3 nos cantos de dentro e nas janelas;
+  - R2 nas quinas de fora.
+
+  Ficam vivos o encaixe da longarina (o perfil 2020 encosta no canto) e a sola dos pés.
+  Como a peça é impressa deitada na face de fora, os raios ficam no plano da mesa e não
+  precisam de suporte.
 - **Resultado** (500 N; o pico no canto vivo junto do engaste é singularidade e foi
   descartado):
 
@@ -389,11 +424,41 @@ ficou só a ideia da LSU fixa com a mesa passando por baixo.
 | Trás, esqueleto | 124 cm³ | 6,4 MPa | 0,18 mm | 74 g |
 | Frente, esqueleto + pés, aba 30 | — | 11,8 MPa | 0,66 mm | 66 g |
 | Trás, esqueleto + pés, aba 30 | — | ≤ 10,6 MPa | 0,19 mm | 82 g |
+| Frente, perfil arredondado (R9, raiz R5, pé 10) | — | 11,8 MPa | 0,60 mm | 65 g |
+| Trás, perfil arredondado, viga/banda de 8 | — | 6,7 MPa | 0,20 mm | 79 g |
+| Frente, 15 mm | — | 13,3 MPa | 0,70 mm | 63 g |
+| Trás, 18 mm, rebaixo de 13 mm | — | 9,7 MPa | 0,39 mm | 66 g |
+| Trás, 18 mm, rebaixo de 7 mm | — | 12,6 MPa | 0,52 mm | 66 g |
+| Trás, 16 mm, rebaixo de 5 mm, bloco do motor +1,5/+1 | — | 14,5 MPa | 0,68 mm | — |
+| Frente, 15 mm, aba 32,5, ombro recuado 6 | — | 13,9 MPa | 0,72 mm | — |
+| Trás, 16 mm, aba 32,5, ombro recuado 6, bloco do motor +3,5/+1 | — | 12,6 MPa | 0,67 mm | — |
 
-As duas últimas linhas (dez/2026) são a forma atual, com os pés nos cantos e abas de 30 mm.
-A tensão da frente foi lida a mais de 4 mm do engaste (o pico de 26 MPa fica no canto vivo
-entre a aba e o corpo, colado no engaste); a de trás é o máximo bruto, com o pico incluído.
+A forma atual (R9,8, ombro recuado 7 mm) não foi recalculada; a mudança é de ~1 mm no degrau.
 
+As duas linhas "+ pés" são a forma de dez/2026, com os pés nos cantos e abas de 30 mm. As duas
+últimas são a forma atual. Na frente a tensão não mudou e a peça ficou 10% mais rígida. Na
+traseira, que trabalhava com folga, a viga e a banda afinaram e ela perdeu 3 g.
+
+Nas linhas "+ pés", a tensão da frente foi lida a mais de 4 mm do engaste (o pico de 26 MPa
+fica no canto vivo entre a aba e o corpo, colado no engaste); a de trás é o máximo bruto, com
+o pico incluído. Nas duas últimas, as duas foram lidas a mais de 4 mm do engaste (o pico bruto
+colado nele é de 30 e 10 MPa).
+
+- **Profundidade mínima** (varredura de dez/2026, mesmo caso de 500 N, perfil arredondado):
+
+| Frente | Tensão | Desloc. | | Trás | Tensão | Desloc. |
+|---:|---:|---:|---|---:|---:|---:|
+| 16 | 11,8 MPa | 0,60 mm | | 24 | 6,7 MPa | 0,20 mm |
+| **15** | **13,3 MPa** | **0,70 mm** | | 20 | 8,4 MPa | 0,30 mm |
+| 14 | 15,1 MPa | 0,84 mm | | **18** | **9,7 MPa** | **0,39 mm** |
+| 12 | 20,6 MPa | 1,25 mm | | 16 | 11,4 MPa | 0,52 mm |
+| 10 | 29,8 MPa | 2,0 mm | | 14 | 13,8 MPa | 0,72 mm |
+| 8 | 72,7 MPa | 4,2 mm | | 12 | 17,4 MPa | 1,06 mm |
+
+  Com fator de segurança ≥ 2 sobre ~40 MPa (folga para a camada), o mínimo é 14 mm nos
+  dois lados. Na frente, a partir de 10 mm o pico passa para a parede atrás do 608 (o
+  alojamento tem 7 mm). A rigidez não limita: a 10 N a flecha é 1/50 da de 500 N, abaixo de
+  25 µm mesmo em 12 mm (1 pixel a 600 dpi = 42 µm). Escolha: **15 / 16 mm** (trás com o perfil 4 mm mais longo; fator de segurança ~2,8).
 - **Leitura:** a tensão fica perto de 15 MPa no pior caso. O PETG impresso aguenta 35 a
   45 MPa no plano das camadas, então o fator de segurança é de cerca de 2,5. Em uso normal
   (10 N) a frente cede menos de 0,02 mm.
@@ -531,14 +596,14 @@ dos óculos e da medição em [`compras_otica.md`](compras_otica.md)):
 | Usinado | Sela de alumínio 36 × 22 × 16 | 1 | 6061; Ø12 H7 passante; M3 de lado; 2× M3 × 7 embaixo; 2× M2 × 5 na frente; chanfros 0,5 |
 | Impresso | Carro de mira 49 × 40 × 4, com nervura | 1 | PETG |
 | | Pedestal + plataforma do driver 29 × 84 × 36 | 1 | PETG; 3 bolsos de mola, 3 insertos, 2 oblongos, 4 bossas |
-| Fixação | M2 × 4 DIN 7985 | 2 | fenda → sela |
+| Fixação | M2 × 4 DIN 912 | 2 | fenda → sela |
 | | Sem-cabeça M3 × 4 com ponta de nylon | 1 | trava o módulo e deixa girar |
-| | M3 × 8 DIN 7984 (cabeça baixa) | 2 | carro → sela, por baixo (rebaixo de 2,2) |
+| | M3 × 8 DIN 7984 (cabeça baixa) + arruela DIN 125 | 2 + 2 | carro → sela, por baixo (rebaixo Ø7,6 × 2,7) |
 | | M3 × 16 DIN 912 + arruela DIN 125 | 3 + 3 | pontos de mira |
 | | Mola de compressão Ø5 × 8, fio 0,5 | 3 | no bolso de 3 mm + vão de 3 mm (pré-carga de 2 mm) |
 | | Inserto M3 × 5,7 de calor (furo Ø4,0) | 3 | no pedestal |
 | | M3 × 10 DIN 912 + 2 arruelas + porca fina DIN 439 | 2 + 4 + 2 | pedestal → piso; porca por baixo, 2,5 mm acima da chapa do berço |
-| | Autoatarraxante 2,2 × 6,5 DIN 7981 | 4 | placa do driver → bossas (piloto Ø1,8) |
+| | M2 × 6 DIN 912 | 4 | placa do driver → bossas (rosqueia no plástico, piloto Ø1,7) |
 | | Passa-fio de borracha para furo Ø6 | 1 | parede +X |
 | Elétrica | Placa do driver 26,5 × 40 (projeto próprio) | 1 | corrente constante + modulação; esquemático a definir (seção 5) |
 | | Componentes indicativos: MOSFET DPAK, amp. op. SOIC-8, shunt 2512, eletrolítico Ø6,3, trimpot 3296W | 1 | reserva de espaço; definir no esquemático |
@@ -621,8 +686,8 @@ na própria chapa (furo Ø2,5 + macho M3). A mesa passa por baixo, com 3 mm de f
 
 **Eletrônica:** a leitura não é por multímetro, porque o ponto cruza o sensor em poucos µs.
 
-- Uma plaquinha perfurada de 17 × 17 mm fica embutida por baixo do bloco (2 parafusos
-  ST2,2) e leva um MCP6022: uma metade faz a transimpedância (BPW34 sem polarização, Rf
+- Uma plaquinha perfurada de 17 × 17 mm fica embutida por baixo do bloco (2 M2 × 6 DIN 912
+  rosqueados no plástico) e leva um MCP6022: uma metade faz a transimpedância (BPW34 sem polarização, Rf
   10–47 kΩ, Cf para alargar o pulso) e a outra faz o filtro e o buffer.
 - O cabo blindado de 3 vias vai ao Pico: 3V3, GND e a saída para o ADC.
 
@@ -660,7 +725,7 @@ do monitor em cada passo.
 
 **BOM:** bloco impresso, BPW34,
 difusor de PTFE de 6 × 6 × 1 mm, placa perfurada, MCP6022, resistores e capacitores, cabo
-blindado de 3 vias, 4 M3 × 8 e 2 ST2,2 × 6,5.
+blindado de 3 vias, 4 M3 × 8 + arruelas e 2 M2 × 6 DIN 912.
 
 ## 7. Software
 

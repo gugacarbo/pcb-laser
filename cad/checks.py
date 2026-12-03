@@ -53,8 +53,9 @@ CONTACT_OK = [
     ("LeadScrew_Tr8_core", "Nut_T8"),
     ("Rod_8mm_", "LM8LUU_"),
     ("LM8LUU_Block_L_print", "Endstop_Switch"),   # o bloco aciona a micro chave no fim do curso
+    ("Motor_Scr_M3x", "NEMA17_Y"),                 # rosca M3 no flange do motor
     ("BeamMon_Scr_M3x8", "LSU_Cradle"),           # rosca M3 na chapa
-    ("BeamMon_Scr_ST2", "BeamMon_Block_print"),    # autoatarraxante no plástico
+    ("BeamMon_Scr_M2x6", "BeamMon_Block_print"),   # M2 rosqueado no plástico
 ]
 
 # folgas de projeto: (a, b, mínimo, máximo ou None, descrição)
@@ -241,7 +242,7 @@ LD_NEIGHBORS = ("LSU_Housing", "LSU_Lid", "LSU_Polygon", "LSU_PolygonMotor", "LS
                 "LSU_Window", "LSU_Cradle", "LSU_Standoffs_", "LSU_Shims")
 # interferências de projeto: inserto de calor e autoatarraxante entram no plástico
 LD_ALLOW = (("LSU_LD405F_Insert_M3", "LSU_LD405_Pedestal_print"),
-            ("LSU_LD405F_Scr_ST2_2", "LSU_LD405_Pedestal_print"))
+            ("LSU_LD405F_Scr_M2x6", "LSU_LD405_Pedestal_print"))
 LD_NUT_CLEAR = 0.5           # porca sob o piso -> chapa do berço
 
 

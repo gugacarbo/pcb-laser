@@ -21,7 +21,7 @@ bloco), calculada no gen_mvp a partir da mesa.
 import FreeCAD as App
 import Part
 
-from .ld405 import din912, st_pan
+from .ld405 import din912, washer
 
 V = App.Vector
 
@@ -40,8 +40,8 @@ BM = dict(
     dip=(88.0, 6.35, 9.8, 3.3),            # MCP6022 DIP-8: x0, largura (X), comprimento (Y), altura
     cable_d=3.5, cable_ch=4.5, cable_x0=95.5, cable_show=25.0,
     screws=((80.0, -9.0), (80.0, 9.0), (104.5, -7.0), (104.5, 7.0)),   # M3 x 8 na chapa (rosca M3)
-    screw_cb=(6.0, 3.2),                   # rebaixo da cabeça por baixo: Ø, profundidade
-    board_screws=((87.5, -7.15), (100.1, 7.15)),                          # ST2,2 x 6,5
+    screw_cb=(7.6, 3.7),                   # rebaixo da cabeça + arruela por baixo: Ø, profundidade
+    board_screws=((87.5, -7.15), (98.8, 7.15)),                           # M2 x 6 DIN 912 no plástico
 )
 
 
@@ -94,7 +94,7 @@ def parts(d=None):
         blk = blk.cut(Part.makeCylinder(1.7, h, V(x, y, zb)))
         blk = blk.cut(Part.makeCylinder(cbd / 2, cbh, V(x, y, zb)))
     for x, y in d["board_screws"]:
-        blk = blk.cut(Part.makeCylinder(0.9, 7.0, V(x, y, zb)))
+        blk = blk.cut(Part.makeCylinder(0.85, 7.0, V(x, y, zb)))
     blk = blk.removeSplitter()
 
     # BPW34 com terminais: descem pelo fundo, correm no canal e descem na placa
@@ -127,8 +127,9 @@ def parts(d=None):
     zc = zb + bt + cr + 0.1
     cable = Part.makeCylinder(cr, xo + d["cable_show"] - d["cable_x0"], V(d["cable_x0"], 0, zc), V(1, 0, 0))
 
-    scr = [_flip(din912(8.0), x, y, zb + cbh) for x, y in d["screws"]]
-    bscr = [_flip(st_pan(6.5), x, y, zb) for x, y in d["board_screws"]]
+    scr = [_flip(din912(8.0), x, y, zb + cbh - 0.5) for x, y in d["screws"]]
+    wsh = [_flip(washer(), x, y, zb + cbh) for x, y in d["screws"]]
+    bscr = [_flip(din912(6.0, 2.0, 3.8, 2.0, 1.5), x, y, zb) for x, y in d["board_screws"]]
 
     return [
         ("BeamMon_Block_print", blk, "black"),
@@ -139,5 +140,6 @@ def parts(d=None):
         ("BeamMon_TIA_Opamp", chip, "black"),
         ("BeamMon_Cable", cable, "black"),
         ("BeamMon_Scr_M3x8_DIN912", Part.makeCompound(scr), "steel"),
-        ("BeamMon_Scr_ST2_2x6_5_DIN7981", Part.makeCompound(bscr), "steel"),
+        ("BeamMon_Washer_M3_DIN125", Part.makeCompound(wsh), "steel"),
+        ("BeamMon_Scr_M2x6_DIN912", Part.makeCompound(bscr), "steel"),
     ]

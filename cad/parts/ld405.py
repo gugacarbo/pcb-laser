@@ -227,7 +227,7 @@ def parts(d, inner, z0, tray):
     m2 = [(ya + s * 7.5, zb + 3.5) for s in (-1, 1)]
     for yy, zz in m2:
         slit = slit.cut(_cyl(1.1, k["slit_t"], V(x0, yy, zz), X))
-        hw("Scr_M2x4_DIN7985", _place(din7985(4.0), V(x0, yy, zz), X))
+        hw("Scr_M2x4_DIN912", _place(din912(4.0, 2.0, 3.8, 2.0, 1.5), V(x0, yy, zz), X))
     add("LSU_LD405_Slit", slit, "steel")
 
     # ---- sela de alumínio (dissipador)
@@ -283,7 +283,8 @@ def parts(d, inner, z0, tray):
         car = car.cut(_cyl(1.7, k["car_t"], V(px, pyy, cz0)))
     for s in (-1, 1):                                        # 2 M3 baixos -> sela
         car = car.cut(_cyl(1.7, k["car_t"], V(xb, ya + s * 7.0, cz0)))
-        car = car.cut(_cyl(3.0, 2.2, V(xb, ya + s * 7.0, cz0)))
+        car = car.cut(_cyl(3.8, 2.7, V(xb, ya + s * 7.0, cz0)))          # rebaixo p/ arruela Ø7
+        hw("Washer_M3_car", _tr(washer(), App.Placement(V(xb, ya + s * 7.0, cz0 + 2.2), App.Rotation()).toMatrix()))
         hw("Scr_M3x8_DIN7984", _place(din7984(8.0), V(xb, ya + s * 7.0, cz0 + 2.2), Z))
     add("LSU_LD405_Carriage_print", car.removeSplitter(), "print")
 
@@ -333,7 +334,7 @@ def parts(d, inner, z0, tray):
     holes = [(px0 + 3.0, pcy0 + 3.0), (px1 - 3.0, pcy0 + 3.0), (px0 + 3.0, pcy1 - 3.0), (px1 - 3.0, pcy1 - 3.0)]
     for hx, hy in holes:
         ped = ped.fuse(_cyl(3.0, k["boss_h"], V(hx, hy, k["plat_top"])))
-        ped = ped.cut(_cyl(0.9, 8.0, V(hx, hy, zp0 - 8.0)))
+        ped = ped.cut(_cyl(0.85, 8.0, V(hx, hy, zp0 - 8.0)))       # M2 rosqueado direto no plástico
     add("LSU_LD405_Pedestal_print", ped.removeSplitter(), "print2")
 
     # ---- driver: placa (projeto próprio) + componentes indicativos
@@ -341,7 +342,7 @@ def parts(d, inner, z0, tray):
     pcb = _box(px0, px1, pcy0, pcy1, zp0, zt)
     for hx, hy in holes:
         pcb = pcb.cut(_cyl(1.2, k["pcb_t"], V(hx, hy, zp0)))
-        hw("Scr_ST2_2x6_5_DIN7981", _place(st_pan(6.5), V(hx, hy, zt), -Z))
+        hw("Scr_M2x6_DIN912", _place(din912(6.0, 2.0, 3.8, 2.0, 1.5), V(hx, hy, zt), -Z))
     add("LSU_LD405E_DriverPCB", pcb, "pcb")
 
     def comp(u0, u1, v0, v1, h):

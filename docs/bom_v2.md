@@ -9,30 +9,31 @@ Soma de cada peça em todos os usos (perfil e varão em mm, sem perda de corte).
 
 | Categoria | Item | Total | Usos |
 |---|---|---:|---|
-| Perfil 2020 | Perfil 2020 B-type rasgo 6 | **506.0 mm (2 pç)** | longarina |
+| Perfil 2020 | Perfil 2020 B-type rasgo 6 | **496.0 mm (2 pç)** | longarina |
 | Movimento linear | Rolamento linear LM8LUU (longo) | **2 un** |  |
-| Movimento linear | Varão retificado Ø8 h6 | **506.0 mm (2 pç)** |  |
+| Movimento linear | Varão retificado Ø8 h6 | **496.0 mm (2 pç)** |  |
 | Transmissão | Acoplador flexível 5x8 | **1 un** |  |
 | Transmissão | Anel de trava Ø8 com parafuso (shaft collar) | **2 un** | fuso, um de cada lado do 608: segura o empuxo nos dois sentidos |
-| Transmissão | Fuso trapezoidal Tr8 (passo conforme Params) | **223.5 mm (1 pç)** | ponta Ø8 lisa no mancal; normalmente vendido com a porca |
+| Transmissão | Fuso trapezoidal Tr8 (passo conforme Params) | **219.5 mm (1 pç)** | ponta Ø8 lisa no mancal; normalmente vendido com a porca |
 | Transmissão | Motor de passo NEMA17 | **1 un** | já disponível — sem custo |
 | Transmissão | Porca T8 anti-backlash (POM, com mola) | **1 un** | no suporte com folga radial: desacopla o wobble do fuso |
 | Transmissão | Rolamento 608ZZ | **1 un** | mancal do fuso na cabeceira |
 | Fixação | Arruela M3 (calço de foco, sortidas) | **18 un** | ajuste de foco: calços sob as orelhas |
-| Fixação | Arruela M3 DIN 125 | **7 un** | diodo 405: pontos de mira; diodo 405: piso (em cima e embaixo) |
+| Fixação | Arruela M3 DIN 125 | **31 un** | NEMA17: sob os M3 no rebaixo da cabeceira; diodo 405: carro (sob os M3 de cabeça baixa); diodo 405: pontos de mira; diodo 405: piso (em cima e embaixo); monitor fixo: sob os M3 no rebaixo do bloco; blocos LM8LUU: sob a porca, no plástico; suporte da porca T8: sob a porca, no plástico; esquadro de registro: sob a cabeça |
+| Fixação | Arruela M5 DIN 125 | **16 un** | cabeceiras e pilares: sob os M5, no plástico |
 | Fixação | Inserto roscado M3 (heat-set) | **12 un** | colunas da LSU (6 no topo, 6 na base) |
 | Fixação | Inserto roscado M3 x 5,7 (heat-set, furo Ø4,0) | **3 un** | diodo 405: pedestal |
 | Fixação | Inserto roscado M5 (heat-set) | **8 un** | topo dos pilares |
 | Fixação | Mola de compressão Ø5 x 8 (fio 0,5) | **3 un** | diodo 405: entre o carro e o pedestal (bolso de 3 mm) |
-| Fixação | Parafuso M2x4 DIN 7985 (panela Phillips) | **2 un** | diodo 405: fenda -> sela |
-| Fixação | Parafuso M3x10 DIN 912 | **20 un** | diodo 405: pedestal -> piso da LSU (furar Ø3,4); NEMA17 -> cabeceira de trás (por dentro, no rebaixo); esquadro de registro -> mesa (macho M3); colunas da LSU -> chapa (por baixo); orelhas da LSU -> colunas (no lugar dos Taptite M3x6) |
+| Fixação | Parafuso M2x4 DIN 912 | **2 un** | diodo 405: fenda -> sela |
+| Fixação | Parafuso M2x6 DIN 912 | **6 un** | diodo 405: placa do driver -> bossas (rosqueia no plástico, furo Ø1,7); monitor fixo: placa do TIA -> bloco (rosqueia no plástico, furo Ø1,7) |
+| Fixação | Parafuso M3x10 DIN 912 | **16 un** | diodo 405: pedestal -> piso da LSU (furar Ø3,4); esquadro de registro -> mesa (macho M3); colunas da LSU -> chapa (por baixo); orelhas da LSU -> colunas (no lugar dos Taptite M3x6) |
 | Fixação | Parafuso M3x12 DIN 912 | **8 un** | blocos LM8LUU -> mesa |
-| Fixação | Parafuso M3x16 DIN 912 | **7 un** | diodo 405: 3 pontos de mira (carro -> pedestal); porca T8 -> suporte |
+| Fixação | Parafuso M3x16 DIN 912 | **11 un** | NEMA17 -> cabeceira de trás (por dentro, no rebaixo); diodo 405: 3 pontos de mira (carro -> pedestal); porca T8 -> suporte |
 | Fixação | Parafuso M3x8 DIN 7984 (cabeça baixa) | **2 un** | diodo 405: carro -> sela, por baixo |
 | Fixação | Parafuso M3x8 DIN 912 | **6 un** | monitor fixo: bloco -> chapa do berço (rosca M3 na chapa); micro chave -> cabeceira |
 | Fixação | Parafuso M5x10 DIN 912 | **8 un** | chapa do berço -> pilares |
-| Fixação | Parafuso M5x12 ISO 7380 | **16 un** | cabeceiras e pilares -> longarinas |
-| Fixação | Parafuso autoatarraxante 2,2 x 6,5 DIN 7981 (panela) | **6 un** | diodo 405: placa do driver -> bossas; monitor fixo: placa do TIA -> bloco |
+| Fixação | Parafuso M5x12 DIN 912 | **16 un** | cabeceiras e pilares -> longarinas |
 | Fixação | Parafuso sem cabeça M3x4 com ponta de nylon | **1 un** | diodo 405: trava o módulo na sela (deixa girar) |
 | Fixação | Passa-fio de borracha p/ furo Ø6 | **1 un** | diodo 405: cabo do driver na parede +X da LSU (furar Ø6) |
 | Fixação | Porca M3 | **12 un** | blocos LM8LUU -> mesa; porca T8 -> suporte |
@@ -80,17 +81,17 @@ PETG 1.75 mm, 1.27 g/cm³; casca 1.2 mm (perímetros + topo/fundo), preenchiment
 | Peça | Qtd | g (total) | m (total) |
 |---|---:|---:|---:|
 | Pilar do berço da LSU | 4 | 83 | 27.2 |
-| Cabeceira de trás (varões + motor) | 1 | 82 | 26.9 |
-| Cabeceira da frente (varões + 608 + fim de curso) | 1 | 66 | 21.6 |
+| Cabeceira de trás (varões + motor) | 1 | 64 | 20.9 |
+| Cabeceira da frente (varões + 608 + fim de curso) | 1 | 63 | 20.6 |
 | Bloco do LM8LUU | 2 | 29 | 9.6 |
 | Pedestal do diodo 405 + plataforma do driver | 1 | 24 | 7.9 |
 | Coluna da orelha da LSU (topo a 5°) | 6 | 22 | 7.1 |
 | Suporte da porca T8 | 1 | 12 | 4.0 |
 | Carro de mira do diodo 405 | 1 | 9 | 2.8 |
-| Bloco do monitor de potência fixo (BPW34 + TIA) | 1 | 5 | 1.8 |
+| Bloco do monitor de potência fixo (BPW34 + TIA) | 1 | 5 | 1.7 |
 | Esquadro de registro da placa (canto frente-esquerda) | 1 | 1 | 0.3 |
-| **Total** | | **334** | **109.2** |
-| Com 10% de perda (suporte, purga, teste) | | **367** | **120.2** |
+| **Total** | | **312** | **102.1** |
+| Com 10% de perda (suporte, purga, teste) | | **343** | **112.3** |
 
 # Detalhe por uso
 
@@ -98,14 +99,14 @@ PETG 1.75 mm, 1.27 g/cm³; casca 1.2 mm (perímetros + topo/fundo), preenchiment
 
 | Item | Medida | Qtd | Obs |
 |---|---|---:|---|
-| Perfil 2020 B-type rasgo 6 — longarina | 253.0 mm | 2 | corte reto |
+| Perfil 2020 B-type rasgo 6 — longarina | 248.0 mm | 2 | corte reto |
 
 ## Movimento linear
 
 | Item | Medida | Qtd | Obs |
 |---|---|---:|---|
 | Rolamento linear LM8LUU (longo) | Ø8×Ø15×45 | 2 |  |
-| Varão retificado Ø8 h6 | 253 mm | 2 |  |
+| Varão retificado Ø8 h6 | 248 mm | 2 |  |
 
 ## Transmissão
 
@@ -113,7 +114,7 @@ PETG 1.75 mm, 1.27 g/cm³; casca 1.2 mm (perímetros + topo/fundo), preenchiment
 |---|---|---:|---|
 | Acoplador flexível 5x8 | Ø19x25 | 1 |  |
 | Anel de trava Ø8 com parafuso (shaft collar) |  | 2 | fuso, um de cada lado do 608: segura o empuxo nos dois sentidos |
-| Fuso trapezoidal Tr8 (passo conforme Params) | 224 mm | 1 | ponta Ø8 lisa no mancal; normalmente vendido com a porca |
+| Fuso trapezoidal Tr8 (passo conforme Params) | 220 mm | 1 | ponta Ø8 lisa no mancal; normalmente vendido com a porca |
 | Motor de passo NEMA17 | corpo 40 mm | 1 | já disponível — sem custo |
 | Porca T8 anti-backlash (POM, com mola) |  | 1 | no suporte com folga radial: desacopla o wobble do fuso |
 | Rolamento 608ZZ | 8×22×7 | 1 | mancal do fuso na cabeceira |
@@ -123,28 +124,35 @@ PETG 1.75 mm, 1.27 g/cm³; casca 1.2 mm (perímetros + topo/fundo), preenchiment
 | Item | Medida | Qtd | Obs |
 |---|---|---:|---|
 | Arruela M3 (calço de foco, sortidas) |  | 18 | ajuste de foco: calços sob as orelhas |
+| Arruela M3 DIN 125 |  | 4 | NEMA17: sob os M3 no rebaixo da cabeceira |
+| Arruela M3 DIN 125 |  | 2 | diodo 405: carro (sob os M3 de cabeça baixa) |
 | Arruela M3 DIN 125 |  | 3 | diodo 405: pontos de mira |
 | Arruela M3 DIN 125 |  | 4 | diodo 405: piso (em cima e embaixo) |
+| Arruela M3 DIN 125 |  | 4 | monitor fixo: sob os M3 no rebaixo do bloco |
+| Arruela M3 DIN 125 |  | 8 | blocos LM8LUU: sob a porca, no plástico |
+| Arruela M3 DIN 125 |  | 4 | suporte da porca T8: sob a porca, no plástico |
+| Arruela M3 DIN 125 |  | 2 | esquadro de registro: sob a cabeça |
+| Arruela M5 DIN 125 |  | 16 | cabeceiras e pilares: sob os M5, no plástico |
 | Inserto roscado M3 (heat-set) |  | 12 | colunas da LSU (6 no topo, 6 na base) |
 | Inserto roscado M3 x 5,7 (heat-set, furo Ø4,0) |  | 3 | diodo 405: pedestal |
 | Inserto roscado M5 (heat-set) |  | 8 | topo dos pilares |
 | Mola de compressão Ø5 x 8 (fio 0,5) |  | 3 | diodo 405: entre o carro e o pedestal (bolso de 3 mm) |
-| Parafuso M2x4 DIN 7985 (panela Phillips) |  | 2 | diodo 405: fenda -> sela |
+| Parafuso M2x4 DIN 912 |  | 2 | diodo 405: fenda -> sela |
+| Parafuso M2x6 DIN 912 |  | 4 | diodo 405: placa do driver -> bossas (rosqueia no plástico, furo Ø1,7) |
+| Parafuso M2x6 DIN 912 |  | 2 | monitor fixo: placa do TIA -> bloco (rosqueia no plástico, furo Ø1,7) |
 | Parafuso M3x10 DIN 912 |  | 2 | diodo 405: pedestal -> piso da LSU (furar Ø3,4) |
-| Parafuso M3x10 DIN 912 |  | 4 | NEMA17 -> cabeceira de trás (por dentro, no rebaixo) |
 | Parafuso M3x10 DIN 912 |  | 2 | esquadro de registro -> mesa (macho M3) |
 | Parafuso M3x10 DIN 912 |  | 6 | colunas da LSU -> chapa (por baixo) |
 | Parafuso M3x10 DIN 912 |  | 6 | orelhas da LSU -> colunas (no lugar dos Taptite M3x6) |
 | Parafuso M3x12 DIN 912 |  | 8 | blocos LM8LUU -> mesa |
+| Parafuso M3x16 DIN 912 |  | 4 | NEMA17 -> cabeceira de trás (por dentro, no rebaixo) |
 | Parafuso M3x16 DIN 912 |  | 3 | diodo 405: 3 pontos de mira (carro -> pedestal) |
 | Parafuso M3x16 DIN 912 |  | 4 | porca T8 -> suporte |
 | Parafuso M3x8 DIN 7984 (cabeça baixa) |  | 2 | diodo 405: carro -> sela, por baixo |
 | Parafuso M3x8 DIN 912 |  | 4 | monitor fixo: bloco -> chapa do berço (rosca M3 na chapa) |
 | Parafuso M3x8 DIN 912 |  | 2 | micro chave -> cabeceira |
 | Parafuso M5x10 DIN 912 |  | 8 | chapa do berço -> pilares |
-| Parafuso M5x12 ISO 7380 |  | 16 | cabeceiras e pilares -> longarinas |
-| Parafuso autoatarraxante 2,2 x 6,5 DIN 7981 (panela) |  | 4 | diodo 405: placa do driver -> bossas |
-| Parafuso autoatarraxante 2,2 x 6,5 DIN 7981 (panela) |  | 2 | monitor fixo: placa do TIA -> bloco |
+| Parafuso M5x12 DIN 912 |  | 16 | cabeceiras e pilares -> longarinas |
 | Parafuso sem cabeça M3x4 com ponta de nylon |  | 1 | diodo 405: trava o módulo na sela (deixa girar) |
 | Passa-fio de borracha p/ furo Ø6 |  | 1 | diodo 405: cabo do driver na parede +X da LSU (furar Ø6) |
 | Porca M3 |  | 8 | blocos LM8LUU -> mesa |
@@ -203,14 +211,14 @@ PETG 1.75 mm, 1.27 g/cm³; casca 1.2 mm (perímetros + topo/fundo), preenchiment
 
 ## Perfil 2020 — resumo
 
-- **Total: 506.0 mm** (2 peças) — sem contar perda de corte.
-- Com perda de 3 mm por corte: 512.0 mm.
+- **Total: 496.0 mm** (2 peças) — sem contar perda de corte.
+- Com perda de 3 mm por corte: 502.0 mm.
 - Mãos francesas medidas na aresta longa (comprimento que sai da barra).
 
 ### Plano de corte (barras de 1000 mm, serra 3 mm)
 
 | Barra | Cortes (mm) | Sobra (mm) |
 |---:|---|---:|
-| 1 | 253.0 + 253.0 | 488 |
+| 1 | 248.0 + 248.0 | 498 |
 
 1 barra(s) de 1000 mm. Se comprar cortado na medida, peça as retas na medida e as mãos francesas no comprimento da aresta longa.

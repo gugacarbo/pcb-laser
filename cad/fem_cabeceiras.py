@@ -11,8 +11,8 @@ Casos (500 N = motor travado / batida no fim do curso; em uso normal são ~5-10 
     trás:   500 N nos 4 rebaixos dos M3 do motor (empuxo indo para o motor)
 Engaste: face de baixo das abas, sobre as longarinas. O pico de tensão no canto vivo
 aba/corpo junto do engaste é singularidade do modelo; leia a tensão fora dele.
-Resultado (dez/2026, com pés e abas de 30 mm): frente 11,8 MPa fora do engaste / 0,66 mm;
-trás ≤ 10,6 MPa / 0,19 mm (PETG, E = 2 GPa).
+Resultado (dez/2026, frente 15 mm / trás 16 mm, aba 32,5, ombro recuado 6): frente 13,9 MPa
+fora do engaste / 0,72 mm; trás 12,6 MPa / 0,67 mm (PETG, E = 2 GPa).
 """
 import FreeCAD as App
 import ObjectsFem

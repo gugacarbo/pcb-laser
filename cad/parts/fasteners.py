@@ -22,6 +22,8 @@ BRACKET_2020 = dict(width=20.0, leg=20.0, t=4.0, cheek_t=2.5, hole=10.0, hole_d=
 TNUT_M5 = dict(length=10.0, top_w=10.0, bottom_w=6.0, d0=1.9, d_flat=3.0, d1=5.0, hole_d=5.0)
 ISO7380_M5 = dict(d=5.0, head_d=9.5, head_h=2.75)
 DIN912_M5 = dict(d=5.0, head_d=8.5, head_h=5.0, hex=4.0, hex_depth=2.5)
+DIN912 = {3.0: dict(d=3.0, head_d=5.5, head_h=3.0, hex=2.5, hex_depth=1.3), 5.0: DIN912_M5}
+DIN125 = {3.0: dict(d_in=3.2, d_out=7.0, t=0.5), 5.0: dict(d_in=5.3, d_out=10.0, t=1.0)}
 
 
 def corner_bracket_2020():
@@ -112,7 +114,12 @@ def check_screw_depth(screw_len=8.0):
 
 def din912_m5(length):
     """Parafuso Allen cabeça cilíndrica DIN 912 M5, mesmo frame do iso7380_m5."""
-    s = DIN912_M5
+    return din912(5.0, length)
+
+
+def din912(d, length):
+    """Parafuso Allen cabeça cilíndrica DIN 912 (M3 ou M5): cabeça apoiada em z=0, haste em -Z."""
+    s = DIN912[d]
     head = Part.makeCylinder(s["head_d"] / 2, s["head_h"])
     r = s["hex"] / math.sqrt(3)
     hexf = poly_face([(r * math.cos(math.radians(60 * k)), r * math.sin(math.radians(60 * k)),
@@ -138,6 +145,21 @@ def slot_screw(origin, nrm, slot_dir, length, kind="iso7380", seat=0.0):
     sc = din912_m5(length) if kind == "din912" else iso7380_m5(length)
     sc.translate(V(0, 0, seat))
     return placed(sc, origin, u, v, w), placed(tnut_m5("y", "A", 0.0), origin, u, v, w)
+
+
+def slot_screw_washer(origin, nrm, slot_dir, length, seat=0.0):
+    """DIN 912 M5 + arruela DIN 125 (sobre a peça impressa) + porca T num rasgo de 2020.
+
+    seat: espessura da peça presa (a arruela assenta em seat, a cabeça em seat + t).
+    Retorna (parafuso, porca, arruela)."""
+    u, v, w = _frame(nrm, slot_dir)
+    t = DIN125[5.0]["t"]
+    sc = din912(5.0, length)
+    sc.translate(V(0, 0, seat + t))
+    ws = washer_din125(5.0)
+    ws.translate(V(0, 0, seat))
+    return (placed(sc, origin, u, v, w), placed(tnut_m5("y", "A", 0.0), origin, u, v, w),
+            placed(ws, origin, u, v, w))
 
 
 # ---------------------------------------------------------------- mão francesa
@@ -247,3 +269,9 @@ def printed_gusset(corner, d1, d2, leg=None):
         sh = sh.cut(Part.makeCylinder(2.75, t, o2, a))
         screws.append((o2, a, b))
     return dict(shape=sh.removeSplitter(), screws=screws)
+
+
+def washer_din125(d):
+    """Arruela lisa DIN 125 (M3 ou M5): apoio em z=0, espessura em +Z."""
+    w = DIN125[d]
+    return Part.makeCylinder(w["d_out"] / 2, w["t"]).cut(Part.makeCylinder(w["d_in"] / 2, w["t"]))
