@@ -1,4 +1,4 @@
-"""Cache em disco de operações geométricas lentas (BREP em cad/.cache/).
+"""Cache em disco de operações geométricas lentas (BREP em .cache/geometria/, na raiz do repo).
 
 A chave junta:
   * a impressão digital da forma de entrada (vértices, volume, área, centro de massa);
@@ -9,7 +9,7 @@ A chave junta:
 
 Se algum valor não tiver uma representação estável (objeto sem repr útil), a chamada
 roda sem cache: nunca devolve forma velha. FC_NO_CACHE=1 desliga tudo.
-Para limpar: apague cad/.cache/ (ou `make limpar`).
+Para limpar: apague .cache/geometria/ (ou `make limpar`).
 """
 import functools
 import hashlib
@@ -20,7 +20,8 @@ import types
 import FreeCAD as App
 import Part
 
-CACHE_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), ".cache")
+CACHE_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
+                         ".cache", "geometria")
 STATS = dict(hit=0, miss=0, skip=0)
 
 
@@ -154,7 +155,7 @@ def _load(base):
 
 
 def disk_cached(fn):
-    """Decorador: guarda o resultado de fn em cad/.cache/<fn>/<chave>.*"""
+    """Decorador: guarda o resultado de fn em .cache/geometria/<fn>/<chave>.*"""
     @functools.wraps(fn)
     def wrapper(*args, **kwargs):
         if os.environ.get("FC_NO_CACHE") == "1":

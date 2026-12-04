@@ -20,7 +20,7 @@ O que confere:
      que saem da superfície para dentro (analise/wall_thickness.py). Pega parede fina e furo,
      rebaixo ou porca perto da borda. Reprova < WALL_FAIL, avisa < WALL_WARN; exceções
      de propósito em WALL_OK. Só recalcula as peças cuja forma mudou (cache em
-     cad/.wall_cache.json); CHECKS_PAREDES_TUDO=1 refaz todas, CHECKS_RAPIDO=1 pula.
+     .cache/paredes.json); CHECKS_PAREDES_TUDO=1 refaz todas, CHECKS_RAPIDO=1 pula.
   6. Filamento: total e por peça (da estimativa da BOM).
 
 Termina com "RESULTADO: OK" ou "RESULTADO: FALHOU (n)". Avisos (⚠) não reprovam. Grava o
@@ -50,8 +50,10 @@ WALL_FAIL = 0.8           # parede de peça impressa abaixo disso reprova (bico 
 WALL_WARN = 1.2           # abaixo disso avisa (3 perímetros)
 # paredes finas de propósito: nome -> (mínimo aceito em mm, motivo)
 WALL_OK = {}
-WALL_CACHE = os.path.join(CAD_DIR, ".wall_cache.json")
-WALL_MARKS = os.path.join(_OUT or CAD_DIR, ".wall_marks.json")   # parede mínima de cada peça: lido pelo analise/marcar_paredes.py
+CACHE_DIR = os.path.join(os.path.dirname(CAD_DIR), ".cache")   # caches na raiz do repo
+WALL_CACHE = os.path.join(CACHE_DIR, "paredes.json")
+os.makedirs(CACHE_DIR, exist_ok=True)
+WALL_MARKS = os.path.join(_OUT or CACHE_DIR, "paredes_marcas.json")   # parede mínima de cada peça: lido pelo analise/marcar_paredes.py
 REPORT_MD = os.path.join(_OUT or os.path.join(os.path.dirname(CAD_DIR), "docs"), "checagem.md")   # relatório refeito a cada rodada   # resultados por forma: só recalcula o que mudou
 
 # objetos fora das checagens geométricas (feixes, linhas, peças que se cruzam por desenho)
@@ -183,6 +185,18 @@ def _params(doc):
     return p
 
 
+def _movel(mv):
+    """Nomes das peças dentro da Mesa_Movel, incluindo as dos subgrupos."""
+    out, pilha = set(), list(mv.Group)
+    while pilha:
+        o = pilha.pop()
+        if o.TypeId == "Part::Feature":
+            out.add(o.Name)
+        elif hasattr(o, "Group"):
+            pilha += list(o.Group)
+    return out
+
+
 def _placed(o, mv, moving, dy):
     s = o.Shape.copy()
     if o.Name in moving:
@@ -223,7 +237,7 @@ def check_parts(doc, R):
 def check_collisions(doc, R):
     R.sec("Colisões")
     mv = doc.getObject("Mesa_Movel")
-    moving = set(o.Name for o in mv.Group)
+    moving = _movel(mv)
     objs = _geo_objs(doc)
     fixed = [o for o in objs if o.Name not in moving]
     mov = [o for o in objs if o.Name in moving]
@@ -373,7 +387,7 @@ def check_optics(doc, R, p):
     mv = doc.getObject("Mesa_Movel")
     board = doc.getObject("PCB_Board")
     if board:
-        moving = set(o.Name for o in mv.Group)
+        moving = _movel(mv)
         board = type("B", (), {"Shape": _placed(board, mv, moving, 0.0)})()
     zf = p.get("z_focus")
     if board and zf is not None:

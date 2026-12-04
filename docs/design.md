@@ -5,6 +5,10 @@
 Exposição direta de fotorresiste (dry film) para fabricação caseira de PCB, usando
 um diodo laser 405 nm (TO18) e varredura por **espelho poligonal + mesa linear**.
 
+Para trabalhar no modelo atual, consulte as [convenções do CAD](context/CAD.md) e o
+[guia de validação e geração de artefatos](context/TESTS.md). Os alvos e cálculos
+deste rascunho não são resultados medidos.
+
 ---
 
 ## 1. Objetivo e escopo
@@ -166,15 +170,17 @@ O motor da LSU tem faixa de rotação limitada (PLL) e não roda devagar. Logo:
 
 ### 6.1 Protótipo CAD (v1b — compacto, varões + mão francesa)
 
-- Arquivo: `cad/historico/v1/main_v1.FCStd`, gerado por `cad/historico/v1/gen_prototype.py`
+> As versões v0 e v1 foram removidas do repositório; os caminhos `cad/versions/v1/` e `cad/archive/` abaixo existem no git até o commit `c4d5ff2` (`git show c4d5ff2:<caminho>`).
+
+- Arquivo: `cad/versions/v1/main_v1.FCStd`, gerado por `cad/versions/v1/gen_prototype.py`
   (congelado; veja o README da pasta antes de regenerar).
 - Lista de materiais: `cad/bom.py` classifica as peças do modelo por nome, soma as
   ferragens não modeladas (planilha `BOM_Extra`) e gera a BOM da v1 em
-  `cad/historico/v1/` (`docs/bom.md`, `bom.csv`, `bom_totais.csv`).
+  `cad/versions/v1/` (`docs/bom.md`, `bom.csv`, `bom_totais.csv`).
 - **Perfil 2020: 1155,2 mm em 6 peças (2 barras de 1 m)** — era 2179,7 mm antes da
   revisão v1b (base mais curta e estreita, sem travessa superior, sem mãos francesas
   do topo nem as de trás, travessas da base entre as longarinas).
-- A v0 (MGN12, 4 colunas, 320 × 420 mm) está em `cad/historico/v0_mgn12/`.
+- A v0 (MGN12, 4 colunas, 320 × 420 mm) está em `cad/archive/`.
 - **Base:** 2 longarinas 2020 no chão + 2 travessas de 140 mm **entre elas, na mesma
   altura** (z 0–20), de topo nas faces internas: 1 cantoneira no canto interno + 1
   M5×30 de topo por junta (macho M5 no núcleo da travessa, furo de acesso Ø10 na
@@ -251,7 +257,7 @@ Ver o efeito de cada reforço: os parâmetros acima voltam ao estado anterior se
 
 ### 6.3 LSU de exemplo (modelo típico)
 
-`cad/historico/v1/parts/lsu.py` modela uma LSU **típica** de laser A4 monocromática compacta (classe
+`cad/versions/v1/parts/lsu.py` modela uma LSU **típica** de laser A4 monocromática compacta (classe
 HP P1102 / Canon LBP6000 / Brother HL-1110). Não achei desenho cotado público dessas
 unidades, então as **medidas são estimadas** e devem ser conferidas na doadora:
 
@@ -271,8 +277,8 @@ unidades, então as **medidas são estimadas** e devem ser conferidas na doadora
 
 ### 6.4 v2 MVP — simples, barata e compacta
 
-A v1 está congelada em `cad/historico/v1/` (modelo, código, BOM e este documento como
-estavam). A v2 é um gerador separado: `cad/gen_mvp.py` → `cad/mvp.FCStd`, BOM em
+A v1 está congelada em `cad/versions/v1/` (modelo, código, BOM e este documento como
+estavam). A v2 é um gerador separado: `cad/gen_mvp.py` (parâmetros em `cad/mvp_params.py`, peças em `cad/parts/`) → `cad/mvp.FCStd`, BOM em
 `docs/bom_v2.md` / `cad/gerados/bom_v2*.csv`.
 
 **Checagem automática** (`cad/checks.py`): rode depois de cada mudança. Pelo terminal,
@@ -292,7 +298,7 @@ gera de novo antes (~7 s). Dentro do FreeCAD, use
   outro furo. Reprova abaixo de 0,8 mm (menos de 2 perímetros com bico 0,4) e avisa abaixo de
   1,2 mm. Uma mancha menor que 0,5 mm² não conta, e paredes finas de propósito vão em
   `WALL_OK` no `checks.py`. Leva ~4 min com todas as peças, então o resultado de cada uma
-  fica em `cad/.wall_cache.json` (chave = hash da geometria): só as peças que mudaram são
+  fica em `.cache/paredes.json` (chave = hash da geometria): só as peças que mudaram são
   recalculadas. `CHECKS_PAREDES_TUDO=1 cad/checar.sh` refaz todas e `CHECKS_RAPIDO=1` pula;
   para ver no FreeCAD onde fica a parede mínima de cada peça, rode no console (com o `mvp`
   aberto) `PECAS = "mesa"` (ou `"lsu"`, ou nada para todas) e
@@ -374,7 +380,7 @@ ficou só a ideia da LSU fixa com a mesa passando por baixo.
     - **Ressalto:** a banda de cima tem só 8 mm e o rebaixo a cortaria. Por isso, sob o
       rebaixo, um ressalto vai do flanco do bloco do motor até o ombro e desce 3 mm além dos
       pilotos (até z = 27). Embaixo dele fica a janela inclinada, como na frente. Rebaixo e
-      ressalto saem de `es_pocket` e dos `es_*` em `gen_mvp.py`.
+      ressalto saem de `es_pocket` (`cad/parts/cabeceira.py`) e dos `es_*` (`derivadas()` em `cad/mvp_params.py`).
     - **O home do Y é no fim de trás (lado do motor, +Y).**
   - A de trás tem o **NEMA17** preso na face de trás e o acoplador logo à frente dela: com
     16 mm de cabeceira o eixo de 24 mm passa 8 mm para dentro, e o acoplador (centrado na

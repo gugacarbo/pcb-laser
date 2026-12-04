@@ -44,7 +44,7 @@ def _edge_kind(shape, e, u, w, probe):
     return {1: 1, 3: -1}.get(n, 0), m
 
 
-@disk_cached                                      # lento (isInside por aresta): cache em cad/.cache/
+@disk_cached                                      # lento (isInside por aresta): cache em .cache/geometria/
 def round_edges(shape, axis, radius_fn, probe=0.2):
     """Arredonda as arestas retas paralelas a `axis` (perfil extrudado).
 

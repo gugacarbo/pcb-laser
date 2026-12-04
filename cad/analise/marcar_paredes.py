@@ -1,6 +1,6 @@
 """Marca no FreeCAD aberto a parede mínima de cada peça impressa, a partir da última checagem.
 
-Rode `cad/checar.sh` antes (ele grava cad/.wall_marks.json). Depois, no console Python do
+Rode `cad/checar.sh` antes (ele grava .cache/paredes_marcas.json). Depois, no console Python do
 FreeCAD, com o documento "mvp" aberto:
 
     exec(open("/home/gustavo/apps/pcb-laser/cad/analise/marcar_paredes.py").read())
@@ -30,7 +30,7 @@ import FreeCAD as App
 import Part
 
 CAD_DIR = "/home/gustavo/apps/pcb-laser/cad"
-MARKS = os.path.join(CAD_DIR, ".wall_marks.json")
+MARKS = os.path.join(os.path.dirname(CAD_DIR), ".cache", "paredes_marcas.json")
 PREFIX = "WallMin_"
 GRUPOS = {
     "mesa": ("End_", "LM8LUU_Block", "NutBracket", "Reg_"),
@@ -56,7 +56,7 @@ def marcar(doc=None, pecas=None, so_problemas=False, transparencia=55):
     if doc is None:
         raise RuntimeError("abra o mvp.FCStd antes")
     if not os.path.exists(MARKS):
-        raise RuntimeError("sem cad/.wall_marks.json: rode cad/checar.sh antes")
+        raise RuntimeError("sem .cache/paredes_marcas.json: rode cad/checar.sh antes")
     with open(MARKS) as f:
         data = json.load(f)
     if CAD_DIR not in sys.path:

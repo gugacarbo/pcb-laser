@@ -14,7 +14,7 @@ Uso:
 
 Saídas: planilhas "BOM" (por uso) e "BOM_Total" (agregado de compra) no
 documento, cad/gerados/bom_v2*.csv e docs/bom_v2.md.
-A v1 tem a sua cópia própria em cad/historico/v1/bom.py.
+A v1 tinha cópia própria em cad/versions/v1/bom.py (ver git, commit c4d5ff2).
 """
 import csv
 import math

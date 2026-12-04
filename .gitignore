@@ -18,10 +18,7 @@ __pycache__/
 # configurações locais do Claude Code
 .claude/settings.local.json
 
-# cache da checagem de paredes (cad/checks.py)
-cad/.wall_cache.json
-cad/.wall_marks.json
-
-# saídas do Makefile (ciclo rápido) e cache de geometria (cad/parts/_cache.py)
+# caches (geometria, paredes) e saídas do Makefile
+.cache/
 build/
-cad/.cache/
+*.tmp
