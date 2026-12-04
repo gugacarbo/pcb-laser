@@ -240,7 +240,7 @@ erro em X desloca a imagem; erro em Z tira de foco. Pontos fracos encontrados e 
 | 1 | Pórtico sem contraventamento em X: a base das colunas só tem peças no plano Y (esquadro + cantoneira), quase uma articulação em X | LSU balança na direção da varredura com a vibração do polígono | **Feito:** chapa de alumínio 3 mm atrás das colunas (`portal_shear`), z 77,6–143,6 (a mesa passa por baixo), 6× M5x8 + porca T; janela central para cabos |
 | 2 | Coluna apoiada na longarina sem parafuso axial | junta da base depende só das porcas T | **Feito:** M5x30 por baixo, atravessando a longarina (Ø5,5) até o núcleo da coluna (macho M5), com arruela (`column_bolt`) |
 | 3 | LSU em balanço ~55 mm à frente das colunas | balanço da LSU em Y (pior eixo: banding) | **Feito em parte:** esquadro frontal do topo até 50 mm (`gusset_front`), limitado pela mão francesa da base: com o berço de foco a coluna encurtou e ele ficou com 38,6 mm. O certo é aproximar as colunas da linha de varredura |
-| 4 | Base direto sobre a bancada; cabeças dos M5 por baixo | vibração da bancada passa direto; base não assenta | **Feito:** 4 pés de borracha Ø20×10 (`feet`) |
+| 4 | Base direto sobre a bancada; cabeças dos M5 por baixo | vibração da bancada passa direto; base não assenta | **Feito:** 4 pastilhas de borracha Ø12×6 sob as longarinas (`pad_h`; os pés integrados às cabeceiras, `feet`, foram tirados) |
 | 5 | Wobble/folga do fuso vai direto para a mesa | banding periódico (passo de 2 mm) e erro na ida e volta | **BOM:** porca T8 anti-backlash; suporte com folga radial (desacoplar o wobble). Falta modelar |
 | 6 | Sem ajuste de foco/nivelamento da LSU | foco a 405 nm é desconhecido; linha precisa ficar paralela à mesa | **Feito:** berço de alumínio 4 mm sobre 3 pontos (`lsu_level`): M4x35 escareado + mola Ø8 + porca serrilhada por baixo da chapa e contra-porca autotravante. Vão nominal 10 mm, foco ±5 mm. 2 pontos atrás (x ±80) acertam o foco ao longo da linha; 1 na frente, no centro, acerta a inclinação em Y. A chapa da LSU desceu 14 mm (coluna 123,6 → 109,6; 2020 = 1155,2 mm) |
 | 7 | Sem fim de curso em Y | sem referência repetível (multipassada, dupla face) | **Feito:** chave óptica de fenda (TCST2103) num suporte impresso na travessa da frente (x = −35,5, entre o KP08 e o SK8; M5 + porca T) e bandeira impressa sob a mesa (M3). Home na frente: no início do curso a bandeira está na fenda (`endstop`) |
@@ -286,9 +286,23 @@ gera de novo antes (~7 s). Dentro do FreeCAD, use
   colunas, pilares, calços);
 - placa no plano focal, linha cobrindo a largura útil e curso levando a placa inteira pela
   linha;
+- paredes das peças impressas (`cad/wall_thickness.py`): de pontos a cada ~0,7 mm da
+  superfície sai um raio para dentro, e a distância até ele sair do outro lado é a espessura
+  local. Pega parede fina e também furo, rebaixo ou alojamento de porca perto de uma face ou de
+  outro furo. Reprova abaixo de 0,8 mm (menos de 2 perímetros com bico 0,4) e avisa abaixo de
+  1,2 mm. Uma mancha menor que 0,5 mm² não conta, e paredes finas de propósito vão em
+  `WALL_OK` no `checks.py`. Leva ~4 min com todas as peças, então o resultado de cada uma
+  fica em `cad/.wall_cache.json` (chave = hash da geometria): só as peças que mudaram são
+  recalculadas. `CHECKS_PAREDES_TUDO=1 cad/checar.sh` refaz todas e `CHECKS_RAPIDO=1` pula;
+  para ver no FreeCAD onde fica a parede mínima de cada peça, rode no console (com o `mvp`
+  aberto) `PECAS = "mesa"` (ou `"lsu"`, ou nada para todas) e
+  `exec(open("/home/gustavo/apps/pcb-laser/cad/marcar_paredes.py").read())`: ele cria o grupo
+  "Paredes mínimas" com um ponto, o segmento que atravessa a parede e uma etiqueta por peça
+  (vermelho reprova, laranja aviso, verde ok), a partir da última checagem;
 - filamento por peça.
 
-Termina com `RESULTADO: OK` ou `FALHOU` (o script sai com código 1). O `checar.sh` usa o
+Termina com `RESULTADO: OK` ou `FALHOU` (o script sai com código 1) e grava o relatório
+[checagem.md](checagem.md), com os problemas no topo e tabelas de paredes por peça e de filamento. O `checar.sh` usa o
 `freecadcmd` do FreeCAD aberto. Com o FreeCAD fechado, ele precisa do AppImage extraído
 (`--appimage-extract` em `~/Applications`, ~3 GB). Se usar `--gerar` com o `mvp` aberto na
 GUI, recarregue o documento lá depois.
@@ -310,12 +324,12 @@ ficou só a ideia da LSU fixa com a mesa passando por baixo.
 | Guias | Ø8 + 4 LM8UU em blocos duplos | Ø8 + **2 LM8LUU** (1 por lado) |
 | Mancal do fuso | KP08 | **608ZZ** dentro da cabeceira |
 | LSU | típica A4 (medidas chutadas), foco ~80 mm | **Brother LU7176001** (MFC-8890DW), foco ~18 mm |
-| Pórtico | 2 colunas 2020 + mãos francesas + chapa | **chapa 3 mm baixa** sobre 4 pilares + 6 colunas impressas sob as orelhas |
+| Pórtico | 2 colunas 2020 + mãos francesas + chapa | **chapa 3 mm baixa** sobre 4 pilares leves + 6 colunas impressas sob as orelhas |
 | Foco | 3 pontos com mola e manípulo | **calços** (arruelas) sob as 6 orelhas da LSU |
-| Fim de curso | sensor óptico de garfo | **micro chave KW12** na cabeceira da frente |
+| Fim de curso | sensor óptico de garfo | **micro chave de rolete 13 × 6,5** na cabeceira de trás (home em +Y) |
 | Registro | esquadro + 2 pinos | só o **esquadro** |
 | Itens de compra (BOM) | 45 | 33 |
-| Filamento (estimativa) | ~190 g | ~314 g (~345 g com perda) |
+| Filamento (estimativa) | ~190 g | ~288 g (~320 g com perda) |
 
 **Como é montada:**
 
@@ -325,16 +339,43 @@ ficou só a ideia da LSU fixa com a mesa passando por baixo.
   em placas de circuito não há arruela. Os M2 que prendem placas rosqueiam direto no
   plástico (furo Ø1,7).
 
-- **Longarinas** 2020 × 248 em x = ±80. Não têm pés próprios: ficam penduradas nas cabeceiras,
-  10 mm acima da bancada.
+- **Longarinas** 2020 × 248 em x = ±80. A base apoia nelas, sobre 4 pastilhas adesivas de
+  borracha Ø12 × 6 (y = 10 e 238). As longarinas ficam 6 mm acima da bancada.
 - **Cabeceiras** impressas (frente e trás): um esqueleto entre as longarinas (15 mm de
   profundidade na frente, 16 mm atrás), com abas de 12 × 32,5 mm que sentam em cima delas e 2 M5
   por aba em porcas T no rasgo de cima (M5 × 12 DIN 912 + arruela DIN 125, num rebaixo
   Ø11 que deixa a cabeça rente; 3,5 mm de parede até as pontas da aba e entre os rebaixos). O porquê da forma está na análise estrutural abaixo. Os furos Ø8 dos varões
   ficam nas cabeceiras: são elas que garantem o paralelismo. Imprima os furos um pouco
-  justos e passe uma broca de 8 mm.
-  - A da frente leva o **608ZZ** (lado de dentro) e o rebaixo da **micro chave**. A chave é
-    acionada pelo bloco do LM8LUU da esquerda quando o carro está no fim do curso da frente.
+  justos e passe uma broca de 8 mm. Cada varão é travado em cada cabeceira por um prisioneiro
+  M3x6 (ponta copo) num inserto M3 x 4 no topo, que desce até o varão.
+  - A da frente leva o **608ZZ** (lado de dentro). A **micro chave** foi para a de trás (ver abaixo).
+    - **Trava do fuso nos dois sentidos:** um anel de trava Ø8 (Ø16 × 9) de cada lado do 608,
+      encostado na pista de dentro. O de fora fica num rebaixo Ø18 aberto pela frente (sai 1 mm
+      da face) e é apertado por um furo Ø4 que desce do topo. A pista de fora não tem retentor:
+      empuxo para a frente vai do anel de dentro → 608 → degrau do alojamento; para trás, só o
+      ajuste do 608 no alojamento o segura. O fuso começa 1 mm à frente da cabeceira.
+  - A de trás tem a **micro chave**, junto do motor, para os fios não atravessarem a base.
+    A chave é a de alavanca de rolete de 13 × 6,5 × 5,8 mm (modelo STEP em
+    `cad/vendor/limit_switch_l1.step`). Como a alavanca gira no plano do corpo, ela fica
+    **deitada**, num rebaixo aberto em cima e na face de dentro, com a alavanca para a mesa. Só o corpo tem rebaixo: a alavanca fica toda para fora da face, no ar, sem corte próprio:
+    - **Posição:** corpo em x = ±26…39, z = 36…41,8, o topo 2,2 mm abaixo do topo da cabeceira
+      (`es_top_gap`, as cabeças dos M2 ficam rebaixadas e a mesa passa livre). O rolete fica em
+      x ≈ ±40,5 (`es_roller_x`), dentro do bloco do LM8LUU (x = 36…64), e longe do furo do
+      varão e dos rebaixos do motor. Rebaixo nos dois lados, chave montada na esquerda.
+    - **Fixação:** 2 M2x10 autoatarraxantes de cima, nos furos Ø2,2 da chave (passo 7), em
+      pilotos Ø1,6 na cabeceira.
+    - **Fios:** os terminais apontam para trás; um canal de 4 mm leva os fios até a face de
+      trás, junto do motor.
+    - **Acionamento:** o rolete livre sai 5,5 mm da face (`es_stickout`; 5,4 é o mínimo, com
+      o corpo rente à face). Os blocos do LM8LUU foram alongados 4 mm só para trás
+      (`blk_ext_back`, o mesmo `back_extra` da folga do acoplador) e no fim do curso param a
+      2 mm da cabeceira: pressionam o rolete 3,5 mm. A chave aciona com ~1,8 mm, então sobram
+      ~1,7 mm de sobrecurso; confira na peça real se a alavanca aguenta essa flexão.
+    - **Ressalto:** a banda de cima tem só 8 mm e o rebaixo a cortaria. Por isso, sob o
+      rebaixo, um ressalto vai do flanco do bloco do motor até o ombro e desce 3 mm além dos
+      pilotos (até z = 27). Embaixo dele fica a janela inclinada, como na frente. Rebaixo e
+      ressalto saem de `es_pocket` e dos `es_*` em `gen_mvp.py`.
+    - **O home do Y é no fim de trás (lado do motor, +Y).**
   - A de trás tem o **NEMA17** preso na face de trás e o acoplador logo à frente dela: com
     16 mm de cabeceira o eixo de 24 mm passa 8 mm para dentro, e o acoplador (centrado na
     ponta do eixo) avança sobre o curso. Por isso o perfil tem 4 mm a mais atrás
@@ -342,35 +383,146 @@ ficou só a ideia da LSU fixa com a mesa passando por baixo.
     motor fica preso na face de trás
     (4 M3x16 DIN 912 + arruela DIN 125, furação de 31 mm). Os parafusos entram por dentro,
     num rebaixo Ø8 × 5 mm que recebe a arruela e deixa a cabeça embutida (1,5 mm de sobra). O
-    bloco do motor cresce 3,5 mm embaixo e 1 mm em cima (a mesa passa 1 mm acima) para a
-    parede em volta do rebaixo ter 3,5 mm em cima e 6 mm embaixo;
+    base do NEMA17 fica 1 mm acima da face de baixo das longarinas (`motor_lift`), então fuso e
+    motor ficam em z = 22,15. O bloco do motor não cresce: fica rente ao topo da cabeceira
+    (z 44; a mesa passa 3 mm acima) e à face de baixo das longarinas (z 0), sem ressaltos. A
+    parede em volta do rebaixo tem 2,35 mm em cima e 2,65 mm embaixo;
     sob a arruela ficam 11 mm de plástico, o dobro da área de arrancamento dos 5 mm
     anteriores, e sobram 4,5 mm de rosca no motor.
 
     ![Fixação do motor em corte](fotos_v2/23_motor_arruelas.png)
-  - **Pés integrados** (`feet`): cada cabeceira pega a ponta das longarinas por cima (aba),
-    por baixo (apoio de 10 mm) e por dentro (corpo); o lado de fora do perfil fica aparente.
-    Só os cantos descem 10 mm abaixo das longarinas: o apoio sob o perfil mais um bloco de
-    10 mm sob o ombro (`foot_block`). São os 4 pés, com 2 pastilhas adesivas de borracha Ø12
-    cada. O miolo fica 10 mm acima da bancada, então a máquina apoia só nos cantos e não manca. A longarina fica presa em Z pela aba e
-    pelo apoio, e em X pelo corpo e pelos M5 da aba (`foot_wall` > 0 acrescenta uma parede
-    do lado de fora, se precisar).
+  - **Sem pés** (`feet=False`, dez/2026): as cabeceiras não descem mais abaixo das
+    longarinas. A ponta da longarina fica presa pela aba (2 M5 em porca T) e por uma
+    **orelha interna** (`inner_ear`).
+    - **A orelha:** 6 mm encostados na face de dentro da longarina, na altura do perfil
+      (z 0…20), da cabeceira até a ponta da aba. Um esquadro triangular no canto (de x = 64,
+      z = 20 até x = 70, z = 32) une a orelha à aba: as duas formam um L só, como uma
+      cantoneira. A face inclinada fica fora do bloco do LM8LUU, que vai até x = 64. Tem 1 M5x12 +
+      arruela horizontal numa porca T no rasgo de dentro (`ear_t` = 6 mm de plástico, como as
+      abas).
+    - **Por que:** cada canto fica preso em dois planos (topo e lado), como uma cantoneira, e
+      segura o esquadro da base. Se a base sair do esquadro, a linha de varredura (LSU nos
+      pilares das longarinas) deixa de ficar ortogonal ao Y (varões nas cabeceiras).
+    - **Folgas:** os blocos do LM8LUU (z ≥ 23) passam por cima. A orelha não pega no varão nem
+      na micro chave.
+    - **Montagem:** a cabeceira desce por cima das longarinas, já com as porcas T nos rasgos
+      de cima e de dentro. A base apoia em 4 pastilhas de borracha Ø12 × 6 coladas sob as longarinas
+    (`pad_h`). Nada desce abaixo das longarinas (o NEMA17 fica 1 mm acima da face de baixo),
+    então a base toda fica 6 mm acima da bancada. Com `feet=True` voltam os pés
+    integrados de 10 mm (apoio sob o perfil + bloco de 10 mm sob o ombro, `foot_block`, com
+    pastilhas Ø12 × 2). Sem os pés e sem os ressaltos do bloco do motor, o filamento total cai de ≈ 300 para ≈ 278 g (depois, com as orelhas internas e a quilha de aperto dos blocos, sobe para ≈ 296 g; com os blocos e o suporte da porca enxutos fica em ≈ 284 g).
   - **Impressão:** deite a peça na face plana de fora (frente na face da frente, trás na
     face do motor). Todo o perfil é extrudado nessa direção, então não precisa de suporte, e
     a face do motor sai plana e no esquadro. Use 20% de gyroid e 3 perímetros.
-- **Mesa:** chapa de alumínio de 3 mm (165 × 160) sobre 2 blocos impressos com LM8LUU. Os varões
-  ficam em x = ±50, então a mesa sai 32,5 mm em balanço de cada lado.
-  - Varões em z = 34, fundo da mesa em z = 46, plano focal em z = 50,6.
-  - A mesa passa por cima do motor e das cabeceiras.
-  - O fuso Tr8 fica em z = 22, com a porca T8 anti-backlash num suporte impresso.
+- **Mesa:** chapa de alumínio de 3 mm (165 × 160) sobre 2 blocos impressos com LM8LUU
+  (anel redondo em volta do rolamento, aba de 28 mm no topo e quilha de aperto embaixo; 53 mm de comprimento: 49 mm centrados no
+  rolamento + 4 mm só para trás, que acionam a micro chave). Os varões ficam em x = ±50, então a mesa sai 32,5 mm em balanço de cada lado.
+  - Varões em z = 34, fundo da mesa em z = 47, plano focal em z = 51,6.
+  - A mesa passa por cima do motor e das cabeceiras, com 3 mm de folga até a cabeceira de trás
+    (topo do NEMA17 em z 43,3, 3,7 mm sob a mesa; `motor_table_clear` = 3 mm mínimo; `blk_above` = 13).
+  - A mesa prende em cada bloco com 4 M3x8 em insertos M3 x 5,7 no topo do bloco, em
+    x = ±9,5 e y = ±18 (`blk_hole_y`; antes ±15: base mais longa contra o balanço da mesa).
+  - **Blocos do LM8LUU** (`lm8uu_pillow_print`), impressos **em pé**, com a ponta de trás
+    (+Y, a aberta, por onde o LM8LUU entra) na mesa:
+    - **Impressão:** o furo do rolamento fica vertical (redondo, sem suporte). O perfil inteiro é
+      uma extrusão em Y, então não há balanço; a única mudança ao longo de Y é a ponta da
+      sapata da frente, que é uma rampa de 45°. Não há filetes. A face da mesa leva um
+      chanfro de 0,6 mm nas arestas externas (contra a pata de elefante) e a boca do furo leva
+      outro de 0,6 mm, que serve de entrada para o rolamento e compensa a primeira camada
+      estreitando o furo. O batente de 1,5 mm da ponta da frente fica no topo da impressão,
+      como uma prateleira de ~1 mm em ponte. Os furos horizontais (insertos da mesa e
+      parafusos do aperto) são em gota, com a ponta para a frente (-Y, o topo da impressão), e
+      não precisam de suporte. A face +Y é a que a micro chave toca, e na mesa ela sai lisa.
+      Use 3 perímetros e 20% de gyroid.
+    - **Perfil redondo:** em volta do rolamento o corpo é um anel de parede constante de 4 mm
+      (Ø23,1, `wall`). Assim ele flexiona por igual quando a fenda fecha e abraça o LM8LUU sem
+      ovalizar o furo, e com menos torque nos M3. No perfil quadrado anterior (28 mm de
+      largura), os cantos grossos resistiam ao aperto.
+    - **Acabamento:** as arestas longas da aba e da quilha têm chanfro de 45° de 1 mm. As
+      sapatas terminam para dentro numa rampa de 45° igual nas duas pontas, e os cantos de
+      baixo delas têm chanfro de 45° de 3 mm até o anel (sem degraus soltos na vista da ponta).
+    - **Enxuto:** a aba tem a largura do bloco (28 mm, `blk_flange_w`): os 4 insertos ficam
+      em x = ±9,5, dentro dela, e a aba de 40 mm com chanfros não ajudava a mesa, que é de
+      alumínio. A sapata sob a aba (2,5 mm de plástico abaixo dos insertos) só existe nas duas
+      pontas, em volta de cada par de insertos. No meio, uma alma de 45° liga o anel à aba;
+      sem ela o anel só encostava na aba por um pescoço de ~12 mm, e a rigidez lateral caía
+      um terço. A sapata
+      de trás desce 2 mm a mais (`pad_back_drop`), porque é nela que o rolete da micro chave
+      bate. A quilha desce até 17 mm do eixo (antes 19), com os M3 do aperto mais perto do
+      furo (1,5 mm de plástico entre o rebaixo da cabeça e o furo). Cada bloco tem 22,4 cm³
+      (≈ 20 g; perfil redondo cheio: 27,8; perfil quadrado: 31,5).
+    - **FEM** (CalculiX, PETG E = 2 GPa, topo engastado, 100 N no furo, fenda aberta):
+      rigidez vertical 4200 N/mm (redondo cheio: 4130) e lateral 5180 N/mm (redondo cheio:
+      5810). Os 11% a menos na lateral vêm da face de cima mais estreita, que no modelo está
+      toda engastada. Em uso, a carga é de poucos newtons, ~1 µm de deflexão, bem abaixo da
+      folga do LM8LUU e da flexão dos varões de 8 mm.
+    - **Aperto, não pressão:** uma fenda de 2 mm (`blk_slit`) corre por baixo do bloco inteiro.
+      O furo é Ø15,1, então o LM8LUU entra folgado por +Y até o batente de 1,5 mm. Embaixo, uma
+      quilha de duas orelhas de 7 mm desce até 17 mm do eixo (`blk_keel`) e **3 M3x12** (em
+      y = -16, 0 e +16) fecham a fenda. Eles ficam a 2 mm acima do fundo do rebaixo da cabeça, e a
+      quilha não tem chanfro embaixo: no meio da quilha o piso do rebaixo era de ~1 mm e o chanfro o
+      afinava até virar fio. A cabeça fica, com uma arruela DIN 125, num rebaixo Ø7,6
+      da orelha de dentro, do lado do fuso, onde a chave Allen alcança. Do outro lado, uma porca
+      M3 DIN 934 fica presa num alojamento sextavado (5,8 × 3,3 mm, com um vértice para o topo
+      da impressão, então o teto fica a 60° e imprime sem suporte): não gira, e não precisa de
+      chave. Aperte os 3 por igual e devagar.
+    - **Fenda de 2 mm** (`blk_slit`; antes 1): facilita abrir o anel para o LM8LUU entrar. Com o furo Ø15,1 e o LM8LUU Ø15,0, a fenda fecha só ~0,3 mm
+      (π × 0,1) até o rolamento ficar preso. Se o furo sair menor na impressão, sobra fenda para
+      abrir. Uma fenda maior só deixaria o anel mais mole quando aberto.
+    - **Folgas:** a quilha termina em z = 17, 3 mm abaixo do topo da longarina (z = 20) e longe dela em
+      X (a quilha vai até x = ±57,5; a longarina começa em 70). Os blocos param a 2 mm das
+      cabeceiras, então a quilha também não encosta nelas.
+    - **Batente:** um ressalto de 1,5 mm na ponta da frente.
+  - O fuso Tr8 fica em z = 22,15, com uma **porca T8 de flange comum** (latão ou POM, sem mola)
+    no suporte impresso. A anti-backlash (~34 mm) não cabe: o curso só tem 2 mm até o
+    acoplador atrás e 6 mm até o anel de trava na frente. Exponha sempre no mesmo sentido do
+    Y, ou compense a folga no firmware.
+  - **Suporte da porca** (`t8_nut_bracket_print`):
+    - **Rebaixo da porca:** o flange da porca (Ø22 × 3,5) entra num rebaixo Ø22,6 × 3,5 na face
+      da frente e fica faceando com ela, sem nada para fora. O rebaixo também centra a porca no
+      furo. Os pilotos dos M3 começam no fundo do rebaixo e têm 10 mm de profundidade: um
+      M3x12 rosqueia 8,5 mm no plástico.
+    - **Impressão em pé**, com a face de trás (y = 16) na mesa: o rebaixo fica aberto para cima,
+      sem ponte, e o fundo dele, onde o flange encosta, sai como uma face de topo plana. O furo
+      da porca e os pilotos ficam verticais. Sem filetes: chanfro de 1 mm nas arestas longas do
+      topo e de 0,6 mm na face da mesa. Os 4 furos dos insertos são em gota, com a ponta para
+      a frente (o topo da impressão).
+    - **Forma:** ressalto redondo (R13,3) em volta da porca e alma que alarga de 28 mm até
+      ~32,8 mm no topo, com a lateral contínua: a aba de 44 mm com chanfros de 45° foi
+      removida, porque os insertos (x = ±11) já ficam dentro do topo, com 3 mm de parede. O
+      topo de 32,8 × 16 mm apoia a mesa.
+    - **Fixação:** o flange da porca prende por 4 M3x12 rosqueados no plástico (pilotos Ø2,8 em
+      Ø16, a partir do fundo do rebaixo). A mesa prende nele por 4 M3x8 em insertos no topo, em
+      x = ±11 e em duas fileiras 15 mm afastadas em Y. Para isso o topo é alongado 8 mm para a
+      frente (`top_ext`), por cima do flange da porca, com uma rampa de 45° de 1 mm embaixo que
+      não tapa as cabeças dos M3 do flange. (Com 4 mm, o piso da janela cortava a rampa e
+      deixava uma cunha de parede zero.) O empuxo do fuso age 24,85 mm abaixo da mesa: com
+      as fileiras a 7 mm, os parafusos de uma fileira levavam ~3,5× o empuxo; a 15 mm, ~1,7×.
+      Numa batida com o motor travado (> 300 N) isso tira os insertos de perto do limite de
+      arrancamento. A extensão cresce para o topo da impressão, então imprime sem suporte.
+    - **Enxuto:** uma janela vazada de 13 × ~7,9 mm (cantos a 45°) atravessa o suporte em Y
+      entre o rebaixo da porca e o topo, no meio (os insertos ficam em x = ±11). O topo sobre
+      ela tem 3 mm, e a parede até o rebaixo tem 1,7 mm. Na impressão a janela é vertical e
+      sai sem suporte. O ressalto passou de R14 para R13,3 (2 mm de parede em volta do rebaixo).
+      O suporte tem 13,4 cm³ (antes 16,4).
+    - **Alinhamento:** os furos da mesa para o suporte são oblongos (Ø4, ±1 mm em X), para
+      posicionar a porca no eixo do fuso antes de apertar, já que o fuso é guiado pelo 608 e
+      pelo acoplador. Monte com a mesa no meio do curso, aperte e confira que ela corre sem
+      pontos duros de ponta a ponta.
+  - **Presilhas da placa:** 2 presilhas impressas na borda de trás (x = ±45, fora do monitor
+    de potência) cobrem 3 mm da placa e apertam com M3x6 rosqueado na mesa, 3,5 mm atrás da
+    borda da placa (rabo de 7 mm: com 5 mm o furo ficava a 0,8 mm da borda). O esquadro dá o
+    canto da frente-esquerda.
 - **Berço da LSU:** como o foco da Brother fica a só ~18 mm da janela, a LSU fica baixa
-  (boca da janela em z = 68,8; ponto mais baixo da carcaça em z = 65,5).
-  - **Pilares** impressos (20 × 32 × 60,5, vazados por fora) **na lateral de fora** das
-    longarinas, do chão da longarina até a chapa: 2 por lado, um na frente (y 74–106) e um atrás
-    (y 189–221). Cada um tem 2 M5 no rasgo de fora, apertados pela janela, e 2 insertos M5 no
-    topo. Ficam fora da mesa (folga de 7,5 mm), então a mesa de 165 mm passa entre eles sem
+  (boca da janela em z = 69,8; ponto mais baixo da carcaça em z = 66,5).
+  - **Pilares** impressos (20 × 32 × 61,5) **na lateral de fora** das longarinas, do chão da
+    longarina até a chapa: 2 por lado, um na frente (y 74–106) e um atrás (y 189–221). São
+    **cascas leves** (~15 g cada, antes 21 g): parede de dentro de 3 mm com os 2 M5 no rasgo de
+    fora e uma janela acima da longarina, 2 laterais de 2 mm, tampo de 4 mm e 2 ressaltos Ø11 × 12
+    para os insertos M5. Abertos por fora e por baixo (acesso aos M5); imprimir de tampo para baixo.
+    Ficam fora da mesa (folga de 7,5 mm), então a mesa de 165 mm passa entre eles sem
     alargar a base.
-  - **Chapa do berço** (alumínio 3 mm, 324 × 171, z 60,5–63,5): fica 2 mm abaixo da LSU e
+  - **Chapa do berço** (alumínio 3 mm, 324 × 171, z 61,5–64,5): fica 2 mm abaixo da LSU e
     9,9 mm acima da placa, com um rasgo de 170 × 10 para o feixe. Ela sai ~69 mm para cada lado
     da base, porque a LSU tem ~308 mm de largura com as orelhas.
   - **Colunas** impressas, uma sob cada orelha (6 no total): cilindro Ø12 no eixo do furo da
@@ -398,7 +550,19 @@ ficou só a ideia da LSU fixa com a mesa passando por baixo.
   A rigidez vem da altura de material em cada X (a profundidade em Y fica fixa), não do
   miolo maciço. Por isso o esqueleto tem viga embaixo (12 mm), banda em cima (10 mm), ombros
   nos varões e no encosto da longarina, cubo do 608 (frente) ou bloco do motor (trás), e
-  janelas entre eles. A de trás, menos carregada, tem viga e banda de 8 mm.
+  janelas entre eles. A de trás, menos carregada, tem viga e banda de 8 mm. As duas têm o
+  mesmo desenho de furos: o cubo da frente é um trapézio (meia largura 16 em cima, 23,5
+  embaixo: `hub_r`, `hub_flare`), como o bloco do motor com as rampas. Por isso, dos dois
+  lados do centro, ficam janelas altas com o flanco inclinado e, nos ombros, o furo do
+  varão em cima e a janela embaixo. As janelas vão do cubo (ou do bloco do motor)
+  até o ombro. Na de trás elas param em z = 27, sob o ressalto que segura a micro chave
+  deitada no topo; antes uma coluna da altura toda (da chave em pé) as enchia. Na FEM (500 N
+  nos rebaixos dos M3 do motor), a de trás foi de 93,3 para 87,7 cm³ (58 g) com 14,2 MPa fora
+  do engaste nos dois casos e 0,55 → 0,56 mm. O pico fica na face de dentro, acima da orelha
+  interna; a região da janela trabalha a 6 MPa no máximo. Na
+  FEM (500 N no 608), a frente fica com 13,2 MPa fora do engaste e do cubo e 0,58 mm, igual à
+  versão com a coluna. (Nessas rodadas o pico local, ~30 MPa, ficava no furo-piloto do
+  retentor do 608, que foi removido depois.)
 - **Acabamento do perfil:** o perfil é arredondado em vez de ter cantos vivos. Os raios
   (`round_edges` em `parts/_util.py`) são:
   - R9,8 no canto aba/ombro, onde ficava o esquadro e onde a FEM dava o pico. Com o R2 do
@@ -408,11 +572,16 @@ ficou só a ideia da LSU fixa com a mesa passando por baixo.
   - R5 na vertical, onde o pé passa do corpo (na aba ele foi tirado: embolava no R9,8);
   - R5 entre o pé e a viga de baixo;
   - R3 nos cantos de dentro e nas janelas;
-  - R2 nas quinas de fora.
+  - R2 nas quinas de fora;
+  - R2 nas quinas das pontas das abas e dos pés, a parte que passa do corpo (`wing_tip_r`),
+    na vertical e no topo. Ficam vivas só as arestas que encostam na longarina;
+  - o bloco do motor fica rente em cima e embaixo, sem ressalto. O flanco das janelas ao lado
+    dele mantém a inclinação (x 34,5 → 27, `motor_ramp`). Antes ele crescia em rampas de 1:3,
+    no lugar de um degrau vivo com raio de 0,45 mm que aparecia como um friso.
 
   Ficam vivos o encaixe da longarina (o perfil 2020 encosta no canto) e a sola dos pés.
-  Como a peça é impressa deitada na face de fora, os raios ficam no plano da mesa e não
-  precisam de suporte.
+  Como a peça é impressa deitada na face de fora, os raios do perfil ficam no plano da
+  mesa e não precisam de suporte. Os das pontas das abas ficam no topo da impressão.
 - **Resultado** (500 N; o pico no canto vivo junto do engaste é singularidade e foi
   descartado):
 
@@ -483,9 +652,10 @@ igual à v1), não da largura.
    imprimir um padrão de teste. Calço nominal de 2 mm por orelha (`lsu_shim`), então dá para
    descer 2 mm e subir quanto quiser. Se a 405 nm o foco cair longe disso, mude `lsu_focus` e
    regenere (a chapa, os pilares e as colunas acompanham).
-3. **O 608 precisa de trava nos dois sentidos** do empuxo: anel de trava no fuso dos dois
-   lados do anel interno, e o anel externo preso no alojamento (aperto ou arruela M3 sobre
-   ele). Senão a carga de 500 N arranca o rolamento em vez de passar para a peça.
+3. **O 608 precisa de trava nos dois sentidos** do empuxo. **Feito:** anéis de trava dos
+   dois lados da pista de dentro; a pista de fora só encosta no degrau do alojamento (sem
+   retentor, ver cabeceira da frente). O fuso precisa da ponta lisa de Ø8 por uns 20 mm (tornear) ou o 608 e os anéis
+   vão direto na rosca.
 4. **Paralelismo dos varões** depende da impressão das cabeceiras. Imprima as duas na mesma
    orientação e confira a mesa rolando livre antes de apertar.
 5. A **micro chave** repete na ordem de ±0,05 mm. Basta para o MVP, já que o registro é
@@ -667,7 +837,9 @@ Mede a potência **durante** a exposição, sem tirar a placa (`cad/parts/beam_m
 grupo do berço). A LSU varre ~216 mm, mas a placa usa só os 150 mm do centro, e o rasgo do
 berço deixa o feixe passar até X ≈ ±90 no foco. Nessa sobra, do lado +X, um BPW34 fica virado
 para cima num bloco impresso (5 g) preso por baixo da chapa do berço com 4 M3 × 8, rosqueados
-na própria chapa (furo Ø2,5 + macho M3). A mesa passa por baixo, com 3 mm de folga.
+na própria chapa (furo Ø2,5 + macho M3), com a cabeça num rebaixo Ø6,4 sem arruela. O bloco
+vai de x = 76,5 a 109,5 e tem 31 mm em Y; os parafusos ficam em y = ±11, fora da placa embutida
+e a ≥ 1,2 mm de todas as faces (com Ø7,6 e o bloco de 24 mm os rebaixos furavam as laterais). A mesa passa por baixo, com 3 mm de folga.
 
 ![Monitor fixo sob a chapa do berço (chapa transparente): raio até o sensor e leque da placa](fotos_v2/18_monitor_iso.png)
 
@@ -677,7 +849,7 @@ na própria chapa (furo Ø2,5 + macho M3). A mesa passa por baixo, com 3 mm de f
 
 **Geometria:**
 
-- A face do sensor fica em x = 81, 7,2 mm acima do foco, o que equivale a X = 82–85 no plano
+- A face do sensor fica em x = 81, 7,9 mm acima do foco, o que equivale a X = 82–85 no plano
   focal. Fora da placa (75) e longe da borda da varredura (~108).
 - Os raios para a placa (|X| ≤ 75) passam a 1,8 mm da face interna do bloco, então o monitor
   não faz sombra na placa.

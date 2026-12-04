@@ -93,9 +93,10 @@ def sk8():
     return body
 
 
-def lm8uu_block_print(height_below, height_above, length=30.0, width=26.0, holes_y=(0.0,)):
+def lm8uu_block_print(height_below, height_above, length=30.0, width=26.0, holes_y=(0.0,), insert=None):
     """Bloco impresso que segura um LM8UU (eixo ao longo de Y, centro na origem).
-    Vai de z=-height_below até z=height_above (topo encosta na mesa)."""
+    Vai de z=-height_below até z=height_above (topo encosta na mesa).
+    insert=(raio, profundidade): furos de inserto roscado no topo em vez do furo passante M3."""
     blk = Part.makeBox(width, length, height_below + height_above,
                        V(-width / 2, -length / 2, -height_below))
     blk = blk.cut(Part.makeCylinder(LM8UU["D"] / 2, length, V(0, -length / 2, 0), V(0, 1, 0)))
@@ -103,9 +104,254 @@ def lm8uu_block_print(height_below, height_above, length=30.0, width=26.0, holes
     blk = blk.cut(Part.makeBox(LM8UU["d"] + 3, length, height_below, V(-(LM8UU["d"] + 3) / 2, -length / 2, -height_below)))
     for hy in holes_y:   # furos M3 para fixar na mesa (um par por posição)
         for sx in (-1, 1):
-            blk = blk.cut(Part.makeCylinder(1.6, height_above, V(sx * 9.5, hy, 0)))
+            if insert:
+                r, dpt = insert
+                blk = blk.cut(Part.makeCylinder(r, dpt, V(sx * 9.5, hy, height_above - dpt)))
+            else:
+                blk = blk.cut(Part.makeCylinder(1.6, height_above, V(sx * 9.5, hy, 0)))
     return blk
 
+
+
+def _teardrop(axis, r, length, c, sign=1, up=1):
+    """Furo cego em gota para furos horizontais sem suporte.
+
+    `axis` = "x" ou "z": direção do furo; `c` = centro da boca; o furo avança `sign` * `length`.
+    `up` = +1 ou -1: sentido de Y que fica para cima na impressão. A ponta da gota aponta
+    para lá, a 45° (o teto do furo não passa de 45° e não precisa de suporte)."""
+    d = V(sign, 0, 0) if axis == "x" else V(0, 0, sign)
+    cyl = Part.makeCylinder(r, length, c, d)
+    k = r / math.sqrt(2.0)
+    if axis == "z":
+        pts = [(c.x - k, c.y + up * k, c.z), (c.x + k, c.y + up * k, c.z), (c.x, c.y + up * r * math.sqrt(2.0), c.z)]
+    else:
+        pts = [(c.x, c.y + up * k, c.z - k), (c.x, c.y + up * k, c.z + k), (c.x, c.y + up * r * math.sqrt(2.0), c.z)]
+    from parts._util import poly_face
+    tri = poly_face(pts).extrude(d * length)
+    return cyl.fuse(tri)
+
+
+def _bed_chamfer(shp, y_bed, c=0.6):
+    """Chanfro de c mm nas arestas externas da face que vai na mesa (evita a 'pata de elefante')."""
+    edges = [e for e in shp.Edges if abs(e.BoundBox.YMin - y_bed) < 1e-6 and abs(e.BoundBox.YMax - y_bed) < 1e-6]
+    try:
+        return shp.makeChamfer(c, edges)
+    except Exception as exc:      # chanfro é só acabamento: sem ele a peça continua válida
+        print(f"  aviso: chanfro da face de impressão não aplicado ({exc})")
+        return shp
+
+
+def lm8uu_pillow_print(height_above, length=49.0, width=28.0, flange_w=28.0,
+                       flange_t=3.0, holes=((-9.5, -18.0), (9.5, -18.0), (-9.5, 18.0), (9.5, 18.0)),
+                       insert=(2.0, 6.0), bore_d=15.1, lip=1.5, lip_r=6.5, ext_back=0.0,
+                       keel=19.0, slit=1.0, ear_t=7.0, clamp_y=(-16.0, 0.0, 16.0), head_side=1,
+                       screw_d=3.4, head_d=7.6, head_h=3.0, wall=4.0,
+                       pad_back_drop=2.0):
+    """Mancal impresso de um LM8LUU (eixo em Y, centro na origem), de z=-keel a height_above
+    (aba de apoio sob a mesa em z = height_above).
+
+    **Impressão em pé**, com a ponta de trás (+Y, a aberta, por onde o LM8LUU entra) na mesa: o
+    furo do rolamento fica vertical (redondo, sem suporte) e o perfil inteiro é uma extrusão em
+    Y, então não tem balanço. O ressalto `lip` da ponta -Y fica no topo da impressão: é uma
+    prateleira de ~1 mm, que cabe em ponte. Sem filetes: só os chanfros de 45° (gussets) sob a
+    aba, mais um chanfro de 0,6 mm nas arestas externas da face da mesa e outro de 0,6 mm na
+    boca do furo (entrada do rolamento, que a primeira camada estreitaria).
+
+    **Perfil:** um anel de parede constante `wall` em volta do rolamento (flexiona por igual
+    quando a fenda fecha, sem ovalizar o furo), a aba plana em cima (da largura do bloco: os
+    insertos ficam dentro dela), a quilha com as duas orelhas do aperto em baixo e, só nas
+    duas pontas, uma sapata sob a aba em volta de cada par de insertos (2,5 mm de plástico
+    abaixo deles). No meio o anel encosta direto na aba.
+
+    **Aperto:** uma fenda de `slit` mm em baixo, ao longo de todo o bloco, deixa o furo abrir
+    para o LM8LUU entrar; 3 parafusos M3 (em y = `clamp_y`) atravessam as duas orelhas da
+    quilha e fecham a fenda. A cabeça do M3 fica num rebaixo da orelha do lado `head_side`
+    (+1 = +X); do outro lado o parafuso rosqueia num inserto M3 (`insert`). O LM8LUU entra
+    por +Y até o ressalto `lip` da ponta -Y. `ext_back` alonga o bloco só para +Y (ex.: para
+    acionar um fim de curso). Os furos dos insertos da mesa são horizontais na impressão e
+    têm forma de gota (ponta para -Y, o topo da impressão)."""
+    L2, ha = length / 2, height_above
+    length = length + ext_back
+    hw, ft, g = width / 2, flange_t, 5.0
+    kh = slit / 2 + ear_t                                    # meia largura da quilha
+    fw = flange_w / 2
+    R = bore_d / 2 + wall                                    # raio de fora do anel
+    r, dpt = insert
+    z_pad = ha - dpt - 2.5                                   # fundo da sapata dos insertos
+    from parts._util import poly_face
+    y0 = V(0, length, 0)
+    yb = -L2 + length                                        # ponta +Y (mesa da impressora)
+    zf = ha - ft
+    e = 1.0                                                  # chanfro de 45° das arestas longas
+    aba = [(-fw, zf), (fw, zf), (fw, ha - e), (fw - e, ha), (-(fw - e), ha), (-fw, ha - e)]
+    # quilha sem chanfro embaixo: o rebaixo da cabeça e a porca ficam a ~1,4 mm do fundo e o
+    # chanfro afinaria essa parede até virar fio
+    quilha = [(-kh, 0.0), (kh, 0.0), (kh, -keel), (-kh, -keel)]
+    parts = [Part.makeCylinder(R, length, V(0, -L2, 0), V(0, 1, 0)),               # anel
+             poly_face([(x, -L2, z) for x, z in aba]).extrude(y0),
+             poly_face([(x, -L2, z) for x, z in quilha]).extrude(y0)]
+    # alma de 45° do anel até a aba, no bloco todo: sem ela o anel só encosta na aba por um
+    # pescoço estreito e a rigidez lateral cai ~1/3
+    t = ((hw + zf) - math.sqrt((hw + zf) ** 2 - 2 * (hw * hw + zf * zf - R * R))) / 2 + 0.5
+    web = [(-hw, zf), (hw, zf), (hw - t, zf - t), (-(hw - t), zf - t)]
+    parts.append(poly_face([(x, -L2, z) for x, z in web]).extrude(y0))
+    # sapata dos insertos só nas pontas, em volta de cada fila de furos: termina para dentro
+    # numa rampa de 45° (simétrica nas duas pontas; a da ponta -Y, topo da impressão, imprime
+    # sem suporte por causa dela) e os cantos de baixo têm chanfro de 45° até o anel.
+    c = 3.0
+    for side in (-1, 1):
+        ys = [hy for _, hy in holes if hy * side > 0]
+        if not ys:
+            continue
+        zp = z_pad if side < 0 else z_pad - pad_back_drop   # a de trás desce mais: o rolete da micro chave bate nela
+        hp = zf - zp
+        if side < 0:
+            y1 = max(ys) + r + 2.5
+            yz = [(-L2, zp), (y1, zp), (y1 + hp, zf), (-L2, zf)]
+        else:
+            y1 = min(ys) - r - 2.5
+            yz = [(y1, zp), (yb, zp), (yb, zf), (y1 - hp, zf)]
+        side_p = poly_face([(-hw, y, z) for y, z in yz]).extrude(V(width, 0, 0))
+        xz = [(-hw, zf), (hw, zf), (hw, zp + c), (hw - c, zp), (-(hw - c), zp), (-hw, zp + c)]
+        parts.append(side_p.common(poly_face([(x, -L2, z) for x, z in xz]).extrude(y0)))
+    if fw > hw + 0.1:
+        for sgn in (-1, 1):                                  # chanfros de 45° sob a aba
+            tri = [(sgn * hw, zf - g), (sgn * hw, zf), (sgn * (hw + g), zf)]
+            parts.append(poly_face([(x, -L2, z) for x, z in tri]).extrude(y0))
+    blk = parts[0].fuse(parts[1:]).removeSplitter()
+    y_bed = -L2 + length                                     # face +Y, na mesa
+    blk = _bed_chamfer(blk, y_bed)
+    blk = blk.cut(Part.makeCylinder(bore_d / 2, length - lip, V(0, -L2 + lip, 0), V(0, 1, 0)))
+    blk = blk.cut(Part.makeCone(bore_d / 2 + 0.6, bore_d / 2, 0.6, V(0, y_bed, 0), V(0, -1, 0)))   # entrada
+    blk = blk.cut(Part.makeCylinder(lip_r, lip, V(0, -L2, 0), V(0, 1, 0)))
+    blk = blk.cut(Part.makeBox(slit, length, keel, V(-slit / 2, -L2, -keel)))     # fenda do aperto
+    # insertos da mesa (topo): furo em gota
+    for hx, hy in holes:
+        blk = blk.cut(_teardrop("z", r, dpt, V(hx, hy, ha - dpt), up=-1))
+    # aperto: 3 M3 atravessando a quilha. Cabeça (com arruela) num rebaixo da orelha do lado
+    # `head_side`; do outro lado a porca M3 fica presa num alojamento sextavado
+    zs, hs, cbd, (ns, nd) = _clamp_geom(keel, bore_d, ear_t, head_h, head_side, slit, wall)
+    xh, xn = hs * kh, -hs * kh                              # faces de fora (cabeça / porca)
+    rc = ns / math.sqrt(3)
+    for yy in clamp_y:
+        blk = blk.cut(_teardrop("x", screw_d / 2, 2 * kh, V(xh, yy, zs), sign=-hs, up=-1))
+        blk = blk.cut(_teardrop("x", head_d / 2, cbd, V(xh, yy, zs), sign=-hs, up=-1))
+        # alojamento da porca: vértice para -Y (topo da impressão), o teto fica a 60° e imprime
+        hexf = poly_face([(xn, yy + rc * math.cos(math.radians(60 * k)), zs + rc * math.sin(math.radians(60 * k)))
+                          for k in range(6)])
+        blk = blk.cut(hexf.extrude(V(hs * nd, 0, 0)))
+    return blk
+
+
+def _clamp_geom(keel, bore_d, ear_t, head_h, head_side, slit=2.0, wall=4.0):
+    """z dos M3 do aperto, lado da cabeça, profundidade do rebaixo da cabeça e (sextavado com
+    folga, profundidade) do alojamento da porca."""
+    # no meio da orelha, na face de fora: entre o fundo da quilha e o ponto onde a orelha encontra
+    # o anel (o rebaixo Ø7,6 da cabeça precisa de ~1,2 mm de parede dos dois lados)
+    kh, R = slit / 2 + ear_t, bore_d / 2 + wall
+    zs = (-math.sqrt(R * R - kh * kh) - keel) / 2
+    return zs, head_side, ear_t - head_h - 0.4, (5.5 + 0.3, 2.4 + 0.9)   # porca 0,9 mm para dentro: M3x12 não sai da orelha
+
+
+def lm8uu_clamp_hardware(keel=17.0, slit=1.0, ear_t=7.0, bore_d=15.1, head_h=3.0, head_side=1,
+                         clamp_y=(-16.0, 0.0, 16.0), screw_len=12.0):
+    """Parafusos M3 DIN 912, arruelas DIN 125 e porcas DIN 934 do aperto do bloco, no frame do
+    bloco (eixo do rolamento em Y, centro na origem). Retorna (parafusos, arruelas, porcas)."""
+    from parts import fasteners
+    zs, hs, cbd, (_, nd) = _clamp_geom(keel, bore_d, ear_t, head_h, head_side, slit)
+    kh = slit / 2 + ear_t
+    t = fasteners.DIN125[3.0]["t"]
+    rot = 90 * hs                                           # +Z local -> +hs·X
+    xf = hs * (kh - cbd)                                    # fundo do rebaixo da cabeça
+    xn = -hs * (kh - nd)                                    # fundo do alojamento da porca
+    scr, wsh, nut = [], [], []
+    for yy in clamp_y:
+        w = fasteners.washer_din125(3.0); w.rotate(V(0, 0, 0), V(0, 1, 0), rot); w.translate(V(xf, yy, zs))
+        sc = fasteners.din912(3.0, screw_len); sc.rotate(V(0, 0, 0), V(0, 1, 0), rot)
+        sc.translate(V(xf + hs * t, yy, zs))
+        n = fasteners.nut_din934(3.0)
+        n.rotate(V(0, 0, 0), V(0, 0, 1), 90)                # vértice para Y, como o alojamento
+        n.rotate(V(0, 0, 0), V(0, 1, 0), -rot)              # +Z local -> -hs·X
+        n.translate(V(xn, yy, zs))
+        scr.append(sc); wsh.append(w); nut.append(n)
+    return scr, wsh, nut
+
+
+def t8_nut_bracket_print(height_top, depth=16.0, boss_r=14.0, web_top_hw=16.0, flange_w=None,
+                         flange_ext=0.0, flange_t=4.0, holes=((-11.0, 4.5), (11.0, 4.5), (-11.0, 11.5), (11.0, 11.5)),
+                         insert=(2.0, 6.0), nut_bore=5.2, nut_pilot=(1.4, 10.0, 8.0),
+                         nut_recess=(11.3, 3.5), top_ext=8.0, top_ext_h=8.5, top_ext_g=1.0,
+                         window=(6.5, 1.7, 3.0)):
+    """Suporte da porca de flange T8: eixo do fuso em Y passando pela origem, corpo de y=0 a
+    `depth`, topo (mesa) em z=height_top. O flange da porca (Ø22 × 3,5) entra num rebaixo
+    `nut_recess` (raio, profundidade) na face y=0 e fica faceando; o flange encosta no fundo
+    do rebaixo, em y = profundidade.
+
+    **Impressão em pé**, com a face de trás (y = `depth`) na mesa: o rebaixo fica aberto para
+    cima (sem ponte), o fundo dele, onde a porca encosta, é uma face de topo plana, e o furo
+    da porca e os furos-piloto dos M3 ficam verticais. Sem filetes: o perfil é
+    uma extrusão em Y (ressalto redondo e alma que alarga até o topo, com a lateral contínua;
+    `flange_w` volta a ter uma aba saliente) com chanfro de 1 mm nas arestas longas do topo e
+    um de 0,6 mm na face da mesa. 4 insertos M3 no topo, em gota (ponta para -Y, o topo da
+    impressão)."""
+    from parts._util import poly_face
+    ht, ft = height_top, flange_t
+    boss = Part.makeCylinder(boss_r, depth, V(0, 0, 0), V(0, 1, 0))
+    e = 1.0                                              # chanfro de 45° nas arestas longas do topo
+    if flange_w is None:
+        # sem aba saliente: a alma sobe com a mesma inclinação até o topo (lateral contínua)
+        wt = web_top_hw + (web_top_hw - boss_r) * ft / (ht - ft)
+        pts = [(-boss_r, 0.0), (boss_r, 0.0), (wt, ht - e), (wt - e, ht), (-(wt - e), ht), (-wt, ht - e)]
+        web = poly_face([(x, 0.0, z) for x, z in pts]).extrude(V(0, depth, 0))
+        extra = []
+    else:
+        pts = [(-boss_r, 0.0, 0.0), (boss_r, 0.0, 0.0), (web_top_hw, 0.0, ht - ft), (-web_top_hw, 0.0, ht - ft)]
+        web = poly_face(pts).extrude(V(0, depth, 0))
+        fw = flange_w / 2
+        aba = [(-fw, ht - ft), (fw, ht - ft), (fw, ht - e), (fw - e, ht), (-(fw - e), ht), (-fw, ht - e)]
+        extra = [poly_face([(x, 0.0, z) for x, z in aba]).extrude(V(0, depth + flange_ext, 0))]
+        if fw > web_top_hw + 0.1:                        # aba mais larga que a alma: chanfros de 45° embaixo
+            for sgn in (-1, 1):
+                tri = [(sgn * (web_top_hw - 1.0), 0.0, ht - ft - 5.0), (sgn * (web_top_hw - 1.0), 0.0, ht - ft),
+                       (sgn * min(fw, web_top_hw + 5.0), 0.0, ht - ft)]
+                extra.append(poly_face(tri).extrude(V(0, depth + flange_ext, 0)))
+    if top_ext > 0:
+        # topo alongado para -Y (por cima do flange da porca): afasta as fileiras de insertos e
+        # reduz a alavanca do empuxo do fuso. Embaixo, rampa de 45° de `top_ext_g` (curta, para
+        # não tapar as cabeças dos M3 do flange e ficar acima da janela: se o piso da janela
+        # cruza a rampa, sobra uma cunha de parede zero). Imprime sem suporte: cresce para o topo (-Y).
+        zb = ht - top_ext_h
+        yz = [(-top_ext, ht), (0.0, ht), (0.0, zb - top_ext_g), (-top_ext_g, zb), (-top_ext, zb)]
+        xr = 40.0
+        ext = poly_face([(-xr, y, z) for y, z in yz]).extrude(V(2 * xr, 0, 0))
+        xz = pts if flange_w is None else aba            # mesma silhueta XZ do topo do suporte
+        wp = poly_face([(x, -top_ext, z) for x, z in xz]).extrude(V(0, top_ext + depth, 0))
+        extra.append(ext.common(wp))
+    br = boss.fuse([web] + extra).removeSplitter()
+    br = _bed_chamfer(br, depth + flange_ext if flange_w is not None else depth)
+    br = br.cut(Part.makeCylinder(nut_bore, depth, V(0, 0, 0), V(0, 1, 0)))
+    rr, rd = nut_recess
+    if rd > 0:                                           # rebaixo do flange da porca
+        br = br.cut(Part.makeCylinder(rr, rd, V(0, 0, 0), V(0, 1, 0)))
+    if window:
+        # janela vazada ao longo de Y entre o rebaixo da porca e o topo, no meio (os insertos
+        # ficam em x = ±11): (meia largura, parede até o rebaixo, espessura do topo). Na
+        # impressão ela é vertical, então sai sem suporte; cantos a 45°.
+        wh, wb, wt_ = window
+        z0, z1, k = rr + wb, ht - wt_, 2.0
+        if z1 - z0 > 2 * k:
+            wpts = [(-wh + k, z0), (wh - k, z0), (wh, z0 + k), (wh, z1 - k), (wh - k, z1),
+                    (-wh + k, z1), (-wh, z1 - k), (-wh, z0 + k)]
+            y_lo = -top_ext if top_ext > 0 else 0.0
+            br = br.cut(poly_face([(x, y_lo, z) for x, z in wpts]).extrude(V(0, depth - y_lo, 0)))
+    pr, pd, pc = nut_pilot
+    for k in range(4):                                   # M3 do flange da porca: rosca no plástico
+        a = math.radians(45 + 90 * k)
+        br = br.cut(Part.makeCylinder(pr, pd, V(pc * math.cos(a), rd, pc * math.sin(a)), V(0, 1, 0)))
+    r, dpt = insert
+    for hx, hy in holes:
+        br = br.cut(_teardrop("z", r, dpt, V(hx, hy, ht - dpt), up=-1))
+    return br
 
 TR8 = dict(d=8.0, pitch=2.0)   # perfil Tr (ISO 2904): flanco 30°
 

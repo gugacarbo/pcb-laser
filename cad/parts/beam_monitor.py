@@ -21,15 +21,15 @@ bloco), calculada no gen_mvp a partir da mesa.
 import FreeCAD as App
 import Part
 
-from .ld405 import din912, washer
+from .ld405 import din912
 
 V = App.Vector
 
 BM = dict(
     x_c=81.0,                              # centro do sensor (fora da placa, dentro do rasgo)
-    x_in=76.5, x_out=108.0, half_y=12.0,   # bloco: face interna (não pode sombrear a placa), externa, ±Y
+    x_in=76.5, x_out=109.5, half_y=15.5,   # bloco: face interna (não pode sombrear a placa), externa, ±Y
     h=8.5,                                 # altura do bloco (sobrescrito pelo gen_mvp)
-    floor=2.6,                             # fundo do bolso do sensor (os terminais correm por baixo)
+    floor=3.3,                             # fundo do bolso do sensor: 1,3 mm acima do canal dos terminais
     body=(4.3, 5.4, 3.2),                  # BPW34 girado: terminais ao longo de Y
     active=2.65, pocket_clear=0.2,
     lead_pitch=5.08, lead=(0.5, 0.4),
@@ -39,8 +39,9 @@ BM = dict(
     cavity=(87.0, 99.0, 6.0, 5.5),         # cavidade dos componentes: x0, x1, ±y, altura
     dip=(88.0, 6.35, 9.8, 3.3),            # MCP6022 DIP-8: x0, largura (X), comprimento (Y), altura
     cable_d=3.5, cable_ch=4.5, cable_x0=95.5, cable_show=25.0,
-    screws=((80.0, -9.0), (80.0, 9.0), (104.5, -7.0), (104.5, 7.0)),   # M3 x 8 na chapa (rosca M3)
-    screw_cb=(7.6, 3.7),                   # rebaixo da cabeça + arruela por baixo: Ø, profundidade
+    # M3 x 8 na chapa (rosca M3), fora da placa embutida (±8,4) e a ≥ 1,2 mm de toda face
+    screws=((80.9, -11.0), (80.9, 11.0), (105.0, -11.0), (105.0, 11.0)),
+    screw_cb=(6.4, 3.2),                   # rebaixo da cabeça (sem arruela): Ø, profundidade
     board_screws=((87.5, -7.15), (98.8, 7.15)),                           # M2 x 6 DIN 912 no plástico
 )
 
@@ -87,6 +88,9 @@ def parts(d=None):
         blk = blk.cut(_box(xc - gw / 2, c0 + 0.5, y - gw / 2, y + gw / 2, zb, zb + gd))
     blk = blk.cut(_box(b0, b1, -bhy, bhy, zb, zb + bt))                  # placa embutida
     blk = blk.cut(_box(c0, c1, -chy, chy, zb, zb + ch))                  # cavidade dos componentes
+    for x, y in d["board_screws"]:                    # ressalto em volta do piloto do M2: sem ele a
+        blk = blk.fuse(Part.makeCylinder(0.85 + 1.3, ch - bt, V(x, y, zb + bt)).common(   # parede até a cavidade era 0,3 mm
+            _box(xi, xo, -hy, hy, zb + bt, zb + ch)))
     cw = d["cable_ch"]
     blk = blk.cut(_box(d["cable_x0"], xo, -cw / 2, cw / 2, zb + bt, zb + bt + cw))
     cbd, cbh = d["screw_cb"]
@@ -127,8 +131,7 @@ def parts(d=None):
     zc = zb + bt + cr + 0.1
     cable = Part.makeCylinder(cr, xo + d["cable_show"] - d["cable_x0"], V(d["cable_x0"], 0, zc), V(1, 0, 0))
 
-    scr = [_flip(din912(8.0), x, y, zb + cbh - 0.5) for x, y in d["screws"]]
-    wsh = [_flip(washer(), x, y, zb + cbh) for x, y in d["screws"]]
+    scr = [_flip(din912(8.0), x, y, zb + cbh) for x, y in d["screws"]]
     bscr = [_flip(din912(6.0, 2.0, 3.8, 2.0, 1.5), x, y, zb) for x, y in d["board_screws"]]
 
     return [
@@ -140,6 +143,5 @@ def parts(d=None):
         ("BeamMon_TIA_Opamp", chip, "black"),
         ("BeamMon_Cable", cable, "black"),
         ("BeamMon_Scr_M3x8_DIN912", Part.makeCompound(scr), "steel"),
-        ("BeamMon_Washer_M3_DIN125", Part.makeCompound(wsh), "steel"),
         ("BeamMon_Scr_M2x6_DIN912", Part.makeCompound(bscr), "steel"),
     ]

@@ -24,6 +24,7 @@ ISO7380_M5 = dict(d=5.0, head_d=9.5, head_h=2.75)
 DIN912_M5 = dict(d=5.0, head_d=8.5, head_h=5.0, hex=4.0, hex_depth=2.5)
 DIN912 = {3.0: dict(d=3.0, head_d=5.5, head_h=3.0, hex=2.5, hex_depth=1.3), 5.0: DIN912_M5}
 DIN125 = {3.0: dict(d_in=3.2, d_out=7.0, t=0.5), 5.0: dict(d_in=5.3, d_out=10.0, t=1.0)}
+DIN934 = {3.0: dict(s=5.5, m=2.4)}
 
 
 def corner_bracket_2020():
@@ -275,3 +276,12 @@ def washer_din125(d):
     """Arruela lisa DIN 125 (M3 ou M5): apoio em z=0, espessura em +Z."""
     w = DIN125[d]
     return Part.makeCylinder(w["d_out"] / 2, w["t"]).cut(Part.makeCylinder(w["d_in"] / 2, w["t"]))
+
+
+def nut_din934(d):
+    """Porca sextavada DIN 934 (M3): apoio em z=0, altura em +Z, um vértice em +X."""
+    n = DIN934[d]
+    rc = n["s"] / math.sqrt(3)
+    hexf = poly_face([(rc * math.cos(math.radians(60 * k)), rc * math.sin(math.radians(60 * k)), 0)
+                      for k in range(6)])
+    return hexf.extrude(V(0, 0, n["m"])).cut(Part.makeCylinder(d / 2, n["m"]))

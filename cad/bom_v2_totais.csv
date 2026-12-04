@@ -4,46 +4,51 @@ Movimento linear,Rolamento linear LM8LUU (longo),2,,,,
 Movimento linear,Varão retificado Ø8 h6,2,496.0,,,
 Transmissão,Acoplador flexível 5x8,1,,,,
 Transmissão,Anel de trava Ø8 com parafuso (shaft collar),2,,"fuso, um de cada lado do 608: segura o empuxo nos dois sentidos",,
-Transmissão,Fuso trapezoidal Tr8 (passo conforme Params),1,219.5,ponta Ø8 lisa no mancal; normalmente vendido com a porca,,
+Transmissão,Fuso trapezoidal Tr8 (passo conforme Params),1,224.5,ponta Ø8 lisa no 608 e nos anéis (tornear) ou 608 direto na rosca; normalmente vendido com a porca,,
 Transmissão,Motor de passo NEMA17,1,,já disponível — sem custo,,
-Transmissão,"Porca T8 anti-backlash (POM, com mola)",1,,no suporte com folga radial: desacopla o wobble do fuso,,
+Transmissão,"Porca T8 de flange (latão ou POM, sem mola)",1,,a anti-backlash (~34 mm) não cabe no curso; exponha sempre no mesmo sentido ou compense a folga no firmware,,
 Transmissão,Rolamento 608ZZ,1,,mancal do fuso na cabeceira,,
 Fixação,"Arruela M3 (calço de foco, sortidas)",18,,ajuste de foco: calços sob as orelhas,,
-Fixação,Arruela M3 DIN 125,31,,"NEMA17: sob os M3 no rebaixo da cabeceira; diodo 405: carro (sob os M3 de cabeça baixa); diodo 405: pontos de mira; diodo 405: piso (em cima e embaixo); monitor fixo: sob os M3 no rebaixo do bloco; blocos LM8LUU: sob a porca, no plástico; suporte da porca T8: sob a porca, no plástico; esquadro de registro: sob a cabeça",,
-Fixação,Arruela M5 DIN 125,16,,"cabeceiras e pilares: sob os M5, no plástico",,
+Fixação,Arruela M3 DIN 125,33,,"aperto dos blocos LM8LUU: sob a cabeça, no rebaixo Ø7,6; mesa: sob os M3x8 dos blocos e do suporte da porca; NEMA17: sob os M3 no rebaixo da cabeceira; diodo 405: carro (sob os M3 de cabeça baixa); diodo 405: pontos de mira; diodo 405: piso (em cima e embaixo); esquadro de registro: sob a cabeça",,
+Fixação,Arruela M5 DIN 125,20,,"cabeceiras e pilares: sob os M5, no plástico",,
 Fixação,Inserto roscado M3 (heat-set),12,,"colunas da LSU (6 no topo, 6 na base)",,
-Fixação,"Inserto roscado M3 x 5,7 (heat-set, furo Ø4,0)",3,,diodo 405: pedestal,,
-Fixação,Inserto roscado M5 (heat-set),8,,topo dos pilares,,
+Fixação,"Inserto roscado M3 x 4 (heat-set, furo Ø4,0)",4,,trava dos varões: topo das cabeceiras,,
+Fixação,"Inserto roscado M3 x 5,7 (heat-set, furo Ø4,0)",15,,diodo 405: pedestal; topo dos blocos LM8LUU (8) e do suporte da porca T8 (4),,
+Fixação,Inserto roscado M5 (heat-set),8,,topo dos pilares e das colunas da cabeceira,,
 Fixação,"Mola de compressão Ø5 x 8 (fio 0,5)",3,,diodo 405: entre o carro e o pedestal (bolso de 3 mm),,
+Fixação,Parafuso M2x10 autoatarraxante cabeça panela,2,,micro chave -> cabeceira de trás (de cima),,
 Fixação,Parafuso M2x4 DIN 912,2,,diodo 405: fenda -> sela,,
 Fixação,Parafuso M2x6 DIN 912,6,,"diodo 405: placa do driver -> bossas (rosqueia no plástico, furo Ø1,7); monitor fixo: placa do TIA -> bloco (rosqueia no plástico, furo Ø1,7)",,
 Fixação,Parafuso M3x10 DIN 912,16,,"diodo 405: pedestal -> piso da LSU (furar Ø3,4); esquadro de registro -> mesa (macho M3); colunas da LSU -> chapa (por baixo); orelhas da LSU -> colunas (no lugar dos Taptite M3x6)",,
-Fixação,Parafuso M3x12 DIN 912,8,,blocos LM8LUU -> mesa,,
-Fixação,Parafuso M3x16 DIN 912,11,,"NEMA17 -> cabeceira de trás (por dentro, no rebaixo); diodo 405: 3 pontos de mira (carro -> pedestal); porca T8 -> suporte",,
+Fixação,Parafuso M3x12 DIN 912,10,,"aperto dos blocos LM8LUU sobre o rolamento (3 por bloco); porca T8 -> suporte (rosqueia no plástico, furo Ø2,8)",,
+Fixação,Parafuso M3x16 DIN 912,7,,"NEMA17 -> cabeceira de trás (por dentro, no rebaixo); diodo 405: 3 pontos de mira (carro -> pedestal)",,
+Fixação,Parafuso M3x6 DIN 912,2,,presilhas da placa -> mesa (macho M3),,
 Fixação,Parafuso M3x8 DIN 7984 (cabeça baixa),2,,"diodo 405: carro -> sela, por baixo",,
-Fixação,Parafuso M3x8 DIN 912,6,,monitor fixo: bloco -> chapa do berço (rosca M3 na chapa); micro chave -> cabeceira,,
-Fixação,Parafuso M5x10 DIN 912,8,,chapa do berço -> pilares,,
-Fixação,Parafuso M5x12 DIN 912,16,,cabeceiras e pilares -> longarinas,,
+Fixação,Parafuso M3x8 DIN 912,16,,"mesa -> blocos LM8LUU (8) e suporte da porca T8 (4), nos insertos; monitor fixo: bloco -> chapa do berço (rosca M3 na chapa)",,
+Fixação,Parafuso M5x10 DIN 912,8,,chapa do berço -> pilares e colunas da cabeceira,,
+Fixação,Parafuso M5x12 DIN 912,20,,cabeceiras e pilares -> longarinas,,
 Fixação,Parafuso sem cabeça M3x4 com ponta de nylon,1,,diodo 405: trava o módulo na sela (deixa girar),,
+Fixação,Parafuso sem cabeça M3x6 DIN 916 (ponta copo),4,,trava dos varões: aperta o varão pelo inserto,,
 Fixação,Passa-fio de borracha p/ furo Ø6,1,,diodo 405: cabo do driver na parede +X da LSU (furar Ø6),,
-Fixação,Porca M3,12,,blocos LM8LUU -> mesa; porca T8 -> suporte,,
+Fixação,Porca M3 DIN 934,6,,aperto dos blocos LM8LUU: presa no alojamento sextavado da orelha,,
 Fixação,Porca M3 fina DIN 439,2,,diodo 405: sob o piso da LSU (pouca folga até a chapa do berço),,
-Fixação,Porca T M5 rasgo 6,16,,cabeceiras e pilares -> longarinas,,
-Fixação,Pé adesivo de borracha Ø12×2 (tipo Bumpon),8,,"sob os pés das cabeceiras, 2 por canto",,
+Fixação,Porca T M5 rasgo 6,20,,cabeceiras e pilares -> longarinas,,
+Fixação,Pé adesivo de borracha Ø12×6 (tipo Bumpon),4,,"sob as longarinas, 1 por canto (a base fica 6 mm acima da bancada)",,
 Chapas / usinados,Chapa do berço da LSU,1,,"alumínio 3 mm; rasgo do feixe (largura útil + 20) × 10; abaixo da LSU, acima da placa",,
 Chapas / usinados,Fenda do diodo 405 (trocável),1,,"chapa 0,5 mm (latão/alumínio/lâmina); fenda 1 × 5 mm; fazer várias larguras",,
 Chapas / usinados,Mesa,1,,"alumínio ou MDF, 8 furos M3",,
 Chapas / usinados,Sela/dissipador do diodo 405,1,,"alumínio 6061; furo Ø12 H7 passante; roscas M3 (lado, sem-cabeça), 2× M3 x 7 embaixo, 2× M2 x 5 na frente; chanfros 0,5",,
-Impresso 3D,Bloco do LM8LUU,2,,"PETG, 2× M3 na mesa",29.2,9.57
-Impresso 3D,Bloco do monitor de potência fixo (BPW34 + TIA),1,,"sob a chapa do berço, ponta +X da varredura; PETG preto",5.2,1.7
-Impresso 3D,Cabeceira da frente (varões + 608 + fim de curso),1,,"PETG, 20% gyroid; prende as longarinas",62.8,20.56
-Impresso 3D,Cabeceira de trás (varões + motor),1,,"PETG, 20% gyroid; prende as longarinas",63.8,20.89
+Impresso 3D,Bloco do LM8LUU,2,,"PETG, impresso em pé (ponta de trás, a aberta, na mesa); 4 insertos M3 no topo + fenda de aperto com 3 M3x12, arruelas e porcas presas na orelha; LM8LUU entra por trás até o batente",41.8,13.68
+Impresso 3D,Bloco do monitor de potência fixo (BPW34 + TIA),1,,"sob a chapa do berço, ponta +X da varredura; PETG preto",7.0,2.29
+Impresso 3D,Cabeceira da frente (varões + 608 + fim de curso),1,,"PETG, 20% gyroid; prende as longarinas",54.0,17.69
+Impresso 3D,Cabeceira de trás (varões + motor),1,,"PETG, 20% gyroid; prende as longarinas",57.6,18.85
 Impresso 3D,Carro de mira do diodo 405,1,,PETG 100% na região dos furos; nervura sob o balanço; 3 furos de ajuste + 2 M3 baixos para a sela,8.6,2.82
 Impresso 3D,Coluna da orelha da LSU (topo a 5°),6,,"PETG 40%; 3 alturas (frente/meio/trás), 2 de cada; inserto M3 em cima e embaixo",21.7,7.12
 Impresso 3D,Esquadro de registro da placa (canto frente-esquerda),1,,"1,4 mm de altura: abaixo da superfície da placa",0.9,0.31
 Impresso 3D,Pedestal do diodo 405 + plataforma do driver,1,,PETG; base segue o piso da LSU; 3 bolsos de mola com inserto M3; 2 oblongos p/ o piso; 4 bossas da placa,24.1,7.9
-Impresso 3D,Pilar do berço da LSU,4,,"PETG, 4 perímetros, 40% gyroid; 2× M5 no rasgo de fora da longarina, 2 insertos M5 no topo",83.2,27.25
-Impresso 3D,Suporte da porca T8,1,,,12.2,4.01
+Impresso 3D,Pilar do berço da LSU,4,,"PETG, 4 perímetros, 40% gyroid; 2× M5 no rasgo de fora da longarina, 2 insertos M5 no topo",59.4,19.45
+Impresso 3D,Presilha da placa (borda de trás),2,,PETG; cobre 3 mm da placa,0.7,0.24
+Impresso 3D,Suporte da porca T8,1,,"PETG, impresso em pé (face de trás na mesa, rebaixo do flange da porca para cima); 4 insertos M3 no topo",11.7,3.83
 Outros,"Amp. op. MCP6022 (DIP-8, 10 MHz, rail-to-rail)",1,,monitor fixo: transimpedância + filtro/buffer,,
 Outros,"Cabo 4 vias blindado ~0,2 mm² (alimentação, GND, EN, MOD)",1,,"diodo 405: driver -> eletrônica principal, malha no GND do driver; comprimento conforme montagem",,
 Outros,"Cabo blindado 3 vias ~0,2 mm², ~0,6 m",1,,"monitor de potência: placa do TIA -> Pico (3V3, GND, saída -> ADC)",,
@@ -55,7 +60,7 @@ Outros,Difusor de PTFE 6 × 6 × 1 mm,1,,monitor fixo; alternativa: 2–4 folhas
 Outros,"Diodo laser 405 nm TO-18 Ø5,6 (substitui o de 780 nm)",1,,já disponível; prensado no módulo Ø12; operar a ~80–100 mW; ESD: pinos em curto até soldar,,
 Outros,"Fio de silicone 26 AWG, vermelho e preto",1,,diodo 405: ~15 cm de cada (pinos -> J1),,
 Outros,"Fotodiodo BPW34 (DIP, Vishay)",1,,monitor de potência fixo,,
-Outros,Micro chave fim de curso com alavanca (KW12),1,,,,
+Outros,"Micro chave fim de curso com alavanca de rolete, 13 x 6,5 x 5,8 mm (furos M2, passo 7)",1,,,,
 Outros,Pasta térmica (não condutiva),1,,diodo 405: módulo -> sela,,
 Outros,Placa do driver do laser 405 (projeto próprio),1,,"corrente constante + modulação rápida; 4 furos Ø2,4; esquemático a definir (seção 5)",,
 Outros,Placa perfurada 17 × 17 mm (TIA do monitor),1,,"cortar de uma placa padrão 2,54 mm",,

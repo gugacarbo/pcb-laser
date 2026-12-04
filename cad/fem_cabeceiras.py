@@ -13,6 +13,8 @@ Engaste: face de baixo das abas, sobre as longarinas. O pico de tensão no canto
 aba/corpo junto do engaste é singularidade do modelo; leia a tensão fora dele.
 Resultado (dez/2026, frente 15 mm / trás 16 mm, aba 32,5, ombro recuado 6): frente 13,9 MPa
 fora do engaste / 0,72 mm; trás 12,6 MPa / 0,67 mm (PETG, E = 2 GPa).
+Trás com orelhas internas e micro chave deitada (janelas reabertas sob o ressalto, 87,7 cm³):
+14,2 MPa fora do engaste / 0,56 mm.
 """
 import FreeCAD as App
 import ObjectsFem
