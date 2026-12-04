@@ -25,6 +25,8 @@ DIN912_M5 = dict(d=5.0, head_d=8.5, head_h=5.0, hex=4.0, hex_depth=2.5)
 DIN912 = {3.0: dict(d=3.0, head_d=5.5, head_h=3.0, hex=2.5, hex_depth=1.3), 5.0: DIN912_M5}
 DIN125 = {3.0: dict(d_in=3.2, d_out=7.0, t=0.5), 5.0: dict(d_in=5.3, d_out=10.0, t=1.0)}
 DIN934 = {3.0: dict(s=5.5, m=2.4)}
+DIN7991 = {3.0: dict(d=3.0, head_d=6.0, hex=2.0, hex_depth=1.2)}   # cabeça escareada 90°
+CSK_M3 = dict(top_d=6.4, hole_d=3.4)                                # escareado 90° na chapa
 
 
 def corner_bracket_2020():
@@ -127,6 +129,37 @@ def din912(d, length):
                        s["head_h"] - s["hex_depth"]) for k in range(6)])
     head = head.cut(hexf.extrude(V(0, 0, s["hex_depth"])))
     return head.fuse(Part.makeCylinder(s["d"] / 2, length, V(0, 0, -length)))
+
+
+def din7991(d, length):
+    """Parafuso Allen cabeça escareada 90° DIN 7991: topo da cabeça em z=0, corpo em -Z.
+    `length` é o comprimento total (inclui a cabeça), como na norma."""
+    s = DIN7991[d]
+    hk = (s["head_d"] - s["d"]) / 2                   # altura do cone a 90°
+    head = Part.makeCone(s["d"] / 2, s["head_d"] / 2, hk, V(0, 0, -hk))
+    r = s["hex"] / math.sqrt(3)
+    hexf = poly_face([(r * math.cos(math.radians(60 * k)), r * math.sin(math.radians(60 * k)),
+                       -s["hex_depth"]) for k in range(6)])
+    head = head.cut(hexf.extrude(V(0, 0, s["hex_depth"])))
+    return head.fuse(Part.makeCylinder(s["d"] / 2, length - hk, V(0, 0, -length)))
+
+
+def countersink_cut(top, t, slot=0.0, csk=CSK_M3):
+    """Furo passante com escareado 90° numa chapa de espessura `t` (topo em `top`, um Vector).
+    `slot` > 0 faz o furo e o escareado oblongos em X (±slot), para ajuste."""
+    rt, rh = csk["top_d"] / 2, csk["hole_d"] / 2
+    h = rt - rh
+    z0 = top.z - t
+    def one(dx):
+        c = Part.makeCone(rh, rt, h, V(top.x + dx, top.y, top.z - h))
+        return c.fuse(Part.makeCylinder(rh, t, V(top.x + dx, top.y, z0)))
+    if slot <= 0:
+        return one(0.0)
+    sec = poly_face([(top.x - slot, top.y - rt, top.z), (top.x - slot, top.y + rt, top.z),
+                     (top.x - slot, top.y + rh, top.z - h), (top.x - slot, top.y - rh, top.z - h)])
+    wedge = sec.extrude(V(2 * slot, 0, 0))
+    bar = Part.makeBox(2 * slot, 2 * rh, t, V(top.x - slot, top.y - rh, z0))
+    return one(-slot).fuse([one(slot), wedge, bar]).removeSplitter()
 
 
 def _frame(nrm, slot_dir):

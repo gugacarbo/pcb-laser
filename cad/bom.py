@@ -289,10 +289,9 @@ RULES = [
         note="NEMA17 -> cabeceira de trás (por dentro, no rebaixo)", qty=_n_solids(o))),
     (r"^Motor_Washer_M3_DIN125$", _fixed("Arruela M3 DIN 125", "Fixação",
                                          note="NEMA17: sob os M3 no rebaixo da cabeceira", qty="solids")),
-    (r"^Tbl_Scr_M3x8_DIN912$", _fixed("Parafuso M3x8 DIN 912", "Fixação",
-                                      note="mesa -> blocos LM8LUU (8) e suporte da porca T8 (4), nos insertos", qty="solids")),
-    (r"^Tbl_Washer_M3_DIN125$", _fixed("Arruela M3 DIN 125", "Fixação",
-                                       note="mesa: sob os M3x8 dos blocos e do suporte da porca", qty="solids")),
+    (r"^Tbl_Scr_M3x6_DIN7991$", _fixed("Parafuso M3x6 DIN 7991 (escareado)", "Fixação",
+                                       note="mesa -> blocos LM8LUU (8) e suporte da porca T8 (4), nos insertos; "
+                                            "cabeça rente à mesa", qty="solids")),
     (r"^BeamMon_Scr_M3x8_DIN912$", _fixed("Parafuso M3x8 DIN 912", "Fixação",
                                           note="monitor fixo: bloco -> chapa do berço (rosca M3 na chapa)", qty="solids")),
     (r"^BeamMon_Scr_M2x6_DIN912$", _fixed("Parafuso M2x6 DIN 912", "Fixação",

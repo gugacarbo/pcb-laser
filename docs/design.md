@@ -414,7 +414,7 @@ ficou só a ideia da LSU fixa com a mesa passando por baixo.
   - **Impressão:** deite a peça na face plana de fora (frente na face da frente, trás na
     face do motor). Todo o perfil é extrudado nessa direção, então não precisa de suporte, e
     a face do motor sai plana e no esquadro. Use 20% de gyroid e 3 perímetros.
-- **Mesa:** chapa de alumínio de 3 mm (165 × 160) sobre 2 blocos impressos com LM8LUU
+- **Mesa:** chapa de alumínio de 2 mm (165 × 160; era 3 mm, ~70 g a menos) sobre 2 blocos impressos com LM8LUU
   (anel redondo em volta do rolamento, aba de 28 mm no topo e quilha de aperto embaixo; 53 mm de comprimento: 49 mm centrados no
   rolamento + 4 mm só para trás, que acionam a micro chave). Os varões ficam em x = ±50, então a mesa sai 32,5 mm em balanço de cada lado.
   - Varões em z = 34, fundo da mesa em z = 47, plano focal em z = 51,6.
@@ -422,6 +422,11 @@ ficou só a ideia da LSU fixa com a mesa passando por baixo.
     (topo do NEMA17 em z 43,3, 3,7 mm sob a mesa; `motor_table_clear` = 3 mm mínimo; `blk_above` = 13).
   - A mesa prende em cada bloco com 4 M3x8 em insertos M3 x 5,7 no topo do bloco, em
     x = ±9,5 e y = ±18 (`blk_hole_y`; antes ±15: base mais longa contra o balanço da mesa).
+  - **Parafusos da mesa escareados:** todos os 12 parafusos da mesa (blocos e suporte da
+    porca) ficam embaixo da placa, então são M3x6 **DIN 7991** sem arruela, em escareado 90°
+    Ø6,4 na chapa (furo Ø3,4). A cabeça Ø6 fica 0,2 mm abaixo do topo. O comprimento 8 inclui
+    a cabeça, então são 4 mm de rosca no inserto de 5,7 (com M3x8 a ponta bateria no fundo do
+    furo de 6 mm). Na chapa de 2 mm o cone tem 1,5 mm e sobra 0,5 mm de furo reto.
   - **Blocos do LM8LUU** (`lm8uu_pillow_print`), impressos **em pé**, com a ponta de trás
     (+Y, a aberta, por onde o LM8LUU entra) na mesa:
     - **Impressão:** o furo do rolamento fica vertical (redondo, sem suporte). O perfil inteiro é
@@ -492,7 +497,7 @@ ficou só a ideia da LSU fixa com a mesa passando por baixo.
       removida, porque os insertos (x = ±11) já ficam dentro do topo, com 3 mm de parede. O
       topo de 32,8 × 16 mm apoia a mesa.
     - **Fixação:** o flange da porca prende por 4 M3x12 rosqueados no plástico (pilotos Ø2,8 em
-      Ø16, a partir do fundo do rebaixo). A mesa prende nele por 4 M3x8 em insertos no topo, em
+      Ø16, a partir do fundo do rebaixo). A mesa prende nele por 4 M3x8 escareados em insertos no topo, em
       x = ±11 e em duas fileiras 15 mm afastadas em Y. Para isso o topo é alongado 8 mm para a
       frente (`top_ext`), por cima do flange da porca, com uma rampa de 45° de 1 mm embaixo que
       não tapa as cabeças dos M3 do flange. (Com 4 mm, o piso da janela cortava a rampa e
@@ -505,7 +510,9 @@ ficou só a ideia da LSU fixa com a mesa passando por baixo.
       ela tem 3 mm, e a parede até o rebaixo tem 1,7 mm. Na impressão a janela é vertical e
       sai sem suporte. O ressalto passou de R14 para R13,3 (2 mm de parede em volta do rebaixo).
       O suporte tem 13,4 cm³ (antes 16,4).
-    - **Alinhamento:** os furos da mesa para o suporte são oblongos (Ø4, ±1 mm em X), para
+    - **Alinhamento:** os furos da mesa para o suporte são oblongos (Ø3,4, ±1 mm em X), com o
+      escareado também oblongo (fresa de chanfro 90° no CNC; à mão, fure e escareie as pontas
+      e lime entre elas), para
       posicionar a porca no eixo do fuso antes de apertar, já que o fuso é guiado pelo 608 e
       pelo acoplador. Monte com a mesa no meio do curso, aperte e confira que ela corre sem
       pontos duros de ponta a ponta.

@@ -1,6 +1,6 @@
 # Relatório das checagens do modelo
 
-Gerado por `cad/checks.py` em 2026-12-03 23:41, a partir de `cad/mvp.FCStd`. Não edite: ele é refeito a cada `cad/checar.sh`.
+Gerado por `cad/checks.py` em 2026-12-03 23:52, a partir de `cad/mvp.FCStd`. Não edite: ele é refeito a cada `cad/checar.sh`.
 
 Resultado: **OK**: 0 aviso(s)
 
@@ -22,6 +22,7 @@ Resultado: **OK**: 0 aviso(s)
 - ✅ LM8LUU_Block_R_print x End_Back_print: 2.00 mm (dy=+85)
 - ✅ NutBracket_print x Coupler_5x8: 2.00 mm (dy=+85)
 - ✅ PCB_Board x BeamMon_Block_print: 2.05 mm (dy=-75)
+- ✅ Reg_Clamp_Scr_M3x6_DIN912 x End_Back_print: 2.10 mm (dy=+45)
 - ✅ NutBracket_print x LeadScrew_Tr8_core: 2.45 mm (dy=+5)
 - ✅ LSU acima da chapa do berço: 2.00 mm
 - ✅ coluna esquerda x carcaça: 2.00 mm
@@ -39,7 +40,7 @@ Resultado: **OK**: 0 aviso(s)
 
 ## Óptica e curso
 
-- ✅ topo da placa z=51.60, plano focal z=51.60 (Δ +0.00)
+- ✅ topo da placa z=50.60, plano focal z=50.60 (Δ +0.00)
 - ✅ varredura 150 mm cobre a placa (150 mm)
 - ✅ curso leva a placa inteira pela linha (sobra 0.0 / 10.0 mm nas pontas)
 
@@ -49,12 +50,12 @@ Resultado: **OK**: 0 aviso(s)
 - ✅ feixe até o sensor livre de BeamMon_Block_print (interseção 0.000 mm³)
 - ✅ feixe até o sensor livre de LSU_Cradle (interseção 0.000 mm³)
 - ✅ folga até o topo da mesa (que passa por baixo): 3.00 mm (mín. 2,0)
-- ✅ sensor em x = 79.7..82.3 na face (z = 59.5, +7.9 mm do foco); no plano focal equivale a X = 82.3..85.0
+- ✅ sensor em x = 79.7..82.3 na face (z = 58.5, +7.9 mm do foco); no plano focal equivale a X = 82.3..85.0
 - ✅ dentro da sobra da varredura (75 < X < ~108 da LSU)
 
 ## Paredes das peças impressas (reprova < 0.8 mm, avisa < 1.2 mm)
 
-- ✅ 16 peças: 2 recalculada(s), 14 sem mudança (cache), 13 s
+- ✅ 16 peças: 11 recalculada(s), 5 sem mudança (cache), 85 s
 
 **Espessura mínima por peça**
 
@@ -64,22 +65,22 @@ Resultado: **OK**: 0 aviso(s)
 | `End_Back_print` | 1.50 | (-49.9, 238.1, 39.5) | 0 | ✅ ok | cache |
 | `LM8LUU_Block_L_print` | 1.29 | (-42.6, 132.5, 15.5) | 0 | ✅ ok | cache |
 | `LM8LUU_Block_R_print` | 1.29 | (44.6, 132.4, 16.8) | 0 | ✅ ok | cache |
-| `Reg_Fence_print` | 1.40 | (-33.9, 39.0, 51.4) | 0 | ✅ ok | cache |
-| `Reg_Clamp_print` | 1.50 | (-49.9, 189.4, 51.6) | 0 | ✅ ok | cache |
+| `Reg_Fence_print` | 1.40 | (-33.9, 39.0, 50.4) | 0 | ✅ ok | recalculada |
+| `Reg_Clamp_print` | 1.50 | (-49.9, 189.4, 50.6) | 0 | ✅ ok | recalculada |
 | `NutBracket_print` | 1.41 | (3.7, 122.0, 18.5) | 0 | ✅ ok | cache |
-| `LSU_LD405_Carriage_print` | 1.30 | (102.6, 126.7, 97.9) | 0 | ✅ ok | cache |
-| `LSU_LD405_Pedestal_print` | 1.20 | (135.0, 148.4, 91.1) | 0 | ✅ ok | cache |
-| `LSU_Standoffs_L_print` | 3.00 | (-155.7, 87.8, 67.5) | 0 | ✅ ok | cache |
-| `LSU_Standoffs_R_print` | 3.00 | (142.3, 87.8, 67.5) | 0 | ✅ ok | cache |
-| `Post_LF_print` | 2.00 | (-102.7, 100.3, 49.5) | 0 | ✅ ok | recalculada |
-| `Post_LB_print` | 2.00 | (-98.6, 202.2, 49.5) | 0 | ✅ ok | cache |
-| `Post_RF_print` | 2.00 | (102.1, 85.6, 49.5) | 0 | ✅ ok | recalculada |
-| `Post_RB_print` | 2.00 | (99.2, 189.5, 49.5) | 0 | ✅ ok | cache |
-| `BeamMon_Block_print` | 1.21 | (77.7, 115.7, 55.3) | 0 | ✅ ok | cache |
+| `LSU_LD405_Carriage_print` | 1.30 | (102.6, 126.7, 96.9) | 0 | ✅ ok | recalculada |
+| `LSU_LD405_Pedestal_print` | 1.20 | (135.0, 148.4, 90.1) | 0 | ✅ ok | recalculada |
+| `LSU_Standoffs_L_print` | 3.00 | (-155.7, 87.8, 66.5) | 0 | ✅ ok | recalculada |
+| `LSU_Standoffs_R_print` | 3.00 | (141.9, 90.8, 66.5) | 0 | ✅ ok | recalculada |
+| `Post_LF_print` | 2.00 | (-103.0, 99.4, 48.5) | 0 | ✅ ok | recalculada |
+| `Post_LB_print` | 2.00 | (-101.9, 201.3, 48.5) | 0 | ✅ ok | recalculada |
+| `Post_RF_print` | 2.00 | (97.3, 88.3, 48.5) | 0 | ✅ ok | recalculada |
+| `Post_RB_print` | 2.00 | (100.4, 201.9, 48.5) | 0 | ✅ ok | recalculada |
+| `BeamMon_Block_print` | 1.21 | (77.7, 115.7, 54.3) | 0 | ✅ ok | recalculada |
 
 ## Filamento (estimativa da BOM)
 
-- ✅ total ≈ 288 g
+- ✅ total ≈ 287 g
 
 | Peça | g |
 |---|---|
