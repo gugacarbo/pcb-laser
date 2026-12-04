@@ -16,9 +16,15 @@ O que confere:
      folgas de projeto (LSU sobre a chapa, colunas x carcaça, calços).
   4. Óptica: topo da placa no plano focal, linha de varredura cobre a largura útil e o curso
      leva a placa inteira por baixo da linha.
-  5. Filamento: total e por peça (da estimativa da BOM).
+  5. Paredes: em toda peça impressa (*_print), espessura local da parede medida por raios
+     que saem da superfície para dentro (wall_thickness.py). Pega parede fina e furo,
+     rebaixo ou porca perto da borda. Reprova < WALL_FAIL, avisa < WALL_WARN; exceções
+     de propósito em WALL_OK. Só recalcula as peças cuja forma mudou (cache em
+     cad/.wall_cache.json); CHECKS_PAREDES_TUDO=1 refaz todas, CHECKS_RAPIDO=1 pula.
+  6. Filamento: total e por peça (da estimativa da BOM).
 
-Termina com "RESULTADO: OK" ou "RESULTADO: FALHOU (n)". Avisos (⚠) não reprovam.
+Termina com "RESULTADO: OK" ou "RESULTADO: FALHOU (n)". Avisos (⚠) não reprovam. Grava o
+mesmo, com tabelas (paredes por peça, filamento), em docs/checagem.md.
 Não salva o documento.
 """
 import itertools
@@ -39,6 +45,13 @@ GAP_LIST = 3.0            # folgas abaixo disso aparecem no relatório (informat
 SWEEP_STEPS = 9           # posições do curso testadas (inclui as duas pontas)
 BED = (220.0, 220.0, 250.0)   # volume útil da impressora (mm)
 FOCUS_TOL = 0.05          # topo da placa x plano focal (mm)
+WALL_FAIL = 0.8           # parede de peça impressa abaixo disso reprova (bico 0,4: < 2 perímetros)
+WALL_WARN = 1.2           # abaixo disso avisa (3 perímetros)
+# paredes finas de propósito: nome -> (mínimo aceito em mm, motivo)
+WALL_OK = {}
+WALL_CACHE = os.path.join(CAD_DIR, ".wall_cache.json")
+WALL_MARKS = os.path.join(CAD_DIR, ".wall_marks.json")   # parede mínima de cada peça: lido pelo marcar_paredes.py
+REPORT_MD = os.path.join(os.path.dirname(CAD_DIR), "docs", "checagem.md")   # relatório refeito a cada rodada   # resultados por forma: só recalcula o que mudou
 
 # objetos fora das checagens geométricas (feixes, linhas, peças que se cruzam por desenho)
 SKIP_PREFIX = ("Beam_", "Scan_Line", "LSU_Lid", "LeadScrew_Tr8_thread", "Fix_")
@@ -51,6 +64,8 @@ CONTACT_OK = [
     ("NEMA17_Y_Shaft", "Coupler_5x8"),
     ("LeadScrew_Tr8_core", "Bearing_608"),
     ("LeadScrew_Tr8_core", "Nut_T8"),
+    ("LeadScrew_Tr8", "Collar_8_"),                # anéis de trava no fuso
+    ("Reg_Clamp_Scr", "Table"),                    # rosca M3 na mesa
     ("Rod_8mm_", "LM8LUU_"),
     ("LM8LUU_Block_L_print", "Endstop_Switch"),   # o bloco aciona a micro chave no fim do curso
     ("Motor_Scr_M3x", "NEMA17_Y"),                 # rosca M3 no flange do motor
@@ -68,22 +83,67 @@ DESIGN_GAPS = [
 
 
 class Report:
+    """Imprime no terminal e guarda tudo para o relatório em Markdown (REPORT_MD)."""
+
     def __init__(self):
         self.fails, self.warns = [], []
+        self.secs = []                                   # [título, [(tipo, texto)], [tabelas]]
 
     def sec(self, title):
         print(f"\n== {title} ==")
+        self.secs.append([title, [], []])
+
+    def _add(self, kind, msg):
+        if self.secs:
+            self.secs[-1][1].append((kind, msg))
 
     def ok(self, msg):
         print(f"  ok  {msg}")
+        self._add("ok", msg)
 
     def warn(self, msg):
-        self.warns.append(msg)
+        self.warns.append((self.secs[-1][0] if self.secs else "", msg))
         print(f"  ⚠   {msg}")
+        self._add("warn", msg)
 
     def fail(self, msg):
-        self.fails.append(msg)
+        self.fails.append((self.secs[-1][0] if self.secs else "", msg))
         print(f"  ✗   {msg}")
+        self._add("fail", msg)
+
+    def note(self, msg):
+        """Só no terminal (o relatório mostra o mesmo numa tabela)."""
+        print(f"      {msg}")
+
+    def table(self, header, rows, title=""):
+        """Só no relatório."""
+        if self.secs:
+            self.secs[-1][2].append((title, header, rows))
+
+    def write_md(self, path, doc):
+        import datetime
+        icon = {"ok": "✅", "warn": "⚠️", "fail": "❌"}
+        res = (f"**FALHOU**: {len(self.fails)} erro(s), {len(self.warns)} aviso(s)" if self.fails
+               else f"**OK**: {len(self.warns)} aviso(s)")
+        L = ["# Relatório das checagens do modelo", "",
+             f"Gerado por `cad/checks.py` em {datetime.datetime.now():%Y-%m-%d %H:%M}, a partir de "
+             f"`{os.path.relpath(doc.FileName or DOC_PATH, os.path.dirname(CAD_DIR))}`. "
+             "Não edite: ele é refeito a cada `cad/checar.sh`.", "", f"Resultado: {res}", ""]
+        if self.fails or self.warns:
+            L += ["## Problemas", ""]
+            L += [f"- ❌ **{t}**: {m}" for t, m in self.fails]
+            L += [f"- ⚠️ **{t}**: {m}" for t, m in self.warns]
+            L.append("")
+        for title, items, tables in self.secs:
+            L += [f"## {title}", ""]
+            L += [f"- {icon[k]} {m}" for k, m in items]
+            for ttl, header, rows in tables:
+                L += ["", f"**{ttl}**" if ttl else "", ""] if ttl else [""]
+                L += ["| " + " | ".join(header) + " |", "|" + "---|" * len(header)]
+                L += ["| " + " | ".join(str(c) for c in r) + " |" for r in rows]
+            L.append("")
+        with open(path, "w") as f:
+            f.write("\n".join(L).rstrip() + "\n")
 
 
 def _pair_ok(a, b):
@@ -363,6 +423,60 @@ def check_beam_mon(doc, R, p):
         f"dentro da sobra da varredura ({p['scan_len'] / 2:.0f} < X < ~108 da LSU)")
 
 
+def check_walls(doc, R):
+    """Parede fina e furo perto da borda nas peças impressas (raios de dentro da superfície,
+    ver wall_thickness.py)."""
+    R.sec(f"Paredes das peças impressas (reprova < {WALL_FAIL} mm, avisa < {WALL_WARN} mm)")
+    if CAD_DIR not in sys.path:
+        sys.path.insert(0, CAD_DIR)
+    import time
+    import wall_thickness as wt
+    old = {} if os.environ.get("CHECKS_PAREDES_TUDO") == "1" else wt.load_cache(WALL_CACHE)
+    new, n_calc, n_hit, t0, rows, marks = {}, 0, 0, time.time(), [], []
+    for o in doc.Objects:
+        if o.TypeId != "Part::Feature" or not o.Name.endswith("_print"):
+            continue
+        lim = WALL_OK.get(o.Name)
+        worst, hit = None, True
+        for s in o.Shape.Solids:
+            r, k, h = wt.thin_walls_cached(s, old, limit=WALL_WARN)
+            new[k] = r
+            hit = hit and h
+            if r["min"] is not None and (worst is None or r["min"] < worst["min"]):
+                worst = r
+        n_hit, n_calc = n_hit + hit, n_calc + (not hit)
+        src = "cache" if hit else "recalculada"
+        if worst is None:
+            R.note(f"ok  {o.Name}: nenhuma parede abaixo de 3 mm")
+            rows.append((f"`{o.Name}`", "> 3", "", "0", "✅ ok", src))
+            continue
+        x, y, z = worst["at"]
+        where = f"({x:.1f}, {y:.1f}, {z:.1f})"
+        msg = (f"{o.Name}: parede mínima {worst['min']:.2f} mm em {where},"
+               f" {worst['thin_area']:.0f} mm² de superfície abaixo de {WALL_WARN} mm")
+        if lim is not None and worst["min"] >= lim[0]:
+            R.ok(f"{msg} (aceito: {lim[1]})")
+            st = f"✅ aceito ({lim[1]})"
+        elif worst["min"] < WALL_FAIL:
+            R.fail(msg)
+            st = "❌ reprova"
+        elif worst["min"] < WALL_WARN:
+            R.warn(msg)
+            st = "⚠️ aviso"
+        else:
+            R.note(f"ok  {o.Name}: parede mínima {worst['min']:.2f} mm")
+            st = "✅ ok"
+        marks.append(dict(name=o.Name, min=worst["min"], at=worst["at"], to=worst["to"],
+                          status=st.split()[1] if st.startswith(("❌", "⚠️")) else "ok"))
+        rows.append((f"`{o.Name}`", f"{worst['min']:.2f}", where,
+                     f"{worst['thin_area']:.0f}", st, src))
+    wt.save_cache(WALL_CACHE, new)                       # só as formas atuais (o cache não cresce)
+    wt.save_cache(WALL_MARKS, dict(doc=doc.FileName, warn=WALL_WARN, fail=WALL_FAIL, marks=marks))   # p/ marcar_paredes.py
+    R.ok(f"{len(rows)} peças: {n_calc} recalculada(s), {n_hit} sem mudança (cache), {time.time() - t0:.0f} s")
+    R.table(("Peça", "Parede mínima (mm)", "Onde (x, y, z)", f"Área < {WALL_WARN} mm (mm²)", "Situação", "Origem"),
+            rows, "Espessura mínima por peça")
+
+
 def check_filament(doc, R):
     R.sec("Filamento (estimativa da BOM)")
     rows = []
@@ -374,8 +488,9 @@ def check_filament(doc, R):
         R.warn("sem estimativa (rode o gen_mvp.py, que chama bom.update)")
         return
     for g, n in sorted(rows, reverse=True):
-        print(f"      {g:6.0f} g  {n}")
+        R.note(f"{g:6.0f} g  {n}")
     R.ok(f"total ≈ {sum(g for g, _ in rows):.0f} g")
+    R.table(("Peça", "g"), [(f"`{n}`", f"{g:.0f}") for g, n in sorted(rows, reverse=True)])
 
 
 def get_doc(regen=False):
@@ -402,10 +517,13 @@ def run(regen=False):
         check_ld405(doc, R)
         check_optics(doc, R, p)
         check_beam_mon(doc, R, p)
+        if os.environ.get("CHECKS_RAPIDO") != "1":
+            check_walls(doc, R)
         check_filament(doc, R)
     finally:
         mv.Placement = home
-    print()
+    R.write_md(REPORT_MD, doc)
+    print(f"\nRelatório: {REPORT_MD}")
     if R.fails:
         print(f"RESULTADO: FALHOU ({len(R.fails)} erro(s), {len(R.warns)} aviso(s))")
     else:

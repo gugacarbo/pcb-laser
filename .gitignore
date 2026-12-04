@@ -17,3 +17,7 @@ __pycache__/
 
 # configurações locais do Claude Code
 .claude/settings.local.json
+
+# cache da checagem de paredes (cad/checks.py)
+cad/.wall_cache.json
+cad/.wall_marks.json
