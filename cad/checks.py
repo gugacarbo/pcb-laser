@@ -17,7 +17,7 @@ O que confere:
   4. Óptica: topo da placa no plano focal, linha de varredura cobre a largura útil e o curso
      leva a placa inteira por baixo da linha.
   5. Paredes: em toda peça impressa (*_print), espessura local da parede medida por raios
-     que saem da superfície para dentro (wall_thickness.py). Pega parede fina e furo,
+     que saem da superfície para dentro (analise/wall_thickness.py). Pega parede fina e furo,
      rebaixo ou porca perto da borda. Reprova < WALL_FAIL, avisa < WALL_WARN; exceções
      de propósito em WALL_OK. Só recalcula as peças cuja forma mudou (cache em
      cad/.wall_cache.json); CHECKS_PAREDES_TUDO=1 refaz todas, CHECKS_RAPIDO=1 pula.
@@ -35,7 +35,8 @@ import FreeCAD as App
 
 CAD_DIR = "/home/gustavo/apps/pcb-laser/cad"
 DOC_NAME = "mvp"
-DOC_PATH = os.path.join(CAD_DIR, "mvp.FCStd")
+_OUT = os.environ.get("PCB_OUT")          # pasta do ciclo do agente/make (ver gen_mvp.py)
+DOC_PATH = os.path.join(_OUT or CAD_DIR, "mvp.FCStd")
 
 # --- limites ---------------------------------------------------------------------------
 VOL_TOL = 0.01            # mm³ de interferência tolerada (ruído do booleano)
@@ -50,8 +51,8 @@ WALL_WARN = 1.2           # abaixo disso avisa (3 perímetros)
 # paredes finas de propósito: nome -> (mínimo aceito em mm, motivo)
 WALL_OK = {}
 WALL_CACHE = os.path.join(CAD_DIR, ".wall_cache.json")
-WALL_MARKS = os.path.join(CAD_DIR, ".wall_marks.json")   # parede mínima de cada peça: lido pelo marcar_paredes.py
-REPORT_MD = os.path.join(os.path.dirname(CAD_DIR), "docs", "checagem.md")   # relatório refeito a cada rodada   # resultados por forma: só recalcula o que mudou
+WALL_MARKS = os.path.join(_OUT or CAD_DIR, ".wall_marks.json")   # parede mínima de cada peça: lido pelo analise/marcar_paredes.py
+REPORT_MD = os.path.join(_OUT or os.path.join(os.path.dirname(CAD_DIR), "docs"), "checagem.md")   # relatório refeito a cada rodada   # resultados por forma: só recalcula o que mudou
 
 # objetos fora das checagens geométricas (feixes, linhas, peças que se cruzam por desenho)
 SKIP_PREFIX = ("Beam_", "Scan_Line", "LSU_Lid", "LeadScrew_Tr8_thread", "Fix_")
@@ -71,6 +72,8 @@ CONTACT_OK = [
     ("Motor_Scr_M3x", "NEMA17_Y"),                 # rosca M3 no flange do motor
     ("BeamMon_Scr_M3x8", "LSU_Cradle"),           # rosca M3 na chapa
     ("BeamMon_Scr_M2x6", "BeamMon_Block_print"),   # M2 rosqueado no plástico
+    ("FocusPtr_Scr_M3x6", "LSU_Cradle"),          # rosca M3 na chapa
+    ("FocusPtr_Grub_M3x8", "FocusPtr_Block_print"),  # mira: rosqueia no plástico
 ]
 
 # folgas de projeto: (a, b, mínimo, máximo ou None, descrição)
@@ -79,6 +82,8 @@ DESIGN_GAPS = [
     ("LSU_Housing", "LSU_Standoffs_L_print", 1.0, None, "coluna esquerda x carcaça"),
     ("LSU_Housing", "LSU_Standoffs_R_print", 1.0, None, "coluna direita x carcaça"),
     ("LSU_Housing", "Post_", 1.0, None, "pilares x carcaça"),
+    ("LSU_Housing", "FocusPtr_Block_print", 1.5, None, "medidor de foco x fundo da carcaça"),
+    ("LSU_Housing", "FocusPtr_Laser650", 1.5, None, "módulos 650 nm x fundo da carcaça"),
 ]
 
 
@@ -423,6 +428,30 @@ def check_beam_mon(doc, R, p):
         f"dentro da sobra da varredura ({p['scan_len'] / 2:.0f} < X < ~108 da LSU)")
 
 
+def check_focus_ptr(doc, R, p):
+    """Medidor de foco: feixes livres até a placa, convergindo no plano focal, sem sombra no berço."""
+    blk, ray = doc.getObject("FocusPtr_Block_print"), doc.getObject("Beam_FocusPtr")
+    if not blk:
+        return
+    R.sec("Medidor de foco (2 ponteiros 650 nm)")
+    plate, board = doc.getObject("LSU_Cradle"), doc.getObject("PCB_Board")
+    v = ray.Shape.common(blk.Shape).Volume + ray.Shape.common(plate.Shape).Volume
+    (R.ok if v < 1e-3 else R.fail)(f"feixes livres do bloco e da chapa (interseção {v:.3f} mm³)")
+    # o ponto é o disco de 0,05 mm com a base no alvo (os feixes são cilindros inclinados: a borda
+    # da base deles desce r·sen(ang) abaixo do alvo, por isso não serve o vértice mais baixo)
+    spot = min(ray.Shape.Solids, key=lambda so: so.Volume).CenterOfMass       # disco no ponto de convergência
+    zlo = spot.z - 0.025
+    dz = zlo - p["z_focus"]
+    (R.ok if abs(dz) < 0.1 else R.fail)(f"pontos convergem a z = {zlo:.2f} (plano focal {p['z_focus']:.2f}, Δ {dz:+.2f})")
+    ys = [q.Point.y for q in ray.Shape.Vertexes]
+    yt = sum(ys) / len(ys)
+    top = board.Shape.BoundBox
+    lo, hi = max(yt - top.YMax, -75.0), min(yt - top.YMin, 85.0)
+    R.ok(f"ponto em y = {yt:.1f}: a placa fica sob ele com a mesa em dy = {lo:+.0f} … {hi:+.0f} (curso -75 … +85)")
+    zb = blk.Shape.BoundBox.ZMin - (p["z_table"] + p["table_t"])
+    (R.ok if zb >= 2.0 else R.fail)(f"folga do bloco até o topo da mesa: {zb:.2f} mm (mín. 2,0)")
+
+
 def check_walls(doc, R):
     """Parede fina e furo perto da borda nas peças impressas (raios de dentro da superfície,
     ver wall_thickness.py)."""
@@ -430,7 +459,7 @@ def check_walls(doc, R):
     if CAD_DIR not in sys.path:
         sys.path.insert(0, CAD_DIR)
     import time
-    import wall_thickness as wt
+    from analise import wall_thickness as wt
     old = {} if os.environ.get("CHECKS_PAREDES_TUDO") == "1" else wt.load_cache(WALL_CACHE)
     new, n_calc, n_hit, t0, rows, marks = {}, 0, 0, time.time(), [], []
     for o in doc.Objects:
@@ -517,6 +546,7 @@ def run(regen=False):
         check_ld405(doc, R)
         check_optics(doc, R, p)
         check_beam_mon(doc, R, p)
+        check_focus_ptr(doc, R, p)
         if os.environ.get("CHECKS_RAPIDO") != "1":
             check_walls(doc, R)
         check_filament(doc, R)

@@ -22,6 +22,7 @@ Fixação,"Inserto roscado M3 x 5,7 (heat-set, furo Ø4,0)",,3,diodo 405: pedest
 Fixação,"Inserto roscado M3 x 5,7 (heat-set, furo Ø4,0)",,12,topo dos blocos LM8LUU (8) e do suporte da porca T8 (4),(não modelado),,
 Fixação,Inserto roscado M5 (heat-set),,8,topo dos pilares e das colunas da cabeceira,(não modelado),,
 Fixação,"Mola de compressão Ø5 x 8 (fio 0,5)",,3,diodo 405: entre o carro e o pedestal (bolso de 3 mm),LSU_LD405F_Spring_5x8,,
+Fixação,"O-ring NBR 6 x 1,5",,2,"medidor de foco: mola da mira, na ponta de cada módulo",FocusPtr_ORing_6x1_5,,
 Fixação,Parafuso M2x10 autoatarraxante cabeça panela,,2,micro chave -> cabeceira de trás (de cima),(não modelado),,
 Fixação,Parafuso M2x4 DIN 912,,2,diodo 405: fenda -> sela,LSU_LD405F_Scr_M2x4_DIN912,,
 Fixação,Parafuso M2x6 DIN 912,,4,"diodo 405: placa do driver -> bossas (rosqueia no plástico, furo Ø1,7)",LSU_LD405F_Scr_M2x6_DIN912,,
@@ -35,6 +36,7 @@ Fixação,Parafuso M3x12 DIN 912,,4,"porca T8 -> suporte (rosqueia no plástico,
 Fixação,Parafuso M3x16 DIN 912,,4,"NEMA17 -> cabeceira de trás (por dentro, no rebaixo)",Motor_Scr_M3x16_DIN912,,
 Fixação,Parafuso M3x16 DIN 912,,3,diodo 405: 3 pontos de mira (carro -> pedestal),LSU_LD405F_Scr_M3x16_DIN912,,
 Fixação,Parafuso M3x6 DIN 912,,2,presilhas da placa -> mesa (macho M3),Reg_Clamp_Scr_M3x6_DIN912,,
+Fixação,Parafuso M3x6 DIN 912,,2,medidor de foco: suporte -> chapa do berço (rosca M3 na chapa),FocusPtr_Scr_M3x6_DIN912,,
 Fixação,Parafuso M3x8 DIN 7984 (cabeça baixa),,2,"diodo 405: carro -> sela, por baixo",LSU_LD405F_Scr_M3x8_DIN7984,,
 Fixação,Parafuso M3x8 DIN 7991 (escareado),,12,"mesa -> blocos LM8LUU (8) e suporte da porca T8 (4), nos insertos; cabeça rente à mesa",Tbl_Scr_M3x8_DIN7991,,
 Fixação,Parafuso M3x8 DIN 912,,4,monitor fixo: bloco -> chapa do berço (rosca M3 na chapa),BeamMon_Scr_M3x8_DIN912,,
@@ -42,6 +44,7 @@ Fixação,Parafuso M5x10 DIN 912,,8,chapa do berço -> pilares e colunas da cabe
 Fixação,Parafuso M5x12 DIN 912,,20,cabeceiras e pilares -> longarinas,Fix_M5x12_DIN912_x20,,
 Fixação,Parafuso sem cabeça M3x4 com ponta de nylon,,1,diodo 405: trava o módulo na sela (deixa girar),LSU_LD405F_Grub_M3x4_nylon,,
 Fixação,Parafuso sem cabeça M3x6 DIN 916 (ponta copo),,4,trava dos varões: aperta o varão pelo inserto,(não modelado),,
+Fixação,Parafuso sem cabeça M3x8 DIN 916,,4,"medidor de foco: mira dos módulos, 2 por módulo (rosca no plástico, furo Ø2,5)",FocusPtr_Grub_M3x8_DIN916,,
 Fixação,Passa-fio de borracha p/ furo Ø6,,1,diodo 405: cabo do driver na parede +X da LSU (furar Ø6),LSU_LD405F_Grommet_6,,
 Fixação,Porca M3 DIN 934,,6,aperto dos blocos LM8LUU: presa no alojamento sextavado da orelha,Blk_L_Nut_M3_DIN934 Blk_R_Nut_M3_DIN934,,
 Fixação,Porca M3 fina DIN 439,,2,diodo 405: sob o piso da LSU (pouca folga até a chapa do berço),LSU_LD405F_Nut_M3_DIN439,,
@@ -62,7 +65,9 @@ Impresso 3D,Pedestal do diodo 405 + plataforma do driver,,1,PETG; base segue o p
 Impresso 3D,Pilar do berço da LSU,,4,"PETG, 4 perímetros, 40% gyroid; 2× M5 no rasgo de fora da longarina, 2 insertos M5 no topo",Post_LF_print Post_LB_print Post_RF_print Post_RB_print,59.4,19.45
 Impresso 3D,Presilha da placa (borda de trás),,2,PETG; cobre 3 mm da placa,Reg_Clamp_print,0.7,0.24
 Impresso 3D,Suporte da porca T8,,1,"PETG, impresso em pé (face de trás na mesa, rebaixo do flange da porca para cima); 4 insertos M3 no topo",NutBracket_print,11.7,3.83
+Impresso 3D,Suporte do medidor de foco (2 ponteiros 650 nm),,1,PETG; sob a borda da frente da chapa do berço (esboço),FocusPtr_Block_print,14.7,4.82
 Outros,"Amp. op. MCP6022 (DIP-8, 10 MHz, rail-to-rail)",,1,monitor fixo: transimpedância + filtro/buffer,BeamMon_TIA_Opamp,,
+Outros,"Cabo 2 vias ~0,2 mm², ~0,6 m",,1,medidor de foco: módulos -> 5 V (chave ou pino do Pico),(não modelado),,
 Outros,"Cabo 4 vias blindado ~0,2 mm² (alimentação, GND, EN, MOD)",,1,"diodo 405: driver -> eletrônica principal, malha no GND do driver; comprimento conforme montagem",(não modelado),,
 Outros,"Cabo blindado 3 vias ~0,2 mm², ~0,6 m",,1,"monitor de potência: placa do TIA -> Pico (3V3, GND, saída -> ADC)",(não modelado),,
 Outros,"Carcaça de módulo laser Ø12 x 30 p/ diodo 5,6 mm, com célula M9 x 0,5 e lente de vidro 405 nm",,1,comprar sem diodo; latão/cobre; a célula rosqueada é o ajuste de colimação,LSU_LD405_Module,,
@@ -81,3 +86,4 @@ Outros,Resistores e capacitores 0805/PTH sortidos (TIA),,1,"monitor de potência
 Outros,Terminais crimpáveis JST-PH e JST-XH,,1,kit; 2 PH + 4 XH,(não modelado),,
 Outros,"Termo-retrátil Ø1,5 (2:1)",,2,"diodo 405: emendas dos pinos, ~6 mm cada",LSU_LD405F_Shrink_1_5,,
 Outros,Unidade laser Brother LU7176001 (MFC-8890DW / HL-5340D) — doadora,,1,"1 feixe, polígono 6 faces, foco ~18 mm da janela; largura estimada",LSU_Housing,,
+Elétrica,"Módulo laser 650 nm 5 mW Ø6 mm, ponto (3–5 V)",,2,medidor de foco: os dois pontos convergem no plano focal,FocusPtr_Laser650,,

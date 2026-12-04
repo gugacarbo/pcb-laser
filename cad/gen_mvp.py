@@ -3,7 +3,7 @@
 Uso dentro do FreeCAD (console Python ou via MCP):
     exec(open("/home/gustavo/apps/pcb-laser/cad/gen_mvp.py").read())
 
-Documento: cad/mvp.FCStd (a v1 fica em cad/versions/v1/).
+Documento: cad/mvp.FCStd (a v1 fica em cad/historico/v1/).
 Depois de gerar, confira com cad/checks.py (ou cad/checar.sh --gerar, sem interface).
 
 Conceito:
@@ -33,7 +33,7 @@ if _CAD_DIR not in sys.path:
 for _k in [k for k in sys.modules if k in ("parts", "bom") or k.startswith("parts.")]:
     del sys.modules[_k]
 import bom  # noqa: E402
-from parts import beam_monitor, fasteners, linear_motion, lsu_brother, motors, profiles  # noqa: E402
+from parts import beam_monitor, fasteners, focus_pointer, linear_motion, lsu_brother, motors, profiles  # noqa: E402
 from parts._util import moved, poly_face, round_edges, rounded_box  # noqa: E402
 
 P = dict(
@@ -114,13 +114,18 @@ P = dict(
     clamp_overlap=3.0, clamp_t=1.5,             # quanto a presilha cobre da placa / espessura sobre ela
     beam_mon=True,            # monitor de potência fixo (BPW34 sob o berço, na ponta da varredura)
     beam_mon_clear=3.0,       # fundo do bloco do monitor -> topo da mesa
+    focus_ptr=True,           # medidor de foco: 2 ponteiros 650 nm convergindo no foco, sob a LSU (esboço)
+    focus_ptr_y=167.0,        # y do ponto de convergência: onde o fundo da carcaça já sobe o bastante (>= ~157 no bloco)
+    focus_ptr_gap=1.5,        # bloco -> fundo da carcaça, mínimo
 )
 
 DOC_NAME = "mvp"
-DOC_PATH = os.path.join(_CAD_DIR, "mvp.FCStd")
-BOM_PATHS = dict(csv_path=os.path.join(_CAD_DIR, "bom_v2.csv"),
-                 totals_path=os.path.join(_CAD_DIR, "bom_v2_totais.csv"),
-                 md_path=os.path.join(os.path.dirname(_CAD_DIR), "docs", "bom_v2.md"),
+# PCB_OUT=<pasta>: grava modelo e BOM lá (ciclo do agente/make, sem tocar no mvp.FCStd oficial)
+_OUT = os.environ.get("PCB_OUT")
+DOC_PATH = os.path.join(_OUT or _CAD_DIR, "mvp.FCStd")
+BOM_PATHS = dict(csv_path=os.path.join(_OUT or os.path.join(_CAD_DIR, "gerados"), "bom_v2.csv"),
+                 totals_path=os.path.join(_OUT or os.path.join(_CAD_DIR, "gerados"), "bom_v2_totais.csv"),
+                 md_path=os.path.join(_OUT or os.path.join(os.path.dirname(_CAD_DIR), "docs"), "bom_v2.md"),
                  title="v2 MVP", source="cad/mvp.FCStd")
 
 COL = dict(
@@ -699,6 +704,23 @@ def build():
         ray = poly_face([(xf0 * hw / half, sy - 0.3, zf), (xf1 * hw / half, sy - 0.3, zf),
                          (bmd["x_c"] + a2, sy - 0.3, z_face), (bmd["x_c"] - a2, sy - 0.3, z_face)])
         B.add("G_Optics", "Beam_Monitor", ray.extrude(V(0, 0.6, 0)), COL["beam"], transp=40)
+    if P["focus_ptr"]:
+        # medidor de foco sob a LSU, onde o fundo da carcaça sobe: o bloco fica numa janela da chapa
+        # (a parte da frente dele, com os módulos), preso por uma lingueta sob a chapa, atrás da
+        # janela; os pontos se juntam no topo da placa
+        fp = dict(ht=z_cb - z_focus)
+        cy_fp = P["focus_ptr_y"] - focus_pointer.FP["y_t"]                 # y local 0 = borda de trás da janela
+        bx0, bx1, by0, by1 = focus_pointer.FP["blk"][:4]
+        wc, acc = 0.5, 14.0                                               # folga em volta do bloco; acesso à frente (parafusos de mira + chave)
+        plate = plate.cut(Part.makeBox(bx1 - bx0 + 2 * wc, by1 - by0 + wc + acc, ct,
+                                       V(bx0 - wc, cy_fp + by0 - acc, z_cb)))
+        for x, y in focus_pointer.FP["screws"]:
+            plate = plate.cut(Part.makeCylinder(1.25, ct, V(x, cy_fp + y, z_cb)))    # rosca M3 na chapa
+        fpcol = dict(print2=COL["print2"], brass=(0.80, 0.65, 0.30), glass=(0.55, 0.80, 0.95),
+                     black=COL["black"], steel=COL["steel"], red=(0.95, 0.10, 0.10))
+        for nm, shp, ck in focus_pointer.parts(fp):
+            B.add("G_Portal" if not nm.startswith("Beam_") else "G_Optics", nm, moved(shp, 0, cy_fp, z_cb),
+                  fpcol[ck], transp=30 if ck == "red" else 0)
     B.add("G_Portal", "LSU_Cradle", plate, COL["alu"])
 
     # ================= Fixações =================
@@ -744,7 +766,9 @@ def build():
          "monitor de potência: placa do TIA -> Pico (3V3, GND, saída -> ADC)"),
         ("Resistores e capacitores 0805/PTH sortidos (TIA)", "Outros", "", 1,
          "monitor de potência: Rf 10–47 kΩ, Cf 10–100 pF, filtro RC, desacoplamento 100 nF"),
-    ] if P["beam_mon"] else []))
+    ] if P["beam_mon"] else []) + ([
+        ("Cabo 2 vias ~0,2 mm², ~0,6 m", "Outros", "", 1, "medidor de foco: módulos -> 5 V (chave ou pino do Pico)"),
+    ] if P["focus_ptr"] else []))
 
     # ================= Parâmetros =================
     sh = doc.addObject("Spreadsheet::Sheet", "Params")
@@ -757,6 +781,8 @@ def build():
         sh.set(f"B{row}", "" if v == "" else ("'" + v if isinstance(v, str) else str(round(float(v), 2))))
 
     doc.recompute()
+    if _OUT:
+        os.makedirs(_OUT, exist_ok=True)
     bom.update(doc, **BOM_PATHS)
     doc.saveAs(DOC_PATH)
     if App.GuiUp:

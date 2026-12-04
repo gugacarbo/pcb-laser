@@ -21,3 +21,7 @@ __pycache__/
 # cache da checagem de paredes (cad/checks.py)
 cad/.wall_cache.json
 cad/.wall_marks.json
+
+# saídas do Makefile (ciclo rápido) e cache de geometria (cad/parts/_cache.py)
+build/
+cad/.cache/

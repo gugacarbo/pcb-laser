@@ -16,13 +16,14 @@ Fixação,"Inserto roscado M3 x 4 (heat-set, furo Ø4,0)",4,,trava dos varões: 
 Fixação,"Inserto roscado M3 x 5,7 (heat-set, furo Ø4,0)",15,,diodo 405: pedestal; topo dos blocos LM8LUU (8) e do suporte da porca T8 (4),,
 Fixação,Inserto roscado M5 (heat-set),8,,topo dos pilares e das colunas da cabeceira,,
 Fixação,"Mola de compressão Ø5 x 8 (fio 0,5)",3,,diodo 405: entre o carro e o pedestal (bolso de 3 mm),,
+Fixação,"O-ring NBR 6 x 1,5",2,,"medidor de foco: mola da mira, na ponta de cada módulo",,
 Fixação,Parafuso M2x10 autoatarraxante cabeça panela,2,,micro chave -> cabeceira de trás (de cima),,
 Fixação,Parafuso M2x4 DIN 912,2,,diodo 405: fenda -> sela,,
 Fixação,Parafuso M2x6 DIN 912,6,,"diodo 405: placa do driver -> bossas (rosqueia no plástico, furo Ø1,7); monitor fixo: placa do TIA -> bloco (rosqueia no plástico, furo Ø1,7)",,
 Fixação,Parafuso M3x10 DIN 912,16,,"diodo 405: pedestal -> piso da LSU (furar Ø3,4); esquadro de registro -> mesa (macho M3); colunas da LSU -> chapa (por baixo); orelhas da LSU -> colunas (no lugar dos Taptite M3x6)",,
 Fixação,Parafuso M3x12 DIN 912,10,,"aperto dos blocos LM8LUU sobre o rolamento (3 por bloco); porca T8 -> suporte (rosqueia no plástico, furo Ø2,8)",,
 Fixação,Parafuso M3x16 DIN 912,7,,"NEMA17 -> cabeceira de trás (por dentro, no rebaixo); diodo 405: 3 pontos de mira (carro -> pedestal)",,
-Fixação,Parafuso M3x6 DIN 912,2,,presilhas da placa -> mesa (macho M3),,
+Fixação,Parafuso M3x6 DIN 912,4,,presilhas da placa -> mesa (macho M3); medidor de foco: suporte -> chapa do berço (rosca M3 na chapa),,
 Fixação,Parafuso M3x8 DIN 7984 (cabeça baixa),2,,"diodo 405: carro -> sela, por baixo",,
 Fixação,Parafuso M3x8 DIN 7991 (escareado),12,,"mesa -> blocos LM8LUU (8) e suporte da porca T8 (4), nos insertos; cabeça rente à mesa",,
 Fixação,Parafuso M3x8 DIN 912,4,,monitor fixo: bloco -> chapa do berço (rosca M3 na chapa),,
@@ -30,6 +31,7 @@ Fixação,Parafuso M5x10 DIN 912,8,,chapa do berço -> pilares e colunas da cabe
 Fixação,Parafuso M5x12 DIN 912,20,,cabeceiras e pilares -> longarinas,,
 Fixação,Parafuso sem cabeça M3x4 com ponta de nylon,1,,diodo 405: trava o módulo na sela (deixa girar),,
 Fixação,Parafuso sem cabeça M3x6 DIN 916 (ponta copo),4,,trava dos varões: aperta o varão pelo inserto,,
+Fixação,Parafuso sem cabeça M3x8 DIN 916,4,,"medidor de foco: mira dos módulos, 2 por módulo (rosca no plástico, furo Ø2,5)",,
 Fixação,Passa-fio de borracha p/ furo Ø6,1,,diodo 405: cabo do driver na parede +X da LSU (furar Ø6),,
 Fixação,Porca M3 DIN 934,6,,aperto dos blocos LM8LUU: presa no alojamento sextavado da orelha,,
 Fixação,Porca M3 fina DIN 439,2,,diodo 405: sob o piso da LSU (pouca folga até a chapa do berço),,
@@ -50,7 +52,9 @@ Impresso 3D,Pedestal do diodo 405 + plataforma do driver,1,,PETG; base segue o p
 Impresso 3D,Pilar do berço da LSU,4,,"PETG, 4 perímetros, 40% gyroid; 2× M5 no rasgo de fora da longarina, 2 insertos M5 no topo",59.4,19.45
 Impresso 3D,Presilha da placa (borda de trás),2,,PETG; cobre 3 mm da placa,0.7,0.24
 Impresso 3D,Suporte da porca T8,1,,"PETG, impresso em pé (face de trás na mesa, rebaixo do flange da porca para cima); 4 insertos M3 no topo",11.7,3.83
+Impresso 3D,Suporte do medidor de foco (2 ponteiros 650 nm),1,,PETG; sob a borda da frente da chapa do berço (esboço),14.7,4.82
 Outros,"Amp. op. MCP6022 (DIP-8, 10 MHz, rail-to-rail)",1,,monitor fixo: transimpedância + filtro/buffer,,
+Outros,"Cabo 2 vias ~0,2 mm², ~0,6 m",1,,medidor de foco: módulos -> 5 V (chave ou pino do Pico),,
 Outros,"Cabo 4 vias blindado ~0,2 mm² (alimentação, GND, EN, MOD)",1,,"diodo 405: driver -> eletrônica principal, malha no GND do driver; comprimento conforme montagem",,
 Outros,"Cabo blindado 3 vias ~0,2 mm², ~0,6 m",1,,"monitor de potência: placa do TIA -> Pico (3V3, GND, saída -> ADC)",,
 Outros,"Carcaça de módulo laser Ø12 x 30 p/ diodo 5,6 mm, com célula M9 x 0,5 e lente de vidro 405 nm",1,,comprar sem diodo; latão/cobre; a célula rosqueada é o ajuste de colimação,,
@@ -69,3 +73,4 @@ Outros,Resistores e capacitores 0805/PTH sortidos (TIA),1,,"monitor de potência
 Outros,Terminais crimpáveis JST-PH e JST-XH,1,,kit; 2 PH + 4 XH,,
 Outros,"Termo-retrátil Ø1,5 (2:1)",2,,"diodo 405: emendas dos pinos, ~6 mm cada",,
 Outros,Unidade laser Brother LU7176001 (MFC-8890DW / HL-5340D),1,,doadora,,
+Elétrica,"Módulo laser 650 nm 5 mW Ø6 mm, ponto (3–5 V)",2,,medidor de foco: os dois pontos convergem no plano focal,,

@@ -166,15 +166,15 @@ O motor da LSU tem faixa de rotação limitada (PLL) e não roda devagar. Logo:
 
 ### 6.1 Protótipo CAD (v1b — compacto, varões + mão francesa)
 
-- Arquivo: `cad/versions/v1/main_v1.FCStd`, gerado por `cad/versions/v1/gen_prototype.py`
+- Arquivo: `cad/historico/v1/main_v1.FCStd`, gerado por `cad/historico/v1/gen_prototype.py`
   (congelado; veja o README da pasta antes de regenerar).
 - Lista de materiais: `cad/bom.py` classifica as peças do modelo por nome, soma as
   ferragens não modeladas (planilha `BOM_Extra`) e gera a BOM da v1 em
-  `cad/versions/v1/` (`docs/bom.md`, `bom.csv`, `bom_totais.csv`).
+  `cad/historico/v1/` (`docs/bom.md`, `bom.csv`, `bom_totais.csv`).
 - **Perfil 2020: 1155,2 mm em 6 peças (2 barras de 1 m)** — era 2179,7 mm antes da
   revisão v1b (base mais curta e estreita, sem travessa superior, sem mãos francesas
   do topo nem as de trás, travessas da base entre as longarinas).
-- A v0 (MGN12, 4 colunas, 320 × 420 mm) está em `cad/archive/`.
+- A v0 (MGN12, 4 colunas, 320 × 420 mm) está em `cad/historico/v0_mgn12/`.
 - **Base:** 2 longarinas 2020 no chão + 2 travessas de 140 mm **entre elas, na mesma
   altura** (z 0–20), de topo nas faces internas: 1 cantoneira no canto interno + 1
   M5×30 de topo por junta (macho M5 no núcleo da travessa, furo de acesso Ø10 na
@@ -251,7 +251,7 @@ Ver o efeito de cada reforço: os parâmetros acima voltam ao estado anterior se
 
 ### 6.3 LSU de exemplo (modelo típico)
 
-`cad/versions/v1/parts/lsu.py` modela uma LSU **típica** de laser A4 monocromática compacta (classe
+`cad/historico/v1/parts/lsu.py` modela uma LSU **típica** de laser A4 monocromática compacta (classe
 HP P1102 / Canon LBP6000 / Brother HL-1110). Não achei desenho cotado público dessas
 unidades, então as **medidas são estimadas** e devem ser conferidas na doadora:
 
@@ -271,9 +271,9 @@ unidades, então as **medidas são estimadas** e devem ser conferidas na doadora
 
 ### 6.4 v2 MVP — simples, barata e compacta
 
-A v1 está congelada em `cad/versions/v1/` (modelo, código, BOM e este documento como
+A v1 está congelada em `cad/historico/v1/` (modelo, código, BOM e este documento como
 estavam). A v2 é um gerador separado: `cad/gen_mvp.py` → `cad/mvp.FCStd`, BOM em
-`docs/bom_v2.md` / `cad/bom_v2*.csv`.
+`docs/bom_v2.md` / `cad/gerados/bom_v2*.csv`.
 
 **Checagem automática** (`cad/checks.py`): rode depois de cada mudança. Pelo terminal,
 sem abrir a interface, `cad/checar.sh` confere o `mvp.FCStd` salvo e `cad/checar.sh --gerar`
@@ -286,7 +286,7 @@ gera de novo antes (~7 s). Dentro do FreeCAD, use
   colunas, pilares, calços);
 - placa no plano focal, linha cobrindo a largura útil e curso levando a placa inteira pela
   linha;
-- paredes das peças impressas (`cad/wall_thickness.py`): de pontos a cada ~0,7 mm da
+- paredes das peças impressas (`cad/analise/wall_thickness.py`): de pontos a cada ~0,7 mm da
   superfície sai um raio para dentro, e a distância até ele sair do outro lado é a espessura
   local. Pega parede fina e também furo, rebaixo ou alojamento de porca perto de uma face ou de
   outro furo. Reprova abaixo de 0,8 mm (menos de 2 perímetros com bico 0,4) e avisa abaixo de
@@ -296,7 +296,7 @@ gera de novo antes (~7 s). Dentro do FreeCAD, use
   recalculadas. `CHECKS_PAREDES_TUDO=1 cad/checar.sh` refaz todas e `CHECKS_RAPIDO=1` pula;
   para ver no FreeCAD onde fica a parede mínima de cada peça, rode no console (com o `mvp`
   aberto) `PECAS = "mesa"` (ou `"lsu"`, ou nada para todas) e
-  `exec(open("/home/gustavo/apps/pcb-laser/cad/marcar_paredes.py").read())`: ele cria o grupo
+  `exec(open("/home/gustavo/apps/pcb-laser/cad/analise/marcar_paredes.py").read())`: ele cria o grupo
   "Paredes mínimas" com um ponto, o segmento que atravessa a parede e uma etiqueta por peça
   (vermelho reprova, laranja aviso, verde ok), a partir da última checagem;
 - filamento por peça.
@@ -307,9 +307,9 @@ Termina com `RESULTADO: OK` ou `FALHOU` (o script sai com código 1) e grava o r
 (`--appimage-extract` em `~/Applications`, ~3 GB). Se usar `--gerar` com o `mvp` aberto na
 GUI, recarregue o documento lá depois.
 
-![v2 MVP](img_v2_iso.png)
+![v2 MVP](fotos_v2/00_v2_iso.png)
 
-![v2 MVP, outro ângulo](img_v2_lado.png)
+![v2 MVP, outro ângulo](fotos_v2/00_v2_lado.png)
 
 **Ideia:** só **2 perfis 2020** (as longarinas). Todo o resto que amarra a estrutura é
 impresso ou chapa: duas **cabeceiras** fecham o retângulo e seguram os varões, e um
@@ -550,7 +550,7 @@ ficou só a ideia da LSU fixa com a mesa passando por baixo.
 
 ![Cabeceira de trás: raízes das abas e dos pés arredondadas, viga e banda de 8 mm](fotos_v2/22_cabeceira_tras_iso.png)
 
-**Análise estrutural das cabeceiras** (`cad/fem_cabeceiras.py`, CalculiX, PETG E = 2 GPa):
+**Análise estrutural das cabeceiras** (`cad/analise/fem_cabeceiras.py`, CalculiX, PETG E = 2 GPa):
 
 - **Carga que manda:** o empuxo do fuso. Com o NEMA17 travado ou a mesa batendo no fim,
   são 2π·0,4 N·m·η/2 mm ≈ **500 N** (η ≈ 0,4). Em uso normal são 5 a 10 N. O esquadro do
@@ -907,6 +907,47 @@ do monitor em cada passo.
 **BOM:** bloco impresso, BPW34,
 difusor de PTFE de 6 × 6 × 1 mm, placa perfurada, MCP6022, resistores e capacitores, cabo
 blindado de 3 vias, 4 M3 × 8 + arruelas e 2 M2 × 6 DIN 912.
+
+#### 6.5.3 Medidor de foco: dois ponteiros vermelhos convergentes (esboço)
+
+Confere a altura da placa sem acender o 405 (`cad/parts/focus_pointer.py`, grupo do berço,
+`P["focus_ptr"]`). Dois módulos laser de 650 nm e 5 mW, Ø6 mm (ponto), inclinados a ±45° no
+plano XZ, miram o mesmo ponto no topo da placa quando ela está no foco:
+
+- **Placa no foco:** aparece um ponto só.
+- **Fora do foco:** aparecem dois pontos, separados por 2·Δz (0,1 mm de erro vira 0,2 mm).
+- Não precisa de referência, e 650 nm não sensibiliza o dry film.
+
+**Por que na frente do berço:** sob a chapa sobram só ~10 mm até a placa, porque a LSU foca a
+18 mm da janela. Um ponteiro inclinado ali ficaria rasante. O bloco (15 g) fica preso por baixo
+da borda da frente da chapa, com 2 M3 × 6 rosqueados na chapa, e mira 14 mm à frente dela.
+Como a mesa é plana e corre nos varões, a altura do topo da placa ali é a mesma que sob a
+linha de varredura. O bloco fica 4 mm acima das presilhas da placa, que passam por baixo.
+
+![Medidor de foco sob a borda da frente da chapa do berço](fotos_v2/24_medidor_foco_iso.png)
+
+![De frente: os dois feixes convergem no topo da placa (rebaixo em V, chanfros a 45°)](fotos_v2/25_medidor_foco_frente.png)
+
+**Mira:**
+
+- Cada módulo entra por trás, pelo chanfro de cima, e assenta num pivô Ø6,3.
+- Na ponta do módulo há um berço Ø9 com um O-ring 6 × 1,5 (a mola) e 2 parafusos sem cabeça
+  M3 × 8 a 90°, rosqueados no plástico. Um entra pela face da frente e o outro pelo chanfro
+  de baixo.
+- Os chanfros e o rebaixo em V são perpendiculares aos feixes e aos parafusos, para os furos
+  saírem retos, sem gume.
+
+**Calibração (uma vez, depois dos calços da LSU):**
+
+1. Ache a altura de melhor foco com a escala de exposição.
+2. Ponha uma placa nessa altura.
+3. Ajuste os dois módulos até os pontos se juntarem.
+
+Daí em diante, os pontos se juntando confirmam a espessura da placa ou do calço. Correndo a
+mesa em Y, eles também mostram se a mesa está paralela.
+
+**Limites:** mede só num ponto (x = 0) e não acompanha mudanças nos calços da LSU. Depois de
+mexer nos calços, recalibre.
 
 ## 7. Software
 

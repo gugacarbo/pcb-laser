@@ -4,7 +4,7 @@ Monta o documento "fem_ends" com uma análise por peça a partir do modelo "mvp"
 (rode gen_mvp.py antes). Depois resolva cada análise no FreeCAD (FEM > Resolver) ou com
 o MCP run_fem_analysis.
 
-    exec(open("/home/gustavo/apps/pcb-laser/cad/fem_cabeceiras.py").read())
+    exec(open("/home/gustavo/apps/pcb-laser/cad/analise/fem_cabeceiras.py").read())
 
 Casos (500 N = motor travado / batida no fim do curso; em uso normal são ~5-10 N):
     frente: 500 N no fundo do alojamento do 608, para a frente (-Y)

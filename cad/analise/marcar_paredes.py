@@ -3,7 +3,7 @@
 Rode `cad/checar.sh` antes (ele grava cad/.wall_marks.json). Depois, no console Python do
 FreeCAD, com o documento "mvp" aberto:
 
-    exec(open("/home/gustavo/apps/pcb-laser/cad/marcar_paredes.py").read())
+    exec(open("/home/gustavo/apps/pcb-laser/cad/analise/marcar_paredes.py").read())
 
 Para escolher o que marcar, defina antes do exec (opcional):
 

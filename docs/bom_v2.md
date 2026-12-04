@@ -26,13 +26,14 @@ Soma de cada peça em todos os usos (perfil e varão em mm, sem perda de corte).
 | Fixação | Inserto roscado M3 x 5,7 (heat-set, furo Ø4,0) | **15 un** | diodo 405: pedestal; topo dos blocos LM8LUU (8) e do suporte da porca T8 (4) |
 | Fixação | Inserto roscado M5 (heat-set) | **8 un** | topo dos pilares e das colunas da cabeceira |
 | Fixação | Mola de compressão Ø5 x 8 (fio 0,5) | **3 un** | diodo 405: entre o carro e o pedestal (bolso de 3 mm) |
+| Fixação | O-ring NBR 6 x 1,5 | **2 un** | medidor de foco: mola da mira, na ponta de cada módulo |
 | Fixação | Parafuso M2x10 autoatarraxante cabeça panela | **2 un** | micro chave -> cabeceira de trás (de cima) |
 | Fixação | Parafuso M2x4 DIN 912 | **2 un** | diodo 405: fenda -> sela |
 | Fixação | Parafuso M2x6 DIN 912 | **6 un** | diodo 405: placa do driver -> bossas (rosqueia no plástico, furo Ø1,7); monitor fixo: placa do TIA -> bloco (rosqueia no plástico, furo Ø1,7) |
 | Fixação | Parafuso M3x10 DIN 912 | **16 un** | diodo 405: pedestal -> piso da LSU (furar Ø3,4); esquadro de registro -> mesa (macho M3); colunas da LSU -> chapa (por baixo); orelhas da LSU -> colunas (no lugar dos Taptite M3x6) |
 | Fixação | Parafuso M3x12 DIN 912 | **10 un** | aperto dos blocos LM8LUU sobre o rolamento (3 por bloco); porca T8 -> suporte (rosqueia no plástico, furo Ø2,8) |
 | Fixação | Parafuso M3x16 DIN 912 | **7 un** | NEMA17 -> cabeceira de trás (por dentro, no rebaixo); diodo 405: 3 pontos de mira (carro -> pedestal) |
-| Fixação | Parafuso M3x6 DIN 912 | **2 un** | presilhas da placa -> mesa (macho M3) |
+| Fixação | Parafuso M3x6 DIN 912 | **4 un** | presilhas da placa -> mesa (macho M3); medidor de foco: suporte -> chapa do berço (rosca M3 na chapa) |
 | Fixação | Parafuso M3x8 DIN 7984 (cabeça baixa) | **2 un** | diodo 405: carro -> sela, por baixo |
 | Fixação | Parafuso M3x8 DIN 7991 (escareado) | **12 un** | mesa -> blocos LM8LUU (8) e suporte da porca T8 (4), nos insertos; cabeça rente à mesa |
 | Fixação | Parafuso M3x8 DIN 912 | **4 un** | monitor fixo: bloco -> chapa do berço (rosca M3 na chapa) |
@@ -40,6 +41,7 @@ Soma de cada peça em todos os usos (perfil e varão em mm, sem perda de corte).
 | Fixação | Parafuso M5x12 DIN 912 | **20 un** | cabeceiras e pilares -> longarinas |
 | Fixação | Parafuso sem cabeça M3x4 com ponta de nylon | **1 un** | diodo 405: trava o módulo na sela (deixa girar) |
 | Fixação | Parafuso sem cabeça M3x6 DIN 916 (ponta copo) | **4 un** | trava dos varões: aperta o varão pelo inserto |
+| Fixação | Parafuso sem cabeça M3x8 DIN 916 | **4 un** | medidor de foco: mira dos módulos, 2 por módulo (rosca no plástico, furo Ø2,5) |
 | Fixação | Passa-fio de borracha p/ furo Ø6 | **1 un** | diodo 405: cabo do driver na parede +X da LSU (furar Ø6) |
 | Fixação | Porca M3 DIN 934 | **6 un** | aperto dos blocos LM8LUU: presa no alojamento sextavado da orelha |
 | Fixação | Porca M3 fina DIN 439 | **2 un** | diodo 405: sob o piso da LSU (pouca folga até a chapa do berço) |
@@ -60,7 +62,9 @@ Soma de cada peça em todos os usos (perfil e varão em mm, sem perda de corte).
 | Impresso 3D | Pilar do berço da LSU | **4 un** | PETG, 4 perímetros, 40% gyroid; 2× M5 no rasgo de fora da longarina, 2 insertos M5 no topo |
 | Impresso 3D | Presilha da placa (borda de trás) | **2 un** | PETG; cobre 3 mm da placa |
 | Impresso 3D | Suporte da porca T8 | **1 un** | PETG, impresso em pé (face de trás na mesa, rebaixo do flange da porca para cima); 4 insertos M3 no topo |
+| Impresso 3D | Suporte do medidor de foco (2 ponteiros 650 nm) | **1 un** | PETG; sob a borda da frente da chapa do berço (esboço) |
 | Outros | Amp. op. MCP6022 (DIP-8, 10 MHz, rail-to-rail) | **1 un** | monitor fixo: transimpedância + filtro/buffer |
+| Outros | Cabo 2 vias ~0,2 mm², ~0,6 m | **1 un** | medidor de foco: módulos -> 5 V (chave ou pino do Pico) |
 | Outros | Cabo 4 vias blindado ~0,2 mm² (alimentação, GND, EN, MOD) | **1 un** | diodo 405: driver -> eletrônica principal, malha no GND do driver; comprimento conforme montagem |
 | Outros | Cabo blindado 3 vias ~0,2 mm², ~0,6 m | **1 un** | monitor de potência: placa do TIA -> Pico (3V3, GND, saída -> ADC) |
 | Outros | Carcaça de módulo laser Ø12 x 30 p/ diodo 5,6 mm, com célula M9 x 0,5 e lente de vidro 405 nm | **1 un** | comprar sem diodo; latão/cobre; a célula rosqueada é o ajuste de colimação |
@@ -79,6 +83,7 @@ Soma de cada peça em todos os usos (perfil e varão em mm, sem perda de corte).
 | Outros | Terminais crimpáveis JST-PH e JST-XH | **1 un** | kit; 2 PH + 4 XH |
 | Outros | Termo-retrátil Ø1,5 (2:1) | **2 un** | diodo 405: emendas dos pinos, ~6 mm cada |
 | Outros | Unidade laser Brother LU7176001 (MFC-8890DW / HL-5340D) | **1 un** | doadora |
+| Elétrica | Módulo laser 650 nm 5 mW Ø6 mm, ponto (3–5 V) | **2 un** | medidor de foco: os dois pontos convergem no plano focal |
 
 ## Filamento das peças impressas (estimativa)
 
@@ -92,13 +97,14 @@ PETG 1.75 mm, 1.27 g/cm³; casca 1.2 mm (perímetros + topo/fundo), preenchiment
 | Bloco do LM8LUU | 2 | 42 | 13.7 |
 | Pedestal do diodo 405 + plataforma do driver | 1 | 24 | 7.9 |
 | Coluna da orelha da LSU (topo a 5°) | 6 | 22 | 7.1 |
+| Suporte do medidor de foco (2 ponteiros 650 nm) | 1 | 15 | 4.8 |
 | Suporte da porca T8 | 1 | 12 | 3.8 |
 | Carro de mira do diodo 405 | 1 | 9 | 2.8 |
 | Bloco do monitor de potência fixo (BPW34 + TIA) | 1 | 7 | 2.3 |
 | Esquadro de registro da placa (canto frente-esquerda) | 1 | 1 | 0.3 |
 | Presilha da placa (borda de trás) | 2 | 1 | 0.2 |
-| **Total** | | **288** | **94.2** |
-| Com 10% de perda (suporte, purga, teste) | | **316** | **103.6** |
+| **Total** | | **302** | **99.0** |
+| Com 10% de perda (suporte, purga, teste) | | **333** | **108.9** |
 
 # Detalhe por uso
 
@@ -144,6 +150,7 @@ PETG 1.75 mm, 1.27 g/cm³; casca 1.2 mm (perímetros + topo/fundo), preenchiment
 | Inserto roscado M3 x 5,7 (heat-set, furo Ø4,0) |  | 12 | topo dos blocos LM8LUU (8) e do suporte da porca T8 (4) |
 | Inserto roscado M5 (heat-set) |  | 8 | topo dos pilares e das colunas da cabeceira |
 | Mola de compressão Ø5 x 8 (fio 0,5) |  | 3 | diodo 405: entre o carro e o pedestal (bolso de 3 mm) |
+| O-ring NBR 6 x 1,5 |  | 2 | medidor de foco: mola da mira, na ponta de cada módulo |
 | Parafuso M2x10 autoatarraxante cabeça panela |  | 2 | micro chave -> cabeceira de trás (de cima) |
 | Parafuso M2x4 DIN 912 |  | 2 | diodo 405: fenda -> sela |
 | Parafuso M2x6 DIN 912 |  | 4 | diodo 405: placa do driver -> bossas (rosqueia no plástico, furo Ø1,7) |
@@ -157,6 +164,7 @@ PETG 1.75 mm, 1.27 g/cm³; casca 1.2 mm (perímetros + topo/fundo), preenchiment
 | Parafuso M3x16 DIN 912 |  | 4 | NEMA17 -> cabeceira de trás (por dentro, no rebaixo) |
 | Parafuso M3x16 DIN 912 |  | 3 | diodo 405: 3 pontos de mira (carro -> pedestal) |
 | Parafuso M3x6 DIN 912 |  | 2 | presilhas da placa -> mesa (macho M3) |
+| Parafuso M3x6 DIN 912 |  | 2 | medidor de foco: suporte -> chapa do berço (rosca M3 na chapa) |
 | Parafuso M3x8 DIN 7984 (cabeça baixa) |  | 2 | diodo 405: carro -> sela, por baixo |
 | Parafuso M3x8 DIN 7991 (escareado) |  | 12 | mesa -> blocos LM8LUU (8) e suporte da porca T8 (4), nos insertos; cabeça rente à mesa |
 | Parafuso M3x8 DIN 912 |  | 4 | monitor fixo: bloco -> chapa do berço (rosca M3 na chapa) |
@@ -164,6 +172,7 @@ PETG 1.75 mm, 1.27 g/cm³; casca 1.2 mm (perímetros + topo/fundo), preenchiment
 | Parafuso M5x12 DIN 912 |  | 20 | cabeceiras e pilares -> longarinas |
 | Parafuso sem cabeça M3x4 com ponta de nylon |  | 1 | diodo 405: trava o módulo na sela (deixa girar) |
 | Parafuso sem cabeça M3x6 DIN 916 (ponta copo) |  | 4 | trava dos varões: aperta o varão pelo inserto |
+| Parafuso sem cabeça M3x8 DIN 916 |  | 4 | medidor de foco: mira dos módulos, 2 por módulo (rosca no plástico, furo Ø2,5) |
 | Passa-fio de borracha p/ furo Ø6 |  | 1 | diodo 405: cabo do driver na parede +X da LSU (furar Ø6) |
 | Porca M3 DIN 934 |  | 6 | aperto dos blocos LM8LUU: presa no alojamento sextavado da orelha |
 | Porca M3 fina DIN 439 |  | 2 | diodo 405: sob o piso da LSU (pouca folga até a chapa do berço) |
@@ -194,12 +203,14 @@ PETG 1.75 mm, 1.27 g/cm³; casca 1.2 mm (perímetros + topo/fundo), preenchiment
 | Pilar do berço da LSU |  | 4 | PETG, 4 perímetros, 40% gyroid; 2× M5 no rasgo de fora da longarina, 2 insertos M5 no topo |
 | Presilha da placa (borda de trás) |  | 2 | PETG; cobre 3 mm da placa |
 | Suporte da porca T8 |  | 1 | PETG, impresso em pé (face de trás na mesa, rebaixo do flange da porca para cima); 4 insertos M3 no topo |
+| Suporte do medidor de foco (2 ponteiros 650 nm) |  | 1 | PETG; sob a borda da frente da chapa do berço (esboço) |
 
 ## Outros
 
 | Item | Medida | Qtd | Obs |
 |---|---|---:|---|
 | Amp. op. MCP6022 (DIP-8, 10 MHz, rail-to-rail) |  | 1 | monitor fixo: transimpedância + filtro/buffer |
+| Cabo 2 vias ~0,2 mm², ~0,6 m |  | 1 | medidor de foco: módulos -> 5 V (chave ou pino do Pico) |
 | Cabo 4 vias blindado ~0,2 mm² (alimentação, GND, EN, MOD) |  | 1 | diodo 405: driver -> eletrônica principal, malha no GND do driver; comprimento conforme montagem |
 | Cabo blindado 3 vias ~0,2 mm², ~0,6 m |  | 1 | monitor de potência: placa do TIA -> Pico (3V3, GND, saída -> ADC) |
 | Carcaça de módulo laser Ø12 x 30 p/ diodo 5,6 mm, com célula M9 x 0,5 e lente de vidro 405 nm |  | 1 | comprar sem diodo; latão/cobre; a célula rosqueada é o ajuste de colimação |
@@ -218,6 +229,12 @@ PETG 1.75 mm, 1.27 g/cm³; casca 1.2 mm (perímetros + topo/fundo), preenchiment
 | Terminais crimpáveis JST-PH e JST-XH |  | 1 | kit; 2 PH + 4 XH |
 | Termo-retrátil Ø1,5 (2:1) |  | 2 | diodo 405: emendas dos pinos, ~6 mm cada |
 | Unidade laser Brother LU7176001 (MFC-8890DW / HL-5340D) — doadora |  | 1 | 1 feixe, polígono 6 faces, foco ~18 mm da janela; largura estimada |
+
+## Elétrica
+
+| Item | Medida | Qtd | Obs |
+|---|---|---:|---|
+| Módulo laser 650 nm 5 mW Ø6 mm, ponto (3–5 V) |  | 2 | medidor de foco: os dois pontos convergem no plano focal |
 
 ## Perfil 2020 — resumo
 

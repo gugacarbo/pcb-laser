@@ -13,8 +13,8 @@ Uso:
         ~/Applications/FreeCAD_*.AppImage freecadcmd /home/gustavo/apps/pcb-laser/cad/bom.py
 
 Saídas: planilhas "BOM" (por uso) e "BOM_Total" (agregado de compra) no
-documento, cad/bom_v2.csv, cad/bom_v2_totais.csv e docs/bom_v2.md.
-A v1 tem a sua cópia própria em cad/versions/v1/bom.py.
+documento, cad/gerados/bom_v2*.csv e docs/bom_v2.md.
+A v1 tem a sua cópia própria em cad/historico/v1/bom.py.
 """
 import csv
 import math
@@ -27,8 +27,8 @@ import FreeCAD as App
 ROOT = "/home/gustavo/apps/pcb-laser"
 DOC_NAME = "mvp"
 DOC_PATH = os.path.join(ROOT, "cad", "mvp.FCStd")
-CSV_PATH = os.path.join(ROOT, "cad", "bom_v2.csv")
-TOTALS_CSV_PATH = os.path.join(ROOT, "cad", "bom_v2_totais.csv")
+CSV_PATH = os.path.join(ROOT, "cad", "gerados", "bom_v2.csv")
+TOTALS_CSV_PATH = os.path.join(ROOT, "cad", "gerados", "bom_v2_totais.csv")
 MD_PATH = os.path.join(ROOT, "docs", "bom_v2.md")
 
 STOCK_2020 = 1000.0   # barra comercial de perfil 2020 (mm) para o plano de corte
@@ -284,6 +284,18 @@ RULES = [
     (r"^BeamMon_TIA_Opamp$", _fixed("Amp. op. MCP6022 (DIP-8, 10 MHz, rail-to-rail)", "Outros",
                                     note="monitor fixo: transimpedância + filtro/buffer")),
     (r"^BeamMon_Cable$", None),                       # cabo: na BOM_Extra
+    (r"^FocusPtr_Block_print$", _fixed("Suporte do medidor de foco (2 ponteiros 650 nm)", "Impresso 3D",
+                                       note="PETG; sob a borda da frente da chapa do berço (esboço)")),
+    (r"^FocusPtr_Laser650$", _fixed("Módulo laser 650 nm 5 mW Ø6 mm, ponto (3–5 V)", "Elétrica",
+                                    note="medidor de foco: os dois pontos convergem no plano focal", qty="solids")),
+    (r"^FocusPtr_Lens$", None),
+    (r"^FocusPtr_ORing_6x1_5$", _fixed("O-ring NBR 6 x 1,5", "Fixação",
+                                       note="medidor de foco: mola da mira, na ponta de cada módulo", qty="solids")),
+    (r"^FocusPtr_Grub_M3x8_DIN916$", _fixed("Parafuso sem cabeça M3x8 DIN 916", "Fixação",
+                                            note="medidor de foco: mira dos módulos, 2 por módulo (rosca no plástico, furo Ø2,5)",
+                                            qty="solids")),
+    (r"^FocusPtr_Scr_M3x6_DIN912$", _fixed("Parafuso M3x6 DIN 912", "Fixação",
+                                           note="medidor de foco: suporte -> chapa do berço (rosca M3 na chapa)", qty="solids")),
     (r"^Motor_Scr_M3x(\d+)_DIN912$", lambda o: dict(
         item="Parafuso M3x" + o.Name.split("_M3x")[1].split("_")[0] + " DIN 912", cat="Fixação",
         note="NEMA17 -> cabeceira de trás (por dentro, no rebaixo)", qty=_n_solids(o))),
