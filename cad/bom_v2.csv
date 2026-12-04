@@ -34,9 +34,9 @@ Fixação,Parafuso M3x12 DIN 912,,6,aperto dos blocos LM8LUU sobre o rolamento (
 Fixação,Parafuso M3x12 DIN 912,,4,"porca T8 -> suporte (rosqueia no plástico, furo Ø2,8)",(não modelado),,
 Fixação,Parafuso M3x16 DIN 912,,4,"NEMA17 -> cabeceira de trás (por dentro, no rebaixo)",Motor_Scr_M3x16_DIN912,,
 Fixação,Parafuso M3x16 DIN 912,,3,diodo 405: 3 pontos de mira (carro -> pedestal),LSU_LD405F_Scr_M3x16_DIN912,,
-Fixação,Parafuso M3x6 DIN 7991 (escareado),,12,"mesa -> blocos LM8LUU (8) e suporte da porca T8 (4), nos insertos; cabeça rente à mesa",Tbl_Scr_M3x6_DIN7991,,
 Fixação,Parafuso M3x6 DIN 912,,2,presilhas da placa -> mesa (macho M3),Reg_Clamp_Scr_M3x6_DIN912,,
 Fixação,Parafuso M3x8 DIN 7984 (cabeça baixa),,2,"diodo 405: carro -> sela, por baixo",LSU_LD405F_Scr_M3x8_DIN7984,,
+Fixação,Parafuso M3x8 DIN 7991 (escareado),,12,"mesa -> blocos LM8LUU (8) e suporte da porca T8 (4), nos insertos; cabeça rente à mesa",Tbl_Scr_M3x8_DIN7991,,
 Fixação,Parafuso M3x8 DIN 912,,4,monitor fixo: bloco -> chapa do berço (rosca M3 na chapa),BeamMon_Scr_M3x8_DIN912,,
 Fixação,Parafuso M5x10 DIN 912,,8,chapa do berço -> pilares e colunas da cabeceira,(não modelado),,
 Fixação,Parafuso M5x12 DIN 912,,20,cabeceiras e pilares -> longarinas,Fix_M5x12_DIN912_x20,,
@@ -49,7 +49,7 @@ Fixação,Porca T M5 rasgo 6,,20,cabeceiras e pilares -> longarinas,Fix_TNut_M5_
 Fixação,Pé adesivo de borracha Ø12×6 (tipo Bumpon),,4,"sob as longarinas, 1 por canto (a base fica 6 mm acima da bancada)",FootPads,,
 Chapas / usinados,Chapa do berço da LSU,324x171x3 mm,1,"alumínio 3 mm; rasgo do feixe (largura útil + 20) × 10; abaixo da LSU, acima da placa",LSU_Cradle,,
 Chapas / usinados,Fenda do diodo 405 (trocável),,1,"chapa 0,5 mm (latão/alumínio/lâmina); fenda 1 × 5 mm; fazer várias larguras",LSU_LD405_Slit,,
-Chapas / usinados,Mesa,165x160x2 mm,1,"alumínio ou MDF, 8 furos M3",Table,,
+Chapas / usinados,Mesa,165x160x3 mm,1,"alumínio ou MDF, 8 furos M3",Table,,
 Chapas / usinados,Sela/dissipador do diodo 405,36 × 22 × 16 mm,1,"alumínio 6061; furo Ø12 H7 passante; roscas M3 (lado, sem-cabeça), 2× M3 x 7 embaixo, 2× M2 x 5 na frente; chanfros 0,5",LSU_LD405_Heatsink,,
 Impresso 3D,Bloco do LM8LUU,,2,"PETG, impresso em pé (ponta de trás, a aberta, na mesa); 4 insertos M3 no topo + fenda de aperto com 3 M3x12, arruelas e porcas presas na orelha; LM8LUU entra por trás até o batente",LM8LUU_Block_L_print LM8LUU_Block_R_print,41.8,13.68
 Impresso 3D,Bloco do monitor de potência fixo (BPW34 + TIA),,1,"sob a chapa do berço, ponta +X da varredura; PETG preto",BeamMon_Block_print,7.0,2.29
@@ -59,7 +59,7 @@ Impresso 3D,Carro de mira do diodo 405,,1,PETG 100% na região dos furos; nervur
 Impresso 3D,Coluna da orelha da LSU (topo a 5°),,6,"PETG 40%; 3 alturas (frente/meio/trás), 2 de cada; inserto M3 em cima e embaixo",LSU_Standoffs_L_print LSU_Standoffs_R_print,21.7,7.12
 Impresso 3D,Esquadro de registro da placa (canto frente-esquerda),,1,"1,4 mm de altura: abaixo da superfície da placa",Reg_Fence_print,0.9,0.31
 Impresso 3D,Pedestal do diodo 405 + plataforma do driver,,1,PETG; base segue o piso da LSU; 3 bolsos de mola com inserto M3; 2 oblongos p/ o piso; 4 bossas da placa,LSU_LD405_Pedestal_print,24.1,7.9
-Impresso 3D,Pilar do berço da LSU,,4,"PETG, 4 perímetros, 40% gyroid; 2× M5 no rasgo de fora da longarina, 2 insertos M5 no topo",Post_LF_print Post_LB_print Post_RF_print Post_RB_print,58.9,19.28
+Impresso 3D,Pilar do berço da LSU,,4,"PETG, 4 perímetros, 40% gyroid; 2× M5 no rasgo de fora da longarina, 2 insertos M5 no topo",Post_LF_print Post_LB_print Post_RF_print Post_RB_print,59.4,19.45
 Impresso 3D,Presilha da placa (borda de trás),,2,PETG; cobre 3 mm da placa,Reg_Clamp_print,0.7,0.24
 Impresso 3D,Suporte da porca T8,,1,"PETG, impresso em pé (face de trás na mesa, rebaixo do flange da porca para cima); 4 insertos M3 no topo",NutBracket_print,11.7,3.83
 Outros,"Amp. op. MCP6022 (DIP-8, 10 MHz, rail-to-rail)",,1,monitor fixo: transimpedância + filtro/buffer,BeamMon_TIA_Opamp,,

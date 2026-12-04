@@ -32,9 +32,9 @@ Soma de cada peça em todos os usos (perfil e varão em mm, sem perda de corte).
 | Fixação | Parafuso M3x10 DIN 912 | **16 un** | diodo 405: pedestal -> piso da LSU (furar Ø3,4); esquadro de registro -> mesa (macho M3); colunas da LSU -> chapa (por baixo); orelhas da LSU -> colunas (no lugar dos Taptite M3x6) |
 | Fixação | Parafuso M3x12 DIN 912 | **10 un** | aperto dos blocos LM8LUU sobre o rolamento (3 por bloco); porca T8 -> suporte (rosqueia no plástico, furo Ø2,8) |
 | Fixação | Parafuso M3x16 DIN 912 | **7 un** | NEMA17 -> cabeceira de trás (por dentro, no rebaixo); diodo 405: 3 pontos de mira (carro -> pedestal) |
-| Fixação | Parafuso M3x6 DIN 7991 (escareado) | **12 un** | mesa -> blocos LM8LUU (8) e suporte da porca T8 (4), nos insertos; cabeça rente à mesa |
 | Fixação | Parafuso M3x6 DIN 912 | **2 un** | presilhas da placa -> mesa (macho M3) |
 | Fixação | Parafuso M3x8 DIN 7984 (cabeça baixa) | **2 un** | diodo 405: carro -> sela, por baixo |
+| Fixação | Parafuso M3x8 DIN 7991 (escareado) | **12 un** | mesa -> blocos LM8LUU (8) e suporte da porca T8 (4), nos insertos; cabeça rente à mesa |
 | Fixação | Parafuso M3x8 DIN 912 | **4 un** | monitor fixo: bloco -> chapa do berço (rosca M3 na chapa) |
 | Fixação | Parafuso M5x10 DIN 912 | **8 un** | chapa do berço -> pilares e colunas da cabeceira |
 | Fixação | Parafuso M5x12 DIN 912 | **20 un** | cabeceiras e pilares -> longarinas |
@@ -86,7 +86,7 @@ PETG 1.75 mm, 1.27 g/cm³; casca 1.2 mm (perímetros + topo/fundo), preenchiment
 
 | Peça | Qtd | g (total) | m (total) |
 |---|---:|---:|---:|
-| Pilar do berço da LSU | 4 | 59 | 19.3 |
+| Pilar do berço da LSU | 4 | 59 | 19.5 |
 | Cabeceira de trás (varões + motor) | 1 | 58 | 18.9 |
 | Cabeceira da frente (varões + 608 + fim de curso) | 1 | 54 | 17.7 |
 | Bloco do LM8LUU | 2 | 42 | 13.7 |
@@ -97,8 +97,8 @@ PETG 1.75 mm, 1.27 g/cm³; casca 1.2 mm (perímetros + topo/fundo), preenchiment
 | Bloco do monitor de potência fixo (BPW34 + TIA) | 1 | 7 | 2.3 |
 | Esquadro de registro da placa (canto frente-esquerda) | 1 | 1 | 0.3 |
 | Presilha da placa (borda de trás) | 2 | 1 | 0.2 |
-| **Total** | | **287** | **94.0** |
-| Com 10% de perda (suporte, purga, teste) | | **316** | **103.4** |
+| **Total** | | **288** | **94.2** |
+| Com 10% de perda (suporte, purga, teste) | | **316** | **103.6** |
 
 # Detalhe por uso
 
@@ -156,9 +156,9 @@ PETG 1.75 mm, 1.27 g/cm³; casca 1.2 mm (perímetros + topo/fundo), preenchiment
 | Parafuso M3x12 DIN 912 |  | 4 | porca T8 -> suporte (rosqueia no plástico, furo Ø2,8) |
 | Parafuso M3x16 DIN 912 |  | 4 | NEMA17 -> cabeceira de trás (por dentro, no rebaixo) |
 | Parafuso M3x16 DIN 912 |  | 3 | diodo 405: 3 pontos de mira (carro -> pedestal) |
-| Parafuso M3x6 DIN 7991 (escareado) |  | 12 | mesa -> blocos LM8LUU (8) e suporte da porca T8 (4), nos insertos; cabeça rente à mesa |
 | Parafuso M3x6 DIN 912 |  | 2 | presilhas da placa -> mesa (macho M3) |
 | Parafuso M3x8 DIN 7984 (cabeça baixa) |  | 2 | diodo 405: carro -> sela, por baixo |
+| Parafuso M3x8 DIN 7991 (escareado) |  | 12 | mesa -> blocos LM8LUU (8) e suporte da porca T8 (4), nos insertos; cabeça rente à mesa |
 | Parafuso M3x8 DIN 912 |  | 4 | monitor fixo: bloco -> chapa do berço (rosca M3 na chapa) |
 | Parafuso M5x10 DIN 912 |  | 8 | chapa do berço -> pilares e colunas da cabeceira |
 | Parafuso M5x12 DIN 912 |  | 20 | cabeceiras e pilares -> longarinas |
@@ -176,7 +176,7 @@ PETG 1.75 mm, 1.27 g/cm³; casca 1.2 mm (perímetros + topo/fundo), preenchiment
 |---|---|---:|---|
 | Chapa do berço da LSU | 324x171x3 mm | 1 | alumínio 3 mm; rasgo do feixe (largura útil + 20) × 10; abaixo da LSU, acima da placa |
 | Fenda do diodo 405 (trocável) |  | 1 | chapa 0,5 mm (latão/alumínio/lâmina); fenda 1 × 5 mm; fazer várias larguras |
-| Mesa | 165x160x2 mm | 1 | alumínio ou MDF, 8 furos M3 |
+| Mesa | 165x160x3 mm | 1 | alumínio ou MDF, 8 furos M3 |
 | Sela/dissipador do diodo 405 | 36 × 22 × 16 mm | 1 | alumínio 6061; furo Ø12 H7 passante; roscas M3 (lado, sem-cabeça), 2× M3 x 7 embaixo, 2× M2 x 5 na frente; chanfros 0,5 |
 
 ## Impresso 3D

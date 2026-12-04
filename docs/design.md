@@ -414,7 +414,8 @@ ficou só a ideia da LSU fixa com a mesa passando por baixo.
   - **Impressão:** deite a peça na face plana de fora (frente na face da frente, trás na
     face do motor). Todo o perfil é extrudado nessa direção, então não precisa de suporte, e
     a face do motor sai plana e no esquadro. Use 20% de gyroid e 3 perímetros.
-- **Mesa:** chapa de alumínio de 2 mm (165 × 160; era 3 mm, ~70 g a menos) sobre 2 blocos impressos com LM8LUU
+- **Mesa:** chapa de alumínio de 3 mm, 5052 ou 6061 (165 × 160). Com 2 mm o escareado
+  ficaria no limite (0,5 mm de furo reto) e amassaria em liga mole sobre 2 blocos impressos com LM8LUU
   (anel redondo em volta do rolamento, aba de 28 mm no topo e quilha de aperto embaixo; 53 mm de comprimento: 49 mm centrados no
   rolamento + 4 mm só para trás, que acionam a micro chave). Os varões ficam em x = ±50, então a mesa sai 32,5 mm em balanço de cada lado.
   - Varões em z = 34, fundo da mesa em z = 47, plano focal em z = 51,6.
@@ -423,10 +424,11 @@ ficou só a ideia da LSU fixa com a mesa passando por baixo.
   - A mesa prende em cada bloco com 4 M3x8 em insertos M3 x 5,7 no topo do bloco, em
     x = ±9,5 e y = ±18 (`blk_hole_y`; antes ±15: base mais longa contra o balanço da mesa).
   - **Parafusos da mesa escareados:** todos os 12 parafusos da mesa (blocos e suporte da
-    porca) ficam embaixo da placa, então são M3x6 **DIN 7991** sem arruela, em escareado 90°
+    porca) ficam embaixo da placa, então são M3x8 **DIN 7991** sem arruela, em escareado 90°
     Ø6,4 na chapa (furo Ø3,4). A cabeça Ø6 fica 0,2 mm abaixo do topo. O comprimento 8 inclui
-    a cabeça, então são 4 mm de rosca no inserto de 5,7 (com M3x8 a ponta bateria no fundo do
-    furo de 6 mm). Na chapa de 2 mm o cone tem 1,5 mm e sobra 0,5 mm de furo reto.
+    a cabeça, então são 5 mm de rosca no inserto de 5,7. Escareado Ø6,2–6,4 no máximo; na
+    montagem aperte de leve, role a mesa de ponta a ponta e só então dê o aperto final (o cone
+    centraliza o parafuso; se um forçar, alargue o furo reto dele para Ø3,6).
   - **Blocos do LM8LUU** (`lm8uu_pillow_print`), impressos **em pé**, com a ponta de trás
     (+Y, a aberta, por onde o LM8LUU entra) na mesa:
     - **Impressão:** o furo do rolamento fica vertical (redondo, sem suporte). O perfil inteiro é

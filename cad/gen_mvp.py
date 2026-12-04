@@ -39,7 +39,7 @@ from parts._util import moved, poly_face, round_edges, rounded_box  # noqa: E402
 P = dict(
     # --- placa / mesa ---
     board_x=150.0, board_y=150.0, board_t=1.6,
-    table_x=165.0, table_y=160.0, table_t=2.0,     # mesa em alumínio 2 mm (esquadro à esquerda)
+    table_x=165.0, table_y=160.0, table_t=3.0,     # mesa em alumínio 3 mm (5052/6061) (esquadro à esquerda)
     travel_margin=10.0, end_clear=2.0,
     laser_shift=5.0,          # laser vai isto para trás e o carro (blocos LM8LUU, suporte da porca, mesa) isto para frente
     # --- base ---
@@ -477,9 +477,9 @@ def build():
         B.add("G_Stage", f"Blk_{side}_Washer_M3_DIN125", moved(Part.makeCompound(c_wsh), xr, tp, z_rod), COL["zinc"])
         B.add("G_Stage", f"Blk_{side}_Nut_M3_DIN934", moved(Part.makeCompound(c_nut), xr, tp, z_rod), COL["zinc"])
     table = Part.makeBox(P["table_x"], P["table_y"], P["table_t"], V(-P["table_x"] / 2, tp - P["table_y"] / 2, z_tb))
-    # M3x6 DIN 7991 (escareado) por cima da mesa nos insertos dos blocos e do suporte da porca:
-    # a cabeça fica 0,2 mm abaixo do topo, fora do caminho da placa. Comprimento 6 inclui a
-    # cabeça: 4 mm de rosca no inserto de 5,7 (M3x8 bateria no fundo do furo de 6). Suporte
+    # M3x8 DIN 7991 (escareado) por cima da mesa nos insertos dos blocos e do suporte da porca:
+    # a cabeça fica 0,2 mm abaixo do topo, fora do caminho da placa. Comprimento 8 inclui a
+    # cabeça: 5 mm de rosca no inserto de 5,7. Suporte
     # da porca: escareado oblongo ±1 mm em X (alinhar a porca ao fuso antes de apertar).
     zt = z_tb + P["table_t"]
     for sx in (-1, 1):
@@ -492,7 +492,7 @@ def build():
     csk_sink = (fasteners.CSK_M3["top_d"] - fasteners.DIN7991[3.0]["head_d"]) / 2
     t_scr = []
     for x, y in t_pts:
-        sc = fasteners.din7991(3.0, 6.0)
+        sc = fasteners.din7991(3.0, 8.0)
         sc.translate(V(x, y, zt - csk_sink))
         t_scr.append(sc)
     bx2, by2 = P["board_x"] / 2, P["board_y"] / 2
@@ -502,7 +502,7 @@ def build():
     board = Part.makeBox(P["board_x"], P["board_y"], P["board_t"], V(-bx2, tp - by2, z_board))
     B.add("G_Stage", "Table", table, COL["table"])
     B.add("G_Stage", "PCB_Board", board, COL["pcb"])
-    B.add("G_Stage", "Tbl_Scr_M3x6_DIN7991", Part.makeCompound(t_scr), COL["steel"])
+    B.add("G_Stage", "Tbl_Scr_M3x8_DIN7991", Part.makeCompound(t_scr), COL["steel"])
     if P["registration"]:
         fh, fw, fl = P["board_t"] - 0.2, 5.0, 50.0
         x0, y0 = -bx2 - fw, tp - by2 - fw
