@@ -14,7 +14,19 @@ import time
 
 import Part
 
-CAD = "/home/gustavo/apps/pcb-laser/cad"
+def _pcb_raiz():
+    """Raiz do repo: $PCB_ROOT; senão sobe de __file__ (na GUI, defina-o antes do exec) ou da pasta atual."""
+    for d in (os.environ.get("PCB_ROOT"),
+              os.path.dirname(os.path.abspath(globals()["__file__"])) if "__file__" in globals() else None,
+              os.getcwd()):
+        while d:
+            if os.path.isfile(os.path.join(d, "AGENTS.md")) and os.path.isdir(os.path.join(d, "cad")):
+                return d
+            d = None if os.path.dirname(d) == d else os.path.dirname(d)
+    raise RuntimeError("raiz do pcb-laser não encontrada: defina PCB_ROOT ou __file__ antes do exec")
+
+
+CAD = os.path.join(_pcb_raiz(), "cad")
 sys.path.insert(0, CAD)
 mod_name, fn_name = os.environ["PECA"], os.environ.get("FUNC") or "parts"
 args = eval("(" + os.environ.get("ARGS", "") + ",)") if os.environ.get("ARGS") else ()

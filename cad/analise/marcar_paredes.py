@@ -3,7 +3,7 @@
 Rode `cad/checar.sh` antes (ele grava .cache/paredes_marcas.json). Depois, no console Python do
 FreeCAD, com o documento "mvp" aberto:
 
-    exec(open("/home/gustavo/apps/pcb-laser/cad/analise/marcar_paredes.py").read())
+    __file__ = "<repo>/cad/analise/marcar_paredes.py"; exec(open(__file__).read())
 
 Para escolher o que marcar, defina antes do exec (opcional):
 
@@ -29,7 +29,19 @@ import sys
 import FreeCAD as App
 import Part
 
-CAD_DIR = "/home/gustavo/apps/pcb-laser/cad"
+def _pcb_raiz():
+    """Raiz do repo: $PCB_ROOT; senão sobe de __file__ (na GUI, defina-o antes do exec) ou da pasta atual."""
+    for d in (os.environ.get("PCB_ROOT"),
+              os.path.dirname(os.path.abspath(globals()["__file__"])) if "__file__" in globals() else None,
+              os.getcwd()):
+        while d:
+            if os.path.isfile(os.path.join(d, "AGENTS.md")) and os.path.isdir(os.path.join(d, "cad")):
+                return d
+            d = None if os.path.dirname(d) == d else os.path.dirname(d)
+    raise RuntimeError("raiz do pcb-laser não encontrada: defina PCB_ROOT ou __file__ antes do exec")
+
+
+CAD_DIR = os.path.join(_pcb_raiz(), "cad")
 MARKS = os.path.join(os.path.dirname(CAD_DIR), ".cache", "paredes_marcas.json")
 PREFIX = "WallMin_"
 GRUPOS = {

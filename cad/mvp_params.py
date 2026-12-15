@@ -58,7 +58,9 @@ P = dict(
     nema_l=40.0, coupler_l=25.0, coupler_d=19.0,
     # --- óptica: Brother LU7176001 (ver parts/lsu_brother.py) ---
     scan_len=150.0,           # largura útil da linha (centro dos ~216 mm da LSU)
-    lsu_focus=18.2,           # boca da janela -> plano focal (medido no manual, ±15%)
+    lsu_focus=18.2,           # boca da janela -> plano focal com o espelho final da Brother (medido no manual, ±15%)
+    lsu_fm_shift=0.0,         # espelho final deslizado ao longo do feixe que chega (+ = para o fundo):
+                              # o foco desce ~0,7 mm e a linha recua ~1 mm por mm (lsu_brother.optica)
     lsu_shim=2.0,             # calço nominal sob cada orelha (foco: tira/põe arruelas)
     # --- berço da LSU ---
     cradle_t=3.0,             # chapa de alumínio
@@ -71,7 +73,8 @@ P = dict(
     # --- extras ---
     feet=False, foot_h=10.0,  # pés integrados às cabeceiras: altura abaixo das longarinas
     inner_ear=True, ear_t=6.0,   # orelha por dentro da longarina (1 M5 horizontal no rasgo de dentro), em cada canto
-    pad_h=6.0,                # sem pés: pastilha de borracha sob as longarinas (a base toda fica isto acima da bancada)
+    profile_foot_clearance=0.2,  # folga nominal por lado da lingueta no rasgo
+    pad_h=8.0,                # altura do pé impresso abaixo das longarinas
     foot_wall=0.0,            # parede do lado de fora da longarina (0 = sem: perfil aparente por fora)
     foot_block=10.0,          # pé: bloco sob o ombro (X), junto da longarina; o miolo fica foot_h acima do chão
     endstop=True,
@@ -87,6 +90,11 @@ P = dict(
     focus_ptr_y=167.0,        # y do ponto de convergência: onde o fundo da carcaça já sobe o bastante (>= ~157 no bloco)
     focus_ptr_gap=1.5,        # bloco -> fundo da carcaça, mínimo
 )
+
+
+def _lsu_optica(d):
+    from parts import lsu_brother                     # import tardio: o módulo da LSU precisa do FreeCAD
+    return lsu_brother.optica(d)
 
 
 def derivadas(P=P):
@@ -112,7 +120,10 @@ def derivadas(P=P):
     z_tb = z_rod + P["blk_above"]                     # fundo da mesa
     z_board = z_tb + P["table_t"]
     z_focus = z_board + P["board_t"]
-    z_exit = z_focus + P["lsu_focus"]                 # boca da janela da LSU
+    lsu_d = dict(focus=P["lsu_focus"], fm_shift=P["lsu_fm_shift"])   # override do BR da LSU
+    opt = _lsu_optica(lsu_d)
+    z_exit = z_focus + opt["drop"]                    # origem da LSU (boca com o espelho final da Brother)
+    sy_lsu = sy - opt["beam_y"]                       # y da origem da LSU: o feixe cai na linha sy
     ew = P["end_wing"]
     seat = 6.0                                        # plástico sob a arruela do M5 (rebaixo Ø11)
     # micro chave (cabeceira de trás), modelo STEP em cad/vendor: corpo 13 x 6,65 x 5,76, furos

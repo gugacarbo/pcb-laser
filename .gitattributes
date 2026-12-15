@@ -1,3 +1,8 @@
+# Binários: sem diff textual nem merge de linhas
 *.FCStd binary
-*.png binary
+*.step binary
+*.stp binary
 *.pdf binary
+*.brep binary
+*.png binary
+*.jpg binary

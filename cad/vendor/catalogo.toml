@@ -1,0 +1,29 @@
+# Catálogo das peças de fornecedor (STEP nesta pasta). Lido por cad/parts/biblioteca.py.
+#
+# Cada tabela [id] descreve uma peça:
+#   arquivo     STEP nesta pasta (SLDPRT não abre no FreeCAD: converta antes para STEP)
+#   descricao   texto da BOM e da busca
+#   categoria   eletrônica | mecânica | fixação | motor | óptica | ...
+#   tags        palavras para `make lib Q=...`
+#   fonte       de onde veio o modelo (site, fornecedor, projeto)
+#   origem      ponto do STEP (mm) que vira a origem do referencial de montagem
+#   girar       rotações [eixo_x, eixo_y, eixo_z, graus], aplicadas em ordem depois da origem
+#   referencial frase dizendo como a peça fica no referencial de montagem
+#   pontos      pontos nomeados (mm) JÁ no referencial de montagem: furos, eixos, faces de apoio
+#
+# Confira o resultado com `make lib ID=<id>` (caixa, furos e pontos no referencial).
+
+[limit_switch_l1]
+arquivo = "limit_switch_l1.step"
+descricao = "Micro chave fim de curso com alavanca de rolete, 13 x 6,5 x 5,8 mm (furos M2, passo 7)"
+categoria = "eletrônica"
+tags = ["fim de curso", "endstop", "micro chave", "micro switch", "rolete"]
+fonte = "limit-switch-endstop-1 (download, ~/Downloads)"
+origem = [0, 0, 0]
+girar = [[0, 0, 1, 180]]
+referencial = "deitada, base em z = 0, alavanca e rolete para -Y, rolete em -X, terminais para +Y"
+
+[limit_switch_l1.pontos]
+furo_esq = [-3.5, 1.9, 0.0]      # Ø2,2 passante, para M2
+furo_dir = [3.5, 1.9, 0.0]
+rolete = [-7.9, -7.05, 2.88]     # eixo do rolete (aprox.), vertical

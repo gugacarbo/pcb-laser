@@ -8,9 +8,9 @@ Ferragens que não estão modeladas vêm da planilha "BOM_Extra".
 Uso:
   - pelo gerador: gen_mvp.py chama bom.update(doc, ...) no fim do build();
   - no console do FreeCAD / MCP (documento "mvp" aberto ou cad/mvp.FCStd):
-        exec(open("/home/gustavo/apps/pcb-laser/cad/bom.py").read())
+        __file__ = "<repo>/cad/bom.py"; exec(open(__file__).read())
   - sem interface:
-        ~/Applications/FreeCAD_*.AppImage freecadcmd /home/gustavo/apps/pcb-laser/cad/bom.py
+        ~/Applications/FreeCAD_*.AppImage freecadcmd <repo>/cad/bom.py
 
 Saídas: planilhas "BOM" (por uso) e "BOM_Total" (agregado de compra) no
 documento, cad/gerados/bom_v2*.csv e docs/bom_v2.md.
@@ -24,7 +24,19 @@ import sys
 
 import FreeCAD as App
 
-ROOT = "/home/gustavo/apps/pcb-laser"
+def _pcb_raiz():
+    """Raiz do repo: $PCB_ROOT; senão sobe de __file__ (na GUI, defina-o antes do exec) ou da pasta atual."""
+    for d in (os.environ.get("PCB_ROOT"),
+              os.path.dirname(os.path.abspath(globals()["__file__"])) if "__file__" in globals() else None,
+              os.getcwd()):
+        while d:
+            if os.path.isfile(os.path.join(d, "AGENTS.md")) and os.path.isdir(os.path.join(d, "cad")):
+                return d
+            d = None if os.path.dirname(d) == d else os.path.dirname(d)
+    raise RuntimeError("raiz do pcb-laser não encontrada: defina PCB_ROOT ou __file__ antes do exec")
+
+
+ROOT = _pcb_raiz()
 DOC_NAME = "mvp"
 DOC_PATH = os.path.join(ROOT, "cad", "mvp.FCStd")
 CSV_PATH = os.path.join(ROOT, "cad", "gerados", "bom_v2.csv")
@@ -170,6 +182,11 @@ RULES = [
                                    cat="Fixação", qty=len(o.Shape.Solids),
                                    note=("sob os pés das cabeceiras, 2 por canto" if len(o.Shape.Solids) > 4
                                          else "sob as longarinas, 1 por canto (a base fica 6 mm acima da bancada)"))),
+    (r"^FootRubber_[LR]_(Front|Back)$", _fixed("Borracha adesiva para pé", "Fixação", "20 × 20 × 2 mm; furo Ø8 mm", note="uma sob cada pé impresso")),
+    (r"^Foot_Profile_[LR]_(Front|Back)_print$", _fixed("Pé para perfil 2020", "Impresso 3D", note="pé deslizante, alojamento para porca M3")),
+    (r"^FootFix_[LR]_(Front|Back)_Scr_M3x10_DIN912$", _fixed("Parafuso M3x10 DIN 912", "Fixação", note="trava por pressão nos pés dos perfis")),
+    (r"^FootFix_[LR]_(Front|Back)_Washer_M3_DIN125$", _fixed("Arruela M3 DIN 125", "Fixação", note="pés dos perfis")),
+    (r"^FootFix_[LR]_(Front|Back)_Nut_M3_DIN934$", _fixed("Porca M3 DIN 934", "Fixação", note="pés dos perfis")),
     (r"^Foot_", _fixed("Pé de borracha Ø20x10 com rosca M5", "Fixação", note="sob as longarinas, porca T no rasgo de baixo")),
     (r"^LSU_Carrier$", lambda o: dict(item="Berço da LSU (ajuste de foco)", cat="Chapas / usinados",
                                       spec=_plate_spec(o), note="alumínio 4 mm; 3 furos escareados M4 + furação da LSU")),
@@ -218,7 +235,7 @@ RULES = [
 
     # só visual / referência
     # --- v2 (MVP) ---
-    (r"^LM8LUU_Block_\w+_print$", _fixed("Bloco do LM8LUU", "Impresso 3D", note="PETG, impresso em pé (ponta de trás, a aberta, na mesa); 4 insertos M3 no topo + fenda de aperto com 3 M3x12, arruelas e porcas presas na orelha; LM8LUU entra por trás até o batente")),
+    (r"^LM8LUU_Block_\w+_print$", _fixed("Bloco do LM8LUU", "Impresso 3D", note="PETG, impresso em pé (ponta da frente, com o batente, na mesa); 4 insertos M3 no topo + fenda de aperto com 3 M3x12, arruelas e porcas presas na orelha; LM8LUU entra por trás até o batente")),
     (r"^LM8LUU_[LR]$", _fixed("Rolamento linear LM8LUU (longo)", "Movimento linear", "Ø8×Ø15×45")),
     (r"^End_Front_print$", _fixed("Cabeceira da frente (varões + 608 + fim de curso)", "Impresso 3D",
                                   note="PETG, 20% gyroid; prende as longarinas")),
@@ -246,10 +263,15 @@ RULES = [
                                          note="PETG, 4 perímetros, 40% gyroid; 3 insertos M3 em cima e 3 embaixo")),
     (r"^LSU_Cradle$", lambda o: dict(item="Chapa do berço da LSU", cat="Chapas / usinados", spec=_plate_spec(o),
                                      note="alumínio 3 mm; rasgo do feixe (largura útil + 20) × 10; abaixo da LSU, acima da placa")),
-    (r"^LSU_Housing$", lambda o: (_fixed("Unidade laser Brother LU7176001 (MFC-8890DW / HL-5340D) — doadora", "Outros",
-                                         note="1 feixe, polígono 6 faces, foco ~18 mm da janela; largura estimada")(o)
-                                  if "LU7176001" in o.Label else _fixed("Unidade laser (LSU) de impressora A4 mono — doadora", "Outros",
-                              note="polígono + f-theta + espelho + BD; medidas do modelo são estimadas")(o))),
+    (r"^LSU_BaseOptica_print$", _fixed("Base óptica única da LSU (rotor + lentes + espelhos)", "Impresso 3D",
+                                       note="PETG; placa retangular de 5 mm (aparada pela cavidade da caixa) com um furo retangular onde o feixe a cruza e pilares verticais nas pontas das lentes/espelhos, rasgados no ângulo da óptica (a óptica desce no rasgo até a prateleira; nada do pilar sobe acima da borda superior da óptica), nas posições da config do simulador (espelho do fundo aproximado, lente 2 recuada); espelho final preso por um berço atrás da face refletora (trilho + batentes + apoio nas pontas, com aleta que sobe ao colo da placa; colar o espelho no trilho)")),
+    (r"^LSU_Case_print$", _fixed("Caixa impressa compacta da LSU (bandeja)", "Impresso 3D",
+                                 note="PETG/ABS, parede de 3 mm; substitui a carcaça da Brother; 6 insertos M3 das orelhas vão nos berços; recebe o miolo óptico doador"),
+     ),
+    (r"^LSU_Lid_print$", _fixed("Tampa plana impressa da caixa da LSU", "Impresso 3D",
+                               note="PETG/ABS, 3 mm; 6× M3x8 nos insertos das bossas do rim")),
+    (r"^LSU_Polygon$", _fixed("Unidade laser Brother LU7176001 (MFC-8890DW / HL-5340D) — doadora (miolo óptico)", "Outros",
+                              note="1 feixe, polígono 6 faces, foco ~18 mm da janela; só o miolo é aproveitado, na caixa impressa compacta (150 mm úteis)")),
     # --- diodo 405 nm (parts/ld405.py) ---
     (r"^LSU_Laser405$", _fixed("Diodo laser 405 nm TO-18 Ø5,6 (substitui o de 780 nm)", "Outros",
                                note="já disponível; prensado no módulo Ø12; operar a ~80–100 mW; ESD: pinos em curto até soldar")),
@@ -260,10 +282,16 @@ RULES = [
                                      note="alumínio 6061; furo Ø12 H7 passante; roscas M3 (lado, sem-cabeça), 2× M3 x 7 embaixo, 2× M2 x 5 na frente; chanfros 0,5")),
     (r"^LSU_LD405_Slit$", _fixed("Fenda do diodo 405 (trocável)", "Chapas / usinados",
                                  note="chapa 0,5 mm (latão/alumínio/lâmina); fenda 1 × 5 mm; fazer várias larguras")),
-    (r"^LSU_LD405_Carriage_print$", _fixed("Carro de mira do diodo 405", "Impresso 3D",
-                                           note="PETG 100% na região dos furos; nervura sob o balanço; 3 furos de ajuste + 2 M3 baixos para a sela")),
-    (r"^LSU_LD405_Pedestal_print$", _fixed("Pedestal do diodo 405 + plataforma do driver", "Impresso 3D",
-                                           note="PETG; base segue o piso da LSU; 3 bolsos de mola com inserto M3; 2 oblongos p/ o piso; 4 bossas da placa")),
+    (r"^LSU_FoldMirror$", _fixed("Espelho frontal de 45° do LD405 (antes do polígono)", "Outros",
+                                 note="espelho 18×12×1,5; devolve o feixe em -X para a mesma face do polígono; o laser fica atrás (+Y)")),
+    (r"^LSU_FoldMirrorMount_print$", _fixed("Suporte do espelho frontal do LD405", "Impresso 3D",
+                                            note="PETG; poste do piso (recortado pela cavidade) até o canto inferior do espelho")),
+    (r"^LSU_LD405_Carriage_print$", _fixed("Carro de mira do diodo 405 (dobrado)", "Impresso 3D",
+                                           note="PETG; placa sob a sela com 2 pés laterais; 3 furos de mira M3 ao pedestal (sem molas); sela presa pela fenda e pelo sem-cabeça")),
+    (r"^LSU_LD405_Pedestal_print$", _fixed("Pedestal em cunha do diodo 405 (dobrado)", "Impresso 3D",
+                                           note="PETG; topo plano a 2 mm do carro, base segue o piso inclinado do fundo; piloto dos 3 M3 de mira; 2 M3 do piso por baixo da bandeja")),
+    (r"^LSU_LD405_DriverPlatform_print$", _fixed("Plataforma do driver do LD405", "Impresso 3D",
+                                                 note="PETG; cunha no piso da frente-direita, 4 bossas p/ a placa do driver, 2 M3 do piso por baixo da bandeja")),
     (r"^LSU_LD405E_DriverPCB$", lambda o: dict(item="Placa do driver do laser 405 (projeto próprio)", cat="Outros",
                                                spec=f"{o.Shape.BoundBox.XLength:.1f} × {o.Shape.BoundBox.YLength:.0f} × 1,6",
                                                note="corrente constante + modulação rápida; 4 furos Ø2,4; esquemático a definir (seção 5)")),
@@ -285,15 +313,22 @@ RULES = [
                                     note="monitor fixo: transimpedância + filtro/buffer")),
     (r"^BeamMon_Cable$", None),                       # cabo: na BOM_Extra
     (r"^FocusPtr_Block_print$", _fixed("Suporte do medidor de foco (2 ponteiros 650 nm)", "Impresso 3D",
-                                       note="PETG; sob a borda da frente da chapa do berço (esboço)")),
-    (r"^FocusPtr_Laser650$", _fixed("Módulo laser 650 nm 5 mW Ø6 mm, ponto (3–5 V)", "Elétrica",
-                                    note="medidor de foco: os dois pontos convergem no plano focal", qty="solids")),
-    (r"^FocusPtr_Lens$", None),
-    (r"^FocusPtr_ORing_6x1_5$", _fixed("O-ring NBR 6 x 1,5", "Fixação",
-                                       note="medidor de foco: mola da mira, na ponta de cada módulo", qty="solids")),
-    (r"^FocusPtr_Grub_M3x8_DIN916$", _fixed("Parafuso sem cabeça M3x8 DIN 916", "Fixação",
-                                            note="medidor de foco: mira dos módulos, 2 por módulo (rosca no plástico, furo Ø2,5)",
+                                       note="PETG; janela da chapa do berço, sob a LSU (y = 167); 2 insertos M3")),
+    (r"^FocusPtr_Rocker_print$", _fixed("Balancim do medidor de foco", "Impresso 3D",
+                                        note="PETG; leva o módulo da direita; gira no pino M3x18")),
+    (r"^FocusPtr_Laser650$", _fixed("Módulo laser 650 nm 5 mW Ø6 x 10,5 mm, ponto (3–5 V)", "Elétrica",
+                                    note="medidor de foco: o da esquerda colado no bloco, o da direita no balancim",
+                                    qty="solids")),
+    (r"^FocusPtr_(Lens|Wires|Cable)$", None),         # lente e fios: parte do módulo; cabo: na BOM_Extra
+    (r"^FocusPtr_Pivot_M3x18_DIN912$", _fixed("Parafuso M3x18 DIN 912", "Fixação",
+                                              note="medidor de foco: pino do balancim (rosca no inserto)", qty="solids")),
+    (r"^FocusPtr_Adj_M3x12_DIN912$", _fixed("Parafuso M3x12 DIN 912", "Fixação",
+                                            note="medidor de foco: ajuste da altura (chave Allen 2,5 longa, pelo lado direito)",
                                             qty="solids")),
+    (r"^FocusPtr_Insert_M3$", _fixed("Inserto roscado M3 x 5,7 (heat-set, furo Ø4,0)", "Fixação",
+                                     note="medidor de foco: pino do balancim e parafuso de ajuste", qty="solids")),
+    (r"^FocusPtr_Spring_5x8$", _fixed("Mola de compressão Ø5 x 8 (fio 0,5)", "Fixação",
+                                      note="medidor de foco: empurra o braço do balancim contra o ajuste", qty="solids")),
     (r"^FocusPtr_Scr_M3x6_DIN912$", _fixed("Parafuso M3x6 DIN 912", "Fixação",
                                            note="medidor de foco: suporte -> chapa do berço (rosca M3 na chapa)", qty="solids")),
     (r"^Motor_Scr_M3x(\d+)_DIN912$", lambda o: dict(
@@ -317,6 +352,8 @@ RULES = [
                                               note="diodo 405: carro -> sela, por baixo", qty="solids")),
     (r"^LSU_LD405F_Washer_M3_car$", _fixed("Arruela M3 DIN 125", "Fixação",
                                            note="diodo 405: carro (sob os M3 de cabeça baixa)", qty="solids")),
+    (r"^LSU_LD405F_Scr_M3x\d+_DIN912_adj$", _fixed("Parafuso M3 DIN 912 (mira do LD405 dobrado)", "Fixação",
+                                                   note="carro -> pedestal em cunha (piloto Ø3,2 no plástico); oeste rebaixado no carro", qty="solids")),
     (r"^LSU_LD405F_Scr_M3x16_DIN912$", _fixed("Parafuso M3x16 DIN 912", "Fixação",
                                               note="diodo 405: 3 pontos de mira (carro -> pedestal)", qty="solids")),
     (r"^LSU_LD405F_Washer_M3_adj$", _fixed("Arruela M3 DIN 125", "Fixação", note="diodo 405: pontos de mira", qty="solids")),

@@ -6,16 +6,13 @@
 
 Coordenadas absolutas da máquina (as cabeceiras ficam em y = 0 e y = fy).
 """
-import os
-
 import FreeCAD as App
 import Part
 
-from . import fasteners
+from . import biblioteca, fasteners
 from ._util import poly_face, round_edges, rounded_box
 
 V = App.Vector
-VENDOR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "vendor")
 
 
 def top_screw(x, y, z_face, seat, length=12.0):
@@ -225,7 +222,7 @@ def cabeceira(P, g, front):
 
 
 def micro_chave(g):
-    """Micro chave (STEP em cad/vendor) no lugar, com cor por face. Devolve (compound, cores)."""
+    """Micro chave (biblioteca: limit_switch_l1) no lugar, com cor por face. Devolve (compound, cores)."""
     es_xc, es_zs, es_yb = (g[k] for k in ('es_xc', 'es_zs', 'es_yb'))
     # micro chave na cabeceira de trás (fios junto do motor), acionada pelo bloco do LM8LUU
     # da esquerda no fim do curso de trás (home em +Y). A alavanca gira no plano do corpo,
@@ -233,9 +230,7 @@ def micro_chave(g):
     # com o rolete para -Y e para fora (x ≈ -40,5, dentro do bloco, x >= 36). Presa por
     # 2 M2x10 autoatarraxantes de cima; os terminais apontam para trás e um canal leva os
     # fios até a face de trás
-    es_shape = Part.Shape()
-    es_shape.read(os.path.join(VENDOR, "limit_switch_l1.step"))
-    es_shape.rotate(V(0, 0, 0), V(0, 0, 1), 180)  # STEP: alavanca em +y, rolete em +x
+    es_shape = biblioteca.peca("limit_switch_l1")  # referencial: alavanca em -y, rolete em -x
     # partes com cor própria (no STEP o corpo é um sólido só): terminais, base cinza,
     # botão vermelho, corpo preto e a alavanca de aço. Regiões em y do STEP (já girado: -y)
     def yband(y0, y1):

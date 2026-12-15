@@ -48,9 +48,12 @@ LD = dict(
     # (Fig. 2-24, vista de cima: o feixe bate na face, não no centro). Fica na ponta +X,
     # fora da largura do leque que desce do espelho traseiro ao final (por baixo do diodo),
     # para o pedestal poder ir até o piso -- e é onde o chicote do LD original sai (Fig. 4-22).
-    ld_x=87.5,                    # face da frente da fenda (x); atrás do módulo ficam pinos e fios
-    ld_ped_x0=106.0,              # pedestal começa aqui (espelho final termina em ~102)
-    ld_ped_x1=135.0,              # pedestal e carro terminam aqui (parede interna em 137,5)
+    # Caixa compacta (scan 150): o conjunto anda −28 mm em X ao longo do próprio feixe
+    # (o alvo na face do polígono não muda); o espelho final para 150 mm termina em ±73,
+    # então o pedestal pode começar em 78 (folga de 5 mm) em vez dos 106 do scan 216.
+    ld_x=59.5,                    # face da frente da fenda (x); atrás do módulo ficam pinos e fios
+    ld_ped_x0=78.0,               # pedestal começa aqui (espelho final de 150 mm termina em ~73)
+    ld_ped_x1=107.0,              # pedestal e carro terminam aqui (parede interna em ~110)
     ld_off=6.0,                   # y do feixe - y do polígono
     lid_clear=1.0,                # folga mínima até a tampa
     ld=dict(
@@ -68,11 +71,11 @@ LD = dict(
         pt_y=15.5, pt_in=4.0,         # 3 pontos: y = ±pt_y, a pt_in das pontas do pedestal
         pocket=3.0,                   # bolso da mola no pedestal
         slit_t=0.5, slit_w=1.0, slit_h=5.0,          # fenda trocável (largura em Y, altura em Z)
-        floor_dx=(120.0, 130.0), floor_dy=-4.0,     # 2 M3 no piso (x; y relativo ao feixe), além da janela
+        floor_dx=(92.0, 102.0), floor_dy=-4.0,     # 2 M3 no piso (x; y relativo ao feixe), além da janela (rasgo ±82)
         floor_t=4.0,                  # material do pedestal sob a cabeça do M3 do piso
         # driver: placa sobre a plataforma do pedestal, atrás (+Y) do carro
         plat_top=26.0, plat_l=44.0,   # topo da plataforma (z) e comprimento em Y
-        pcb_x=(107.5, 134.0), pcb_dy=23.0, pcb_l=40.0, pcb_t=1.6, boss_h=4.0,
+        pcb_x=(79.5, 106.0), pcb_dy=23.0, pcb_l=40.0, pcb_t=1.6, boss_h=4.0,
         cable_dy=74.0,                # cabo de saída: y (relativo ao feixe) do furo na parede +X
     ),
 )
@@ -202,7 +205,7 @@ def parts(d, inner, z0, tray):
     k = d["ld"]
     py, pz = d["poly"]
     ya, za = py + d["ld_off"], pz + z0
-    wall_in = d["width"] / 2 - d["wall"]
+    wall_in = d.get("x_right", d["width"] / 2) - d["wall"]   # caixa assimétrica: parede +X em x_right
     R = k["mod_d"] / 2
     if za + k["sad_above"] + d["lid_clear"] > z0:
         raise ValueError("sela do diodo bate na tampa: reduza sad_above")
@@ -399,3 +402,98 @@ def beam(d, z0):
     t_hit = d["ld_off"] / a1.y
     x_hit = a0.x + (a1.x - a0.x) * t_hit
     return V(d["ld_x"], y_a, z_a), V(x_hit, y_a, z_a)
+
+
+def beam_folded(d, z0):
+    """Feixe dobrado: (fenda, centro do espelho frontal, alvo no polígono). O laser fica atrás
+    (+Y) e bate no espelho de 45° em fold_x, que devolve o feixe em -X para o mesmo ponto da
+    face do polígono do feixe direto; polígono->espelhos->janela não muda."""
+    _, hit = beam(d, z0)
+    py, pz = d["poly"]
+    ya, za = py + d["ld_off"], pz + z0
+    xm = d.get("fold_x", 68.0)
+    return V(xm, d.get("fold_slit_y", 58.0), za), V(xm, ya, za), hit
+
+
+def parts_folded(d, inner, z0, tray):
+    """Conjunto do LD405 compacto (eixo do feixe em -Y) com espelho frontal de 45°
+    antes do polígono. Sem suportes avulsos nem eletrônica/driver: o dissipador e o
+    espelho frontal apoiam diretamente nos berços integrados à LSU_BaseOptica_print.
+    Retorna ([(nome, shape, cor, transp)], cortes)."""
+    from ._util import placed
+    k = d["ld"]
+    py, pz = d["poly"]
+    ya, za = py + d["ld_off"], pz + z0
+    xm = d.get("fold_x", 59.0)                    # eixo do feixe (x do espelho frontal)
+    ys = d.get("fold_slit_y", 30.0)               # frente da fenda (y); o feixe vai em -Y
+    R = k["mod_d"] / 2
+    if za + k["sad_above"] + d["lid_clear"] > z0:
+        raise ValueError("sela do diodo bate na tampa: reduza sad_above")
+    out, fx, cuts = [], {}, []
+
+    def add(nm, sh, ck, tr=0):
+        out.append((nm, sh, ck, tr))
+
+    def hw(key, sh):
+        fx.setdefault(key, []).append(sh)
+
+    # ---- espelho frontal de 45° (devolve o feixe em -X; suporte integrado à base óptica)
+    s2 = 1 / math.sqrt(2)
+    mir = Part.makeBox(18.0, 1.5, 12.0, V(-9.0, -0.75, -6.0))
+    mir = placed(mir, V(xm, ya, za), V(s2, s2, 0), V(s2, -s2, 0), V(0, 0, -1))
+    add("LSU_FoldMirror", mir, "mirror")
+
+    # ---- fenda + 2 M2x4 na frente da sela (eixo em -Y); sela rasa: só 4 mm abaixo do eixo
+    zb, zt_sad = za - 4.0, za + k["sad_above"]
+    slit = _box(xm - 9.0, xm + 11.0, ys, ys + k["slit_t"], zb, zt_sad)
+    slit = slit.cut(_box(xm - k["slit_w"] / 2, xm + k["slit_w"] / 2, ys - 1.0, ys + 1.5,
+                         za - k["slit_h"] / 2, za + k["slit_h"] / 2))
+    m2 = [(xm + s * 7.5, za - 1.5) for s in (-1, 1)]
+    for xx, zz in m2:
+        slit = slit.cut(_cyl(1.1, k["slit_t"], V(xx, ys, zz), Y))
+        hw("Scr_M2x4_DIN912", _place(din912(4.0, 2.0, 3.8, 2.0, 1.5), V(xx, ys, zz), Y))
+    add("LSU_LD405_Slit", slit, "steel")
+
+    # ---- sela de alumínio (rasa: 4 mm abaixo do eixo, aberta por baixo)
+    y_sad1 = ys + k["slit_t"] + k["nose"] + k["mod_l"]        # fundo da sela = fundo do módulo
+    y_sad0 = ys + k["slit_t"]
+    sad = _box(xm - 8.0, xm + 10.0, y_sad0, y_sad1, zb, zt_sad)
+    sad = sad.makeChamfer(k["sad_ch"], sad.Edges)
+    sad = sad.cut(_cyl(R, y_sad1 - y_sad0, V(xm, y_sad0, za), Y))
+    ymid = (y_sad0 + y_sad1) / 2
+    sad = sad.cut(_cyl(1.5, 9.0, V(xm + 10.0, ymid, za), -X))     # M3 do sem-cabeça (lado +X)
+    for xx, zz in m2:
+        sad = sad.cut(_cyl(1.0, 5.0, V(xx, y_sad0, zz), Y))
+    add("LSU_LD405_Heatsink", sad.removeSplitter(), "alu")
+    hw("Grub_M3x4_nylon", _place(grub_nylon(4.0), V(xm + 10.0 + 4.0, ymid, za), -X))
+
+    # ---- módulo Ø12 + célula M9 + lente + diodo (eixo em Y, feixe para -Y)
+    y_m0 = y_sad0 + k["nose"]
+    y_m1 = y_m0 + k["mod_l"]
+    mod = _cyl(R, k["mod_l"], V(xm, y_m0, za), Y)
+    mod = mod.cut(_cyl(k["cell_d"] / 2, k["cell_l"] - k["cell_out"] + 2.0, V(xm, y_m0, za), Y))
+    mod = mod.cut(_cyl(2.0, k["mod_l"], V(xm, y_m0, za), Y))
+    mod = mod.cut(_cyl(k["cap_d"] / 2 + 0.2, k["cap_h"] + k["flange_t"] + 0.4,
+                       V(xm, y_m1 - k["cap_h"] - k["flange_t"] - 0.4, za), Y))
+    mod = mod.cut(_cyl(k["can_d"] / 2, k["flange_t"], V(xm, y_m1 - k["flange_t"], za), Y))
+    add("LSU_LD405_Module", mod.removeSplitter(), "brass")
+    yc0 = y_m0 - k["cell_out"]
+    cell = _cyl(k["cell_d"] / 2, k["cell_l"], V(xm, yc0, za), Y)
+    cell = cell.cut(_cyl(2.25, k["cell_l"], V(xm, yc0, za), Y))
+    cell = cell.cut(_cyl(k["lens_d"] / 2, k["lens_t"] + 1.0, V(xm, yc0 + k["cell_l"] - k["lens_t"] - 1.0, za), Y))
+    for s in (-1, 1):
+        cell = cell.cut(_box(xm + s * 3.6 - 0.5, xm + s * 3.6 + 0.5, yc0, yc0 + 1.0, za - 4.5, za + 4.5))
+    add("LSU_LD405_LensCell", cell.removeSplitter(), "brass")
+    add("LSU_LD405_Lens", _cyl(k["lens_d"] / 2, k["lens_t"], V(xm, yc0 + k["cell_l"] - k["lens_t"] - 1.0, za), Y), "glass", 40)
+    ld = _cyl(k["can_d"] / 2, k["flange_t"], V(xm, y_m1 - k["flange_t"], za), Y)
+    ld = ld.fuse(_cyl(k["cap_d"] / 2, k["cap_h"], V(xm, y_m1 - k["flange_t"] - k["cap_h"], za), Y))
+    for i, a in enumerate((90.0, 210.0, 330.0)):
+        px_ = xm + k["pin_pcd"] / 2 * math.cos(math.radians(a))
+        pz_ = za + k["pin_pcd"] / 2 * math.sin(math.radians(a))
+        L = 2.0 if i == 0 else k["pin_l"]
+        ld = ld.fuse(_cyl(k["pin_d"] / 2, L, V(px_, y_m1, pz_), Y))
+    add("LSU_Laser405", ld.removeSplitter(), "steel")
+
+    for key, shs in fx.items():
+        add(f"LSU_LD405F_{key}", Part.makeCompound(shs), "steel")
+    return out, cuts

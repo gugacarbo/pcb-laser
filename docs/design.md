@@ -284,7 +284,7 @@ estavam). A v2 é um gerador separado: `cad/gen_mvp.py` (parâmetros em `cad/mvp
 **Checagem automática** (`cad/checks.py`): rode depois de cada mudança. Pelo terminal,
 sem abrir a interface, `cad/checar.sh` confere o `mvp.FCStd` salvo e `cad/checar.sh --gerar`
 gera de novo antes (~7 s). Dentro do FreeCAD, use
-`exec(open("/home/gustavo/apps/pcb-laser/cad/checks.py").read())`. Ela confere:
+`__file__ = "<repo>/cad/checks.py"; exec(open(__file__).read())`. Ela confere:
 
 - peças válidas e impressas que cabem na impressora (220 × 220 × 250);
 - colisões entre as peças fixas e da mesa em 9 posições do curso;
@@ -302,7 +302,7 @@ gera de novo antes (~7 s). Dentro do FreeCAD, use
   recalculadas. `CHECKS_PAREDES_TUDO=1 cad/checar.sh` refaz todas e `CHECKS_RAPIDO=1` pula;
   para ver no FreeCAD onde fica a parede mínima de cada peça, rode no console (com o `mvp`
   aberto) `PECAS = "mesa"` (ou `"lsu"`, ou nada para todas) e
-  `exec(open("/home/gustavo/apps/pcb-laser/cad/analise/marcar_paredes.py").read())`: ele cria o grupo
+  `__file__ = "<repo>/cad/analise/marcar_paredes.py"; exec(open(__file__).read())`: ele cria o grupo
   "Paredes mínimas" com um ponto, o segmento que atravessa a parede e uma etiqueta por peça
   (vermelho reprova, laranja aviso, verde ok), a partir da última checagem;
 - filamento por peça.
@@ -435,18 +435,16 @@ ficou só a ideia da LSU fixa com a mesa passando por baixo.
     a cabeça, então são 5 mm de rosca no inserto de 5,7. Escareado Ø6,2–6,4 no máximo; na
     montagem aperte de leve, role a mesa de ponta a ponta e só então dê o aperto final (o cone
     centraliza o parafuso; se um forçar, alargue o furo reto dele para Ø3,6).
-  - **Blocos do LM8LUU** (`lm8uu_pillow_print`), impressos **em pé**, com a ponta de trás
-    (+Y, a aberta, por onde o LM8LUU entra) na mesa:
-    - **Impressão:** o furo do rolamento fica vertical (redondo, sem suporte). O perfil inteiro é
+  - **Blocos do LM8LUU** (`lm8uu_pillow_print`), impressos **em pé**, com a ponta da frente
+    (-Y, com o batente) na mesa:
+    - **Impressão:** o furo do rolamento fica vertical (redondo, sem suporte), e o batente de
+      1,5 mm da ponta da frente imprime plano direto na mesa (sem ponte). O perfil inteiro é
       uma extrusão em Y, então não há balanço; a única mudança ao longo de Y é a ponta da
-      sapata da frente, que é uma rampa de 45°. Não há filetes. A face da mesa leva um
-      chanfro de 0,6 mm nas arestas externas (contra a pata de elefante) e a boca do furo leva
-      outro de 0,6 mm, que serve de entrada para o rolamento e compensa a primeira camada
-      estreitando o furo. O batente de 1,5 mm da ponta da frente fica no topo da impressão,
-      como uma prateleira de ~1 mm em ponte. Os furos horizontais (insertos da mesa e
-      parafusos do aperto) são em gota, com a ponta para a frente (-Y, o topo da impressão), e
-      não precisam de suporte. A face +Y é a que a micro chave toca, e na mesa ela sai lisa.
-      Use 3 perímetros e 20% de gyroid.
+      sapata de trás, que é uma rampa de 45°. Não há filetes nem chanfro na face da mesa
+      (-Y); a boca aberta do furo (+Y) leva um chanfro de 0,6 mm como guia de entrada para o
+      rolamento. Os furos horizontais (insertos da mesa e parafusos do aperto) são em gota,
+      com a ponta para trás (+Y, o topo da impressão), e não precisam de suporte. Use 3
+      perímetros e 20% de gyroid.
     - **Perfil redondo:** em volta do rolamento o corpo é um anel de parede constante de 4 mm
       (Ø23,1, `wall`). Assim ele flexiona por igual quando a fenda fecha e abraça o LM8LUU sem
       ovalizar o furo, e com menos torque nos M3. No perfil quadrado anterior (28 mm de
@@ -714,6 +712,14 @@ ao longo da tampa (y, a partir da boca da janela) e perpendiculares a ela (z, a 
 - **Foco a ~18 mm da boca da janela** (`lsu_focus` = 18,2). É isso que deixa a LSU baixa. No
   modelo o espelho final foi deslocado 4,8 mm para o feixe passar exatamente pela boca (o erro
   de leitura da figura é desse tamanho).
+- **Mover o espelho final muda a distância do foco** (`lsu_fm_shift`, em `lsu_brother.optica`).
+  As lentes f-θ fixam o comprimento entre o espelho do fundo e o plano focal, e os espelhos só
+  dobram esse caminho. Se o espelho final deslizar Δ ao longo do feixe que chega a ele
+  (+ = para o fundo), o foco desce ~0,7·Δ em relação à LSU e a boca e a linha de varredura
+  recuam ~Δ (com +10 mm, o foco fica a 26,1 mm da boca). Já em +10 mm o espelho final bate na
+  plataforma do driver do 405 nm, que é o limite para trás. A janela da caixa acompanha a boca, e o modelo reposiciona a LSU para o foco
+  continuar no topo da placa. A faixa útil é limitada pelo leque da lente 2 e pela parede da
+  frente.
 
 **Estimado (não aparece no manual):** largura do corpo 280 mm (+14 mm de orelha de cada lado),
 3 orelhas por ponta num plano paralelo à tampa (z = −20, y = −40 / 40 / 105), polígono de
@@ -914,46 +920,68 @@ do monitor em cada passo.
 difusor de PTFE de 6 × 6 × 1 mm, placa perfurada, MCP6022, resistores e capacitores, cabo
 blindado de 3 vias, 4 M3 × 8 + arruelas e 2 M2 × 6 DIN 912.
 
-#### 6.5.3 Medidor de foco: dois ponteiros vermelhos convergentes (esboço)
+#### 6.5.3 Medidor de foco: dois ponteiros vermelhos convergentes
 
 Confere a altura da placa sem acender o 405 (`cad/parts/focus_pointer.py`, grupo do berço,
-`P["focus_ptr"]`). Dois módulos laser de 650 nm e 5 mW, Ø6 mm (ponto), inclinados a ±45° no
-plano XZ, miram o mesmo ponto no topo da placa quando ela está no foco:
+`P["focus_ptr"]`). Dois módulos laser de 650 nm e 5 mW, Ø6 × 10,5 mm (ponto), inclinados a ±45°
+no plano XZ, miram o mesmo ponto no topo da placa quando ela está no foco:
 
 - **Placa no foco:** aparece um ponto só.
-- **Fora do foco:** aparecem dois pontos, separados por 2·Δz (0,1 mm de erro vira 0,2 mm).
+- **Fora do foco:** aparecem dois pontos, separados em X por 2·Δz (0,1 mm de erro vira 0,2 mm).
 - Não precisa de referência, e 650 nm não sensibiliza o dry film.
 
-**Por que na frente do berço:** sob a chapa sobram só ~10 mm até a placa, porque a LSU foca a
-18 mm da janela. Um ponteiro inclinado ali ficaria rasante. O bloco (15 g) fica preso por baixo
-da borda da frente da chapa, com 2 M3 × 6 rosqueados na chapa, e mira 14 mm à frente dela.
-Como a mesa é plana e corre nos varões, a altura do topo da placa ali é a mesma que sob a
-linha de varredura. O bloco fica 4 mm acima das presilhas da placa, que passam por baixo.
+**Onde fica:** sob a LSU, com o ponto em y = 167. Sob a janela sobram só ~10 mm até a placa,
+porque a LSU foca a 18 mm dela, mas o fundo da carcaça sobe para trás. A parte de cima do bloco
+passa por uma janela da chapa do berço, com o topo inclinado para trás junto com o fundo da
+carcaça (1,6 mm de folga). A parte de baixo, mais larga, encosta por baixo da chapa
+e segue para trás numa lingueta, presa por 2 M3 × 6 rosqueados na chapa. O bloco entra por
+baixo, com a mesa recuada. Como a mesa é plana e corre nos varões, a altura do topo da placa
+ali é a mesma que sob a linha de varredura.
 
-![Medidor de foco sob a borda da frente da chapa do berço](fotos_v2/24_medidor_foco_iso.png)
+**Leitura:** pela frente da máquina, rente à mesa, pelo vão entre a chapa e a placa. A
+separação em X fica de frente para quem olha. Um desvio em Y, como o da lente torta de um módulo
+barato, quase não aparece de frente, por isso a mira não corrige Y.
 
-![De frente: os dois feixes convergem no topo da placa (rebaixo em V, chanfros a 45°)](fotos_v2/25_medidor_foco_frente.png)
+![Medidor de foco sob a LSU](fotos_v2/24_medidor_foco_iso.png)
 
-**Mira:**
+![De frente: os dois feixes convergem no topo da placa](fotos_v2/25_medidor_foco_frente.png)
 
-- Cada módulo entra por trás, pelo chanfro de cima, e assenta num pivô Ø6,3.
-- Na ponta do módulo há um berço Ø9 com um O-ring 6 × 1,5 (a mola) e 2 parafusos sem cabeça
-  M3 × 8 a 90°, rosqueados no plástico. Um entra pela face da frente e o outro pelo chanfro
-  de baixo.
-- Os chanfros e o rebaixo em V são perpendiculares aos feixes e aos parafusos, para os furos
-  saírem retos, sem gume.
+**Mira (só a altura do cruzamento):**
 
-**Calibração (uma vez, depois dos calços da LSU):**
+- O módulo da esquerda é a referência, colado com epóxi num furo do bloco.
+- O da direita é colado num **balancim** impresso, que gira num pino M3 × 18 (eixo Y, acima do
+  módulo, rosca num inserto na face de trás do bloco).
+- O braço do balancim desce até o vão entre a chapa e a placa (z ≈ 58). Ali, um M3 × 12
+  horizontal, num inserto da face direita do bloco, empurra o braço para −X. Uma mola Ø5 × 8,
+  em pé num assento em cima da luva do módulo, num bolso que sobe no bloco, empurra a luva para
+  baixo e mantém o braço encostado no parafuso.
+- Por esse vão, pelo lado direito da máquina, uma chave Allen 2,5 longa (~150 mm) alcança a
+  cabeça com a placa no lugar. Dá para ajustar olhando os pontos.
+- Alavanca de 9,7 mm: uma volta do M3 move o cruzamento ~1,1 mm em altura. O bolso deixa o
+  balancim girar ±5°, o que dá ±1,8 mm.
+
+O esboço anterior tinha 2 parafusos de mira por módulo, a 90°, contra um O-ring. Nenhum deles
+tinha acesso com a máquina montada: batiam na chapa do berço, na carcaça da LSU ou na mesa.
+
+**Fiação:** os fios saem por trás de cada módulo, num vão atrás dele, e descem por um canal no
+bloco até a lingueta. Dali, o cabo de 2 vias segue para trás, sob a chapa. Os dois módulos
+puxam ~50 mA juntos: um pino do Pico não basta, use um transistor ou uma chave.
+
+**Calibração (depois dos calços da LSU):**
 
 1. Ache a altura de melhor foco com a escala de exposição.
 2. Ponha uma placa nessa altura.
-3. Ajuste os dois módulos até os pontos se juntarem.
+3. Gire o M3 de ajuste até os pontos se juntarem.
 
 Daí em diante, os pontos se juntando confirmam a espessura da placa ou do calço. Correndo a
 mesa em Y, eles também mostram se a mesa está paralela.
 
 **Limites:** mede só num ponto (x = 0) e não acompanha mudanças nos calços da LSU. Depois de
 mexer nos calços, recalibre.
+
+**Checagens** (`check_focus_ptr`): feixes livres, convergência no plano focal, faixa da mesa
+com a placa sob o ponto, folga até a mesa, giro livre do balancim, sensibilidade e faixa do
+ajuste, acesso da chave pela direita e visada pela frente.
 
 ## 7. Software
 

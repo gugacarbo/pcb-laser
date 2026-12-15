@@ -150,12 +150,11 @@ def lm8uu_pillow_print(height_above, length=49.0, width=28.0, flange_w=28.0,
     """Mancal impresso de um LM8LUU (eixo em Y, centro na origem), de z=-keel a height_above
     (aba de apoio sob a mesa em z = height_above).
 
-    **Impressão em pé**, com a ponta de trás (+Y, a aberta, por onde o LM8LUU entra) na mesa: o
-    furo do rolamento fica vertical (redondo, sem suporte) e o perfil inteiro é uma extrusão em
-    Y, então não tem balanço. O ressalto `lip` da ponta -Y fica no topo da impressão: é uma
-    prateleira de ~1 mm, que cabe em ponte. Sem filetes: só os chanfros de 45° (gussets) sob a
-    aba, mais um chanfro de 0,6 mm nas arestas externas da face da mesa e outro de 0,6 mm na
-    boca do furo (entrada do rolamento, que a primeira camada estreitaria).
+    **Impressão em pé**, com a ponta da frente (-Y, com o batente `lip`) na mesa: o furo do
+    rolamento fica vertical (redondo, sem suporte), o batente imprime plano direto na mesa (sem
+    ponte) e o perfil inteiro é uma extrusão em Y, então não tem balanço. Sem filetes nem
+    chanfro na face da mesa: só os chanfros de 45° (gussets) sob a aba e um chanfro de 0,6 mm
+    na boca aberta do furo (+Y, guia de entrada do rolamento).
 
     **Perfil:** um anel de parede constante `wall` em volta do rolamento (flexiona por igual
     quando a fenda fecha, sem ovalizar o furo), a aba plana em cima (da largura do bloco: os
@@ -168,8 +167,8 @@ def lm8uu_pillow_print(height_above, length=49.0, width=28.0, flange_w=28.0,
     quilha e fecham a fenda. A cabeça do M3 fica num rebaixo da orelha do lado `head_side`
     (+1 = +X); do outro lado o parafuso rosqueia num inserto M3 (`insert`). O LM8LUU entra
     por +Y até o ressalto `lip` da ponta -Y. `ext_back` alonga o bloco só para +Y (ex.: para
-    acionar um fim de curso). Os furos dos insertos da mesa são horizontais na impressão e
-    têm forma de gota (ponta para -Y, o topo da impressão)."""
+    acionar um fim de curso). Os furos dos insertos da mesa e do aperto são horizontais na
+    impressão e têm forma de gota (ponta para +Y, o topo da impressão)."""
     L2, ha = length / 2, height_above
     length = length + ext_back
     hw, ft, g = width / 2, flange_t, 5.0
@@ -180,7 +179,7 @@ def lm8uu_pillow_print(height_above, length=49.0, width=28.0, flange_w=28.0,
     z_pad = ha - dpt - 2.5                                   # fundo da sapata dos insertos
     from parts._util import poly_face
     y0 = V(0, length, 0)
-    yb = -L2 + length                                        # ponta +Y (mesa da impressora)
+    yb = -L2 + length                                        # ponta +Y (aberta, topo da impressão)
     zf = ha - ft
     e = 1.0                                                  # chanfro de 45° das arestas longas
     aba = [(-fw, zf), (fw, zf), (fw, ha - e), (fw - e, ha), (-(fw - e), ha), (-fw, ha - e)]
@@ -196,7 +195,7 @@ def lm8uu_pillow_print(height_above, length=49.0, width=28.0, flange_w=28.0,
     web = [(-hw, zf), (hw, zf), (hw - t, zf - t), (-(hw - t), zf - t)]
     parts.append(poly_face([(x, -L2, z) for x, z in web]).extrude(y0))
     # sapata dos insertos só nas pontas, em volta de cada fila de furos: termina para dentro
-    # numa rampa de 45° (simétrica nas duas pontas; a da ponta -Y, topo da impressão, imprime
+    # numa rampa de 45° (simétrica nas duas pontas; a da ponta +Y, topo da impressão, imprime
     # sem suporte por causa dela) e os cantos de baixo têm chanfro de 45° até o anel.
     c = 3.0
     for side in (-1, 1):
@@ -219,24 +218,22 @@ def lm8uu_pillow_print(height_above, length=49.0, width=28.0, flange_w=28.0,
             tri = [(sgn * hw, zf - g), (sgn * hw, zf), (sgn * (hw + g), zf)]
             parts.append(poly_face([(x, -L2, z) for x, z in tri]).extrude(y0))
     blk = parts[0].fuse(parts[1:]).removeSplitter()
-    y_bed = -L2 + length                                     # face +Y, na mesa
-    blk = _bed_chamfer(blk, y_bed)
     blk = blk.cut(Part.makeCylinder(bore_d / 2, length - lip, V(0, -L2 + lip, 0), V(0, 1, 0)))
-    blk = blk.cut(Part.makeCone(bore_d / 2 + 0.6, bore_d / 2, 0.6, V(0, y_bed, 0), V(0, -1, 0)))   # entrada
+    blk = blk.cut(Part.makeCone(bore_d / 2 + 0.6, bore_d / 2, 0.6, V(0, yb, 0), V(0, -1, 0)))      # entrada (+Y)
     blk = blk.cut(Part.makeCylinder(lip_r, lip, V(0, -L2, 0), V(0, 1, 0)))
     blk = blk.cut(Part.makeBox(slit, length, keel, V(-slit / 2, -L2, -keel)))     # fenda do aperto
-    # insertos da mesa (topo): furo em gota
+    # insertos da mesa (topo): furo em gota (ponta para +Y, topo da impressão)
     for hx, hy in holes:
-        blk = blk.cut(_teardrop("z", r, dpt, V(hx, hy, ha - dpt), up=-1))
+        blk = blk.cut(_teardrop("z", r, dpt, V(hx, hy, ha - dpt), up=1))
     # aperto: 3 M3 atravessando a quilha. Cabeça (com arruela) num rebaixo da orelha do lado
     # `head_side`; do outro lado a porca M3 fica presa num alojamento sextavado
     zs, hs, cbd, (ns, nd) = _clamp_geom(keel, bore_d, ear_t, head_h, head_side, slit, wall)
     xh, xn = hs * kh, -hs * kh                              # faces de fora (cabeça / porca)
     rc = ns / math.sqrt(3)
     for yy in clamp_y:
-        blk = blk.cut(_teardrop("x", screw_d / 2, 2 * kh, V(xh, yy, zs), sign=-hs, up=-1))
-        blk = blk.cut(_teardrop("x", head_d / 2, cbd, V(xh, yy, zs), sign=-hs, up=-1))
-        # alojamento da porca: vértice para -Y (topo da impressão), o teto fica a 60° e imprime
+        blk = blk.cut(_teardrop("x", screw_d / 2, 2 * kh, V(xh, yy, zs), sign=-hs, up=1))
+        blk = blk.cut(_teardrop("x", head_d / 2, cbd, V(xh, yy, zs), sign=-hs, up=1))
+        # alojamento da porca: vértice para +Y (topo da impressão), o teto fica a 60° e imprime
         hexf = poly_face([(xn, yy + rc * math.cos(math.radians(60 * k)), zs + rc * math.sin(math.radians(60 * k)))
                           for k in range(6)])
         blk = blk.cut(hexf.extrude(V(hs * nd, 0, 0)))

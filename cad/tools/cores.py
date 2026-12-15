@@ -1,7 +1,7 @@
 """Na GUI do FreeCAD: aplica as cores gravadas nas peças (propriedades Cor/Transparencia/Oculto).
 
 Use no console Python (ou pelo MCP, execute_code):
-    exec(open("/home/gustavo/apps/pcb-laser/cad/tools/cores.py").read())
+    __file__ = "<repo>/cad/tools/cores.py"; exec(open(__file__).read())
     abrir("mesa/carro")    # subgrupo (make grupo G=mesa/carro)
     abrir("base")          # abre build/grupos/base.FCStd colorido (gere antes: make grupo G=base)
     abrir("mvp")           # abre build/mvp.FCStd (a montagem do ciclo do make) colorida
@@ -13,7 +13,19 @@ import os
 
 import FreeCAD as App
 
-_ROOT = "/home/gustavo/apps/pcb-laser"
+def _pcb_raiz():
+    """Raiz do repo: $PCB_ROOT; senão sobe de __file__ (na GUI, defina-o antes do exec) ou da pasta atual."""
+    for d in (os.environ.get("PCB_ROOT"),
+              os.path.dirname(os.path.abspath(globals()["__file__"])) if "__file__" in globals() else None,
+              os.getcwd()):
+        while d:
+            if os.path.isfile(os.path.join(d, "AGENTS.md")) and os.path.isdir(os.path.join(d, "cad")):
+                return d
+            d = None if os.path.dirname(d) == d else os.path.dirname(d)
+    raise RuntimeError("raiz do pcb-laser não encontrada: defina PCB_ROOT ou __file__ antes do exec")
+
+
+_ROOT = _pcb_raiz()
 
 
 def colorir(doc=None):

@@ -3,7 +3,7 @@
 Rode depois de cada geração. Funciona de dois jeitos:
 
   * no FreeCAD aberto (console Python ou MCP), com o documento "mvp" aberto ou não:
-        exec(open("/home/gustavo/apps/pcb-laser/cad/checks.py").read())
+        __file__ = "<repo>/cad/checks.py"; exec(open(__file__).read())
   * sem interface (não trava a GUI), pelo terminal:
         cad/checar.sh            # só checa o cad/mvp.FCStd salvo
         cad/checar.sh --gerar    # roda o gen_mvp.py antes (regrava mvp.FCStd e a BOM)
@@ -28,12 +28,26 @@ mesmo, com tabelas (paredes por peça, filamento), em docs/checagem.md.
 Não salva o documento.
 """
 import itertools
+import math
 import os
 import sys
 
 import FreeCAD as App
+import Part
 
-CAD_DIR = "/home/gustavo/apps/pcb-laser/cad"
+def _pcb_raiz():
+    """Raiz do repo: $PCB_ROOT; senão sobe de __file__ (na GUI, defina-o antes do exec) ou da pasta atual."""
+    for d in (os.environ.get("PCB_ROOT"),
+              os.path.dirname(os.path.abspath(globals()["__file__"])) if "__file__" in globals() else None,
+              os.getcwd()):
+        while d:
+            if os.path.isfile(os.path.join(d, "AGENTS.md")) and os.path.isdir(os.path.join(d, "cad")):
+                return d
+            d = None if os.path.dirname(d) == d else os.path.dirname(d)
+    raise RuntimeError("raiz do pcb-laser não encontrada: defina PCB_ROOT ou __file__ antes do exec")
+
+
+CAD_DIR = os.path.join(_pcb_raiz(), "cad")
 DOC_NAME = "mvp"
 _OUT = os.environ.get("PCB_OUT")          # pasta do ciclo do agente/make (ver gen_mvp.py)
 DOC_PATH = os.path.join(_OUT or CAD_DIR, "mvp.FCStd")
@@ -49,7 +63,11 @@ FOCUS_TOL = 0.05          # topo da placa x plano focal (mm)
 WALL_FAIL = 0.8           # parede de peça impressa abaixo disso reprova (bico 0,4: < 2 perímetros)
 WALL_WARN = 1.2           # abaixo disso avisa (3 perímetros)
 # paredes finas de propósito: nome -> (mínimo aceito em mm, motivo)
-WALL_OK = {}
+WALL_OK = {
+    # quina superior do fundo da caixa da LSU: o raio sai pela face do rim e mede 1,0 mm;
+    # a parede real é de 3 mm em toda a volta (cavidade por offset de -3 mm do perfil)
+    "LSU_Case_print": (1.0, "quina do rim: raio sai pela face do rim; parede real de 3 mm por offset"),
+}
 CACHE_DIR = os.path.join(os.path.dirname(CAD_DIR), ".cache")   # caches na raiz do repo
 WALL_CACHE = os.path.join(CACHE_DIR, "paredes.json")
 os.makedirs(CACHE_DIR, exist_ok=True)
@@ -59,7 +77,7 @@ REPORT_MD = os.path.join(_OUT or os.path.join(os.path.dirname(CAD_DIR), "docs"),
 # objetos fora das checagens geométricas (feixes, linhas, peças que se cruzam por desenho)
 SKIP_PREFIX = ("Beam_", "Scan_Line", "LSU_Lid", "LeadScrew_Tr8_thread", "Fix_")
 # da LSU só entram a carcaça, a chapa, os calços e as colunas (o miolo é interno)
-LSU_KEEP = ("LSU_Housing", "LSU_Cradle", "LSU_Shims", "LSU_Standoffs_")
+LSU_KEEP = ("LSU_Case_print", "LSU_BaseOptica_print", "LSU_Cradle", "LSU_Shims", "LSU_Standoffs_")
 
 # pares que se tocam ou se cruzam de propósito (eixo no furo, rolamento no varão...)
 CONTACT_OK = [
@@ -75,17 +93,22 @@ CONTACT_OK = [
     ("BeamMon_Scr_M3x8", "LSU_Cradle"),           # rosca M3 na chapa
     ("BeamMon_Scr_M2x6", "BeamMon_Block_print"),   # M2 rosqueado no plástico
     ("FocusPtr_Scr_M3x6", "LSU_Cradle"),          # rosca M3 na chapa
-    ("FocusPtr_Grub_M3x8", "FocusPtr_Block_print"),  # mira: rosqueia no plástico
+    ("FocusPtr_Insert_M3", "FocusPtr_Block_print"),  # inserto de calor entra no plástico
+    ("FocusPtr_Pivot_M3x18", "FocusPtr_Insert_M3"),  # pino do balancim rosqueado no inserto
+    ("FocusPtr_Adj_M3x12", "FocusPtr_Insert_M3"),    # parafuso de ajuste rosqueado no inserto
+    ("FocusPtr_Wires", "FocusPtr_Laser650"),         # fios soldados na traseira dos módulos
+    ("FocusPtr_Wires", "FocusPtr_Cable"),            # os fios entram no cabo
 ]
 
 # folgas de projeto: (a, b, mínimo, máximo ou None, descrição)
 DESIGN_GAPS = [
-    ("LSU_Housing", "LSU_Cradle", 1.5, None, "LSU acima da chapa do berço"),
-    ("LSU_Housing", "LSU_Standoffs_L_print", 1.0, None, "coluna esquerda x carcaça"),
-    ("LSU_Housing", "LSU_Standoffs_R_print", 1.0, None, "coluna direita x carcaça"),
-    ("LSU_Housing", "Post_", 1.0, None, "pilares x carcaça"),
-    ("LSU_Housing", "FocusPtr_Block_print", 1.5, None, "medidor de foco x fundo da carcaça"),
-    ("LSU_Housing", "FocusPtr_Laser650", 1.5, None, "módulos 650 nm x fundo da carcaça"),
+    ("LSU_Case_print", "LSU_Cradle", 1.5, None, "LSU acima da chapa do berço"),
+    ("LSU_Case_print", "LSU_Standoffs_L_print", 1.0, None, "coluna esquerda x carcaça"),
+    ("LSU_Case_print", "LSU_Standoffs_R_print", 1.0, None, "coluna direita x carcaça"),
+    ("LSU_Case_print", "Post_", 1.0, None, "pilares x carcaça"),
+    ("LSU_Case_print", "FocusPtr_Block_print", 1.5, None, "medidor de foco x fundo da caixa"),
+    ("LSU_Case_print", "FocusPtr_Laser650", 1.5, None, "módulos 650 nm x fundo da caixa"),
+    ("LSU_Case_print", "FocusPtr_Rocker_print", 1.5, None, "balancim do medidor x fundo da caixa"),
 ]
 
 
@@ -306,7 +329,7 @@ def check_gaps(doc, R, gaps):
             R.fail(msg + f" (esperado ≥ {dmin}" + (f" e ≤ {dmax})" if dmax else ")"))
         else:
             R.ok(msg)
-    sh, hs = doc.getObject("LSU_Shims"), doc.getObject("LSU_Housing")
+    sh, hs = doc.getObject("LSU_Shims"), doc.getObject("LSU_Case_print")
     if sh and hs:
         n = len(sh.Shape.Solids)
         touching = sum(1 for s in sh.Shape.Solids if s.distToShape(hs.Shape)[0] < 0.05)
@@ -316,12 +339,13 @@ def check_gaps(doc, R, gaps):
             R.fail(f"só {touching} de {n} calços encostam nas orelhas")
 
 
-LD_NEIGHBORS = ("LSU_Housing", "LSU_Lid", "LSU_Polygon", "LSU_PolygonMotor", "LSU_MotorPCB",
-                "LSU_Lens1", "LSU_Lens2", "LSU_BackMirror", "LSU_FinalMirror", "LSU_FlatCable_",
+LD_NEIGHBORS = ("LSU_Case_print", "LSU_Lid", "LSU_Polygon", "LSU_PolygonMotor", "LSU_MotorPCB",
+                "LSU_Lens1", "LSU_Lens2", "LSU_BackMirror", "LSU_FinalMirror", "LSU_FlatCable_", "LSU_FoldMirror", "LSU_BaseOptica",
                 "LSU_Window", "LSU_Cradle", "LSU_Standoffs_", "LSU_Shims")
 # interferências de projeto: inserto de calor e autoatarraxante entram no plástico
 LD_ALLOW = (("LSU_LD405F_Insert_M3", "LSU_LD405_Pedestal_print"),
-            ("LSU_LD405F_Scr_M2x6", "LSU_LD405_Pedestal_print"))
+            ("LSU_LD405F_Scr_M2x6", "LSU_LD405_Pedestal_print"),
+            ("LSU_LD405F_Scr_M2x6", "LSU_LD405_DriverPlatform_print"))
 LD_NUT_CLEAR = 0.5           # porca sob o piso -> chapa do berço
 
 
@@ -362,7 +386,7 @@ def check_ld405(doc, R):
     if not hits:
         n = sum(_n_solids(o) for o in ld)
         R.ok(f"{len(ld)} objetos ({n} sólidos) sem interferência entre si nem com carcaça, tampa, óptica e berço")
-    lid = doc.getObject("LSU_Lid")
+    lid = doc.getObject("LSU_Lid_print")
     if lid:
         dmin, nm = min((o.Shape.distToShape(lid.Shape)[0], o.Name) for o in ld)
         (R.ok if dmin >= 0.5 else R.fail)(f"folga até a tampa: {dmin:.2f} mm ({nm})")
@@ -377,7 +401,7 @@ def check_ld405(doc, R):
     (R.ok if dmin >= LD_OPT_CLEAR else R.fail)(f"folga até leques/espelho final: {dmin:.2f} mm ({pair})")
     beam = doc.getObject("Beam_LD")
     if beam:
-        blk = [o.Name for o in nb + [x for x in ld if x.Name.endswith("_Slit")] if not o.Name.startswith("LSU_Polygon")
+        blk = [o.Name for o in nb + [x for x in ld if x.Name.endswith("_Slit")] if not o.Name.startswith(("LSU_Polygon", "LSU_FoldMirror"))
                and o.Shape.BoundBox.intersect(beam.Shape.BoundBox) and o.Shape.common(beam.Shape).Volume > VOL_TOL]
         (R.fail if blk else R.ok)("feixe até o polígono " + (f"bloqueado por {', '.join(blk)}" if blk else "livre"))
 
@@ -394,6 +418,10 @@ def check_optics(doc, R, p):
         top = board.Shape.BoundBox.ZMax
         d = top - zf
         (R.ok if abs(d) <= FOCUS_TOL else R.fail)(f"topo da placa z={top:.2f}, plano focal z={zf:.2f} (Δ {d:+.2f})")
+    fan, case = doc.getObject("Beam_Fan"), doc.getObject("LSU_Case_print")
+    if fan and case:                                  # espelho final -> placa: sai pela janela do piso
+        v = fan.Shape.common(case.Shape).Volume
+        (R.ok if v < 1e-3 else R.fail)(f"feixe de saída passa pela janela da carcaça (interseção {v:.3f} mm³)")
     scan = doc.getObject("Scan_Line")
     if scan and board:
         sb, bb = scan.Shape.BoundBox, board.Shape.BoundBox
@@ -464,6 +492,80 @@ def check_focus_ptr(doc, R, p):
     R.ok(f"ponto em y = {yt:.1f}: a placa fica sob ele com a mesa em dy = {lo:+.0f} … {hi:+.0f} (curso -75 … +85)")
     zb = blk.Shape.BoundBox.ZMin - (p["z_table"] + p["table_t"])
     (R.ok if zb >= 2.0 else R.fail)(f"folga do bloco até o topo da mesa: {zb:.2f} mm (mín. 2,0)")
+    _check_focus_adjust(doc, R, p, blk, ray, plate)
+
+
+FP_KEY_LEN = 150.0        # chave Allen 2,5 longa: comprimento livre pedido a partir da cabeça
+
+
+def _cross_xz(a0, a1, b0, b1):
+    """Interseção, no plano XZ, das retas a0-a1 e b0-b1 (devolve x, z)."""
+    dax, daz = a1.x - a0.x, a1.z - a0.z
+    dbx, dbz = b1.x - b0.x, b1.z - b0.z
+    den = dax * dbz - daz * dbx
+    t = ((b0.x - a0.x) * dbz - (b0.z - a0.z) * dbx) / den
+    return a0.x + t * dax, a0.z + t * daz
+
+
+def _ray_ends(sol):
+    ends = [f.CenterOfMass for f in sol.Faces if f.Surface.__class__.__name__ == "Plane"]
+    return sorted(ends, key=lambda q: q.z)                       # [alvo, boca]
+
+
+def _check_focus_adjust(doc, R, p, blk, ray, plate):
+    """Balancim do módulo da direita: giro livre, sensibilidade, acesso da chave e visada."""
+    rk, pin = doc.getObject("FocusPtr_Rocker_print"), doc.getObject("FocusPtr_Pivot_M3x18_DIN912")
+    adj = doc.getObject("FocusPtr_Adj_M3x12_DIN912")
+    if not (rk and pin and adj):
+        R.fail("medidor de foco sem balancim, pino ou parafuso de ajuste")
+        return
+    if CAD_DIR not in sys.path:
+        sys.path.insert(0, CAD_DIR)
+    from parts.focus_pointer import FP
+    FP_RANGE, FP_PITCH = FP["rk_range"], FP["pitch"]      # giro livre pedido (±°) e passo do M3 de ajuste
+    pb, ab = pin.Shape.BoundBox, adj.Shape.BoundBox
+    piv = App.Vector(pb.Center.x, pb.Center.y, pb.Center.z)
+    # giro livre: o balancim girado não pode tocar no bloco
+    worst = 0.0
+    for a in (-FP_RANGE, FP_RANGE):
+        s = rk.Shape.copy()
+        s.rotate(piv, App.Vector(0, 1, 0), a)
+        worst = max(worst, s.common(blk.Shape).Volume)
+    (R.ok if worst < 1e-3 else R.fail)(f"balancim gira ±{FP_RANGE:.0f}° sem tocar no bloco (interseção {worst:.3f} mm³)")
+    # sensibilidade: o M3 empurra o braço na horizontal, braço de alavanca = pino -> eixo do parafuso
+    lever = piv.z - ab.Center.z
+    sols = sorted(ray.Shape.Solids, key=lambda so: so.Volume)[-2:]
+    left, right = sorted(sols, key=lambda so: so.CenterOfMass.x)
+    l0, l1 = _ray_ends(left)
+    r0, r1 = _ray_ends(right)
+    _, z0 = _cross_xz(l0, l1, r0, r1)
+
+    def dz(deg):
+        rot = App.Rotation(App.Vector(0, 1, 0), deg)
+        q0, q1 = piv + rot.multVec(r0 - piv), piv + rot.multVec(r1 - piv)
+        return _cross_xz(l0, l1, q0, q1)[1] - z0
+
+    turn = math.degrees(FP_PITCH / lever)
+    R.ok(f"ajuste: alavanca {lever:.1f} mm; 1 volta do M3 = {turn:.2f}° = {dz(turn):+.2f} mm na altura do "
+         f"cruzamento (apertar {'sobe' if dz(turn) > 0 else 'desce'}); faixa ±{FP_RANGE:.0f}° = "
+         f"{dz(-FP_RANGE):+.1f} … {dz(FP_RANGE):+.1f} mm")
+    # acesso: chave Allen pela direita, no vão entre a chapa e a placa
+    a0 = App.Vector(ab.XMax + 0.5, ab.Center.y, ab.Center.z)
+    key = Part.makeCylinder(1.5, FP_KEY_LEN, a0, App.Vector(1, 0, 0))
+    hit = [o.Name for o in _geo_objs(doc) if not o.Name.startswith("FocusPtr_")
+           and o.Shape.BoundBox.intersect(key.BoundBox) and o.Shape.common(key).Volume > 1e-3]
+    (R.ok if not hit else R.fail)(f"chave Ø3 x {FP_KEY_LEN:.0f} pela direita até o parafuso de ajuste (z = {a0.z:.1f}): "
+                                  + ("livre" if not hit else "bate em " + ", ".join(hit)))
+    # visada: do ponto até a frente da máquina, passando 1 mm sob a borda da frente da chapa
+    pc = plate.Shape.BoundBox
+    tgt = App.Vector(l0.x, l0.y, p["z_focus"] + 0.3)
+    k = (pc.ZMin - 1.0 - tgt.z) / (pc.YMin - tgt.y)
+    eye = App.Vector(tgt.x, 0.0, tgt.z + k * (0.0 - tgt.y))
+    los = Part.makeCylinder(0.3, (tgt - eye).Length - 1.0, eye, tgt - eye)
+    hit = [o.Name for o in _geo_objs(doc) if o.Shape.BoundBox.intersect(los.BoundBox)
+           and o.Shape.common(los).Volume > 1e-4]
+    (R.ok if not hit else R.warn)(f"visada pela frente (olho em y = 0, z = {eye.z:.1f}) até o ponto: "
+                                  + ("livre" if not hit else "bate em " + ", ".join(hit)))
 
 
 def check_walls(doc, R):
@@ -538,7 +640,7 @@ def check_filament(doc, R):
 
 def get_doc(regen=False):
     if regen:
-        g = {}
+        g = {"__file__": os.path.join(CAD_DIR, "gen_mvp.py")}
         exec(open(os.path.join(CAD_DIR, "gen_mvp.py")).read(), g)
     try:
         return App.getDocument(DOC_NAME)

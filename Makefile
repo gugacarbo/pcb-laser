@@ -10,17 +10,20 @@ SRC     := cad/gen_mvp.py cad/mvp_params.py cad/bom.py $(wildcard cad/parts/*.py
 MODELO  := $(OUT)/mvp.FCStd
 
 .DEFAULT_GOAL := help
-.PHONY: help modelo check check-tudo peca grupo grupos oficial limpar
+.PHONY: help modelo check check-tudo peca lib lib-add grupo grupos oficial limpar hooks
 
 help:
 	@echo "make modelo        gera build/mvp.FCStd (só se algum .py mudou)      ~15-25 s"
 	@echo "make check         modelo + checagens rápidas (sem paredes)          ~20 s"
 	@echo "make check-tudo    modelo + todas as checagens (paredes com cache)   ~20 s-min"
 	@echo "make peca P=mod [F=func] [A='args']   uma peça isolada de cad/parts   ~2-5 s"
+	@echo "make lib [Q=texto | ID=id]    biblioteca de peças de fornecedor (cad/vendor/catalogo.toml)"
+	@echo "make lib-add F=x.step ID=nome  cadastra um STEP na biblioteca (SLDPRT: converta antes)"
 	@echo "make grupo G=base [CTX=1]    só um grupo (base|mesa|lsu|fixacoes|mesa/carro...) em build/grupos/; CTX=1 = resto transparente, CTX=base,fixacoes = só esses"
 	@echo "make grupos        todos os grupos"
-	@echo "    na GUI: exec(open('.../cad/tools/cores.py').read()); abrir('base')   (abre colorido)"
+	@echo "    na GUI: __file__='<repo>/cad/tools/cores.py'; exec(open(__file__).read()); abrir('base')   (abre colorido)"
 	@echo "make oficial       regrava cad/mvp.FCStd + BOM + docs/checagem.md (SEM cores: prefira a GUI)"
+	@echo "make hooks         instala o pre-commit do CASA (docs-check no que vai para o commit)"
 	@echo "make limpar        apaga build/ e o cache de geometria (.cache/)"
 	@echo "Opções: V=1 (saída completa), FC_NO_CACHE=1 (ignora o cache de geometria)"
 
@@ -30,6 +33,8 @@ $(MODELO): $(SRC)
 	@PCB_OUT=$(OUT) $(FC) cad/tools/gerar.py
 
 check: $(MODELO)
+	@$(FC) cad/tests/pe_perfil.py
+	@$(FC) cad/tests/biblioteca.py
 	@PCB_OUT=$(OUT) CHECKS_RAPIDO=1 $(FC) cad/checks.py
 	@echo "    relatório completo: build/checagem.md"
 
@@ -40,6 +45,13 @@ check-tudo: $(MODELO)
 peca:
 	@test -n "$(P)" || { echo "uso: make peca P=focus_pointer [F=parts] [A='args']"; exit 2; }
 	@PECA=$(P) FUNC=$(F) ARGS="$(A)" cad/tools/fc.sh cad/tools/peca.py
+
+lib:
+	@LIB_Q="$(Q)" LIB_ID="$(ID)" cad/tools/fc.sh cad/tools/lib.py
+
+lib-add:
+	@test -n "$(F)" -a -n "$(ID)" || { echo "uso: make lib-add F=/caminho/peca.step ID=nome"; exit 2; }
+	@LIB_F="$(F)" LIB_ID="$(ID)" cad/tools/fc.sh cad/tools/lib.py
 
 grupo: $(MODELO)
 	@test -n "$(G)" || { echo "uso: make grupo G=base|mesa|lsu|fixacoes|mesa/<sub> [CTX=1|grupo,...]"; exit 2; }
@@ -52,6 +64,9 @@ oficial:
 	@echo "ATENÇÃO: gerado sem interface, cad/mvp.FCStd fica sem cores (gere na GUI para tê-las)."
 	@$(FC) cad/tools/gerar.py
 	@$(FC) cad/checks.py
+
+hooks:
+	ln -sf ../../scripts/pre-commit .git/hooks/pre-commit
 
 limpar:
 	rm -rf $(OUT) .cache

@@ -19,7 +19,7 @@ def pilares(P, g, cy0, cy1, z_cb):
     e, xb, fy, ew = (g[k] for k in ('e', 'xb', 'fy', 'ew'))
     fix, out = [], []
     pl, pw = P["post_l"], P["post_wall"]
-    post_y = (cy0 + 4.0, min(cy1 - 4.0, fy - ew - 2.0) - pl)
+    post_y = (cy0 + 2.0, min(cy1 - 4.0, fy - ew - 2.0) - pl)   # frente 2 mm da borda: +4 invadia o monitor de potência sob a chapa
     post_ys = post_y if P["post_back"] else post_y[:1]    # só a frente, se não houver pilares de trás
     h_p = z_cb
     pwd = P["post_w"]
@@ -74,9 +74,9 @@ def referencias_lsu(P, g):
     """Cotas que o berço tira da LSU: fundo da chapa, colunas (compounds) e furos delas."""
     from . import lsu_brother
     from ._util import moved
-    sy, z_exit = g["sy"], g["z_exit"]
-    lparts, _ = lsu_brother.brother_parts(P["scan_len"])
-    z_low = next(moved(s, 0, sy, z_exit).BoundBox.ZMin for n, s, _, _ in lparts if n == "LSU_Housing")
+    sy, z_exit = g["sy_lsu"], g["z_exit"]
+    lparts, _ = lsu_brother.brother_parts(P["scan_len"], g["lsu_d"])
+    z_low = next(moved(s, 0, sy, z_exit).BoundBox.ZMin for n, s, _, _ in lparts if n == "LSU_Case_print")
     z_ct = z_low - P["cradle_clear"]
     brackets, base_holes = [], []
     for sgn in (-1, 1):

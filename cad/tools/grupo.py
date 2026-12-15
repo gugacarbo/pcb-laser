@@ -20,7 +20,19 @@ import os
 
 import FreeCAD as App
 
-ROOT = "/home/gustavo/apps/pcb-laser"
+def _pcb_raiz():
+    """Raiz do repo: $PCB_ROOT; senão sobe de __file__ (na GUI, defina-o antes do exec) ou da pasta atual."""
+    for d in (os.environ.get("PCB_ROOT"),
+              os.path.dirname(os.path.abspath(globals()["__file__"])) if "__file__" in globals() else None,
+              os.getcwd()):
+        while d:
+            if os.path.isfile(os.path.join(d, "AGENTS.md")) and os.path.isdir(os.path.join(d, "cad")):
+                return d
+            d = None if os.path.dirname(d) == d else os.path.dirname(d)
+    raise RuntimeError("raiz do pcb-laser não encontrada: defina PCB_ROOT ou __file__ antes do exec")
+
+
+ROOT = _pcb_raiz()
 GRUPOS = dict(base="G_Frame", mesa="G_Stage", lsu="G_LSU", fixacoes="G_Fix")
 SUBPREFIXO = dict(mesa="G_Y_")              # mesa/carro -> objeto G_Y_carro (Y_SUBGRUPOS no gen_mvp.py)
 

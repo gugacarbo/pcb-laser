@@ -1,7 +1,7 @@
 """Gerador da v2 (MVP) do PCB Laser: simples, barata e compacta.
 
 Uso dentro do FreeCAD (console Python ou via MCP):
-    exec(open("/home/gustavo/apps/pcb-laser/cad/gen_mvp.py").read())
+    __file__ = "<repo>/cad/gen_mvp.py"; exec(open(__file__).read())
 
 Documento: cad/mvp.FCStd (a v1 está no git: cad/versions/v1/ até o commit c4d5ff2).
 Depois de gerar, confira com cad/checks.py (ou cad/checar.sh --gerar, sem interface).
@@ -12,7 +12,8 @@ Conceito:
       fim de curso; a de trás leva o motor (acoplador dentro dela).
     - Mesa em varões Ø8 + 1 LM8LUU (longo) por lado.
     - Fuso Tr8 + NEMA17 atrás.
-    - LSU: Brother LU7176001 (MFC-8890DW), foco a ~18 mm da janela -> fica BAIXA.
+    - LSU: miolo óptico da Brother LU7176001 (MFC-8890DW) numa caixa impressa compacta
+      (LSU_Case_print + tampa plana, 150 mm úteis), foco a ~18 mm da janela -> fica BAIXA.
       Chapa de alumínio 3 mm (berço) sobre 4 pilares impressos nas longarinas; 6 colunas
       impressas (uma por orelha) seguram a LSU inclinada 5° (como na impressora), e o
       feixe sai na vertical.
@@ -27,14 +28,26 @@ import sys
 import FreeCAD as App
 import Part
 
-_CAD_DIR = "/home/gustavo/apps/pcb-laser/cad"
+def _pcb_raiz():
+    """Raiz do repo: $PCB_ROOT; senão sobe de __file__ (na GUI, defina-o antes do exec) ou da pasta atual."""
+    for d in (os.environ.get("PCB_ROOT"),
+              os.path.dirname(os.path.abspath(globals()["__file__"])) if "__file__" in globals() else None,
+              os.getcwd()):
+        while d:
+            if os.path.isfile(os.path.join(d, "AGENTS.md")) and os.path.isdir(os.path.join(d, "cad")):
+                return d
+            d = None if os.path.dirname(d) == d else os.path.dirname(d)
+    raise RuntimeError("raiz do pcb-laser não encontrada: defina PCB_ROOT ou __file__ antes do exec")
+
+
+_CAD_DIR = os.path.join(_pcb_raiz(), "cad")
 if _CAD_DIR not in sys.path:
     sys.path.insert(0, _CAD_DIR)
 for _k in [k for k in sys.modules if k in ("parts", "bom", "mvp_params") or k.startswith("parts.")]:
     del sys.modules[_k]
 import bom  # noqa: E402
-from parts import (beam_monitor, berco, cabeceira, fasteners, focus_pointer, linear_motion,  # noqa: E402
-                   lsu_brother, mesa, motors, profiles)  # noqa: E402
+from parts import (base_optica, beam_monitor, berco, cabeceira, fasteners, focus_pointer, linear_motion,  # noqa: E402
+                   lsu_brother, mesa, motors, pe_perfil, profiles)  # noqa: E402
 from parts._util import moved, poly_face, round_edges, rounded_box  # noqa: E402
 
 from mvp_params import P, derivadas  # noqa: E402  (parâmetros: edite em cad/mvp_params.py)
@@ -51,7 +64,7 @@ BOM_PATHS = dict(csv_path=os.path.join(_OUT or os.path.join(_CAD_DIR, "gerados")
 COL = dict(
     alu=(0.75, 0.77, 0.80), steel=(0.35, 0.37, 0.40), black=(0.12, 0.12, 0.12),
     pcb=(0.10, 0.45, 0.20), copper=(0.80, 0.50, 0.25), beam=(0.55, 0.20, 0.95),
-    print=(0.95, 0.55, 0.10), print2=(0.20, 0.55, 0.85), table=(0.55, 0.58, 0.62),
+    print=(0.10, 0.35, 0.80), print2=(0.20, 0.55, 0.85), table=(0.55, 0.58, 0.62),
     zinc=(0.60, 0.62, 0.58),
 )
 V = App.Vector
@@ -107,6 +120,16 @@ Y_SUBGRUPOS = [
     ("G_Y_fimcurso", "Fim de curso", False, ("Endstop",)),
 ]
 
+# subgrupos da óptica (pasta G_Optics): (objeto, rótulo, prefixos dos nomes).
+OPTICS_SUBGRUPOS = [
+    ("G_O_base", "Base óptica", ("LSU_BaseOptica",)),
+    ("G_O_rotor", "Rotor e motor", ("LSU_Polygon", "LSU_MotorPCB", "LSU_FlatCable")),
+    ("G_O_espelhos", "Espelhos, lentes e janela",
+     ("LSU_Lens", "LSU_BackMirror", "LSU_FinalMirror", "LSU_Window", "LSU_FoldMirror")),
+    ("G_O_ld405", "Diodo 405 nm", ("LSU_LD405", "LSU_Laser405")),
+    ("G_O_feixes", "Feixes e varredura (visual)", ("Beam_", "Scan_Line")),
+]
+
 
 def lm8luu(L=45.0):
     b = Part.makeCylinder(7.5, L, V(0, -L / 2, 0), V(0, 1, 0))
@@ -139,17 +162,32 @@ def build():
             es_obj.ViewObject.DiffuseColor = es_cols
     B.add("G_Frame", "End_Front_print", front, COL["print"])
     cap_back = B.add("G_Frame", "End_Back_print", back, COL["print"])
-    pads = []
-    if P["feet"]:                                     # pastilhas de borracha sob os 4 cantos
+    if P["feet"]:
+        pads = []
         for sgn in (-1, 1):
             for wy0 in (0.0, fy - ew):
                 for yy in (wy0 + 7.0, wy0 + ew - 7.0):
                     pads.append(Part.makeCylinder(6.0, 2.0, V(sgn * (xb + P["foot_wall"] / 2), yy, -P["foot_h"] - 2.0)))
-    else:                                             # sem pés: 4 pastilhas altas direto sob as longarinas
-        for sgn in (-1, 1):
-            for yy in (10.0, fy - 10.0):
-                pads.append(Part.makeCylinder(6.0, P["pad_h"], V(sgn * xb, yy, -P["pad_h"])))
-    B.add("G_Frame", "FootPads", Part.makeCompound(pads), COL["black"])
+        B.add("G_Frame", "FootPads", Part.makeCompound(pads), COL["black"])
+    else:
+        for side, sx in (("L", -1), ("R", 1)):
+            for end, yy in (("Front", 0.0), ("Back", fy - 20.0)):
+                foot = pe_perfil.pe(folga=P["profile_foot_clearance"], altura=P["pad_h"])
+                B.add("G_Frame", f"Foot_Profile_{side}_{end}_print", moved(foot, sx * xb, yy, 0), COL["print"])
+                pad = pe_perfil.borracha(altura=P["pad_h"])
+                B.add("G_Frame", f"FootRubber_{side}_{end}", moved(pad, sx * xb, yy, 0), COL["black"])
+                cx, cy = sx * xb, yy + 10.0
+                screw_seat = profiles.P2020["slot_depth"] - 10.0  # ponta do M3×10 encosta no fundo do rasgo
+                screw = fasteners.din912(3.0, 10.0)
+                screw.rotate(V(0, 0, 0), V(1, 0, 0), 180)
+                screw.translate(V(cx, cy, screw_seat))
+                washer = moved(fasteners.washer_din125(3.0), cx, cy, screw_seat)
+                nut = fasteners.nut_din934(3.0)
+                nut.rotate(V(0, 0, 0), V(0, 0, 1), 30)
+                nut.translate(V(cx, cy, 6.1 - 2 * P["profile_foot_clearance"] - 2.5))
+                B.add("G_Frame", f"FootFix_{side}_{end}_Scr_M3x10_DIN912", screw, COL["steel"])
+                B.add("G_Frame", f"FootFix_{side}_{end}_Washer_M3_DIN125", washer, COL["zinc"])
+                B.add("G_Frame", f"FootFix_{side}_{end}_Nut_M3_DIN934", nut, COL["zinc"])
 
     # ================= Mesa Y =================
     f_ = mesa.furos(P, g)
@@ -219,28 +257,27 @@ def build():
     B.group("G_LSU", "LSU (óptica + berço)")
     B.group("G_Optics", "Óptica (Brother LU7176001)", "G_LSU")
     B.group("G_Portal", "Berço da LSU (chapa + pilares + berços)", "G_LSU")
-    lparts, linfo = lsu_brother.brother_parts(P["scan_len"])
+    lparts, linfo = lsu_brother.brother_parts(P["scan_len"], g["lsu_d"])
     lcol = dict(lsu_body=(0.22, 0.22, 0.24), steel=COL["steel"], glass=(0.55, 0.80, 0.95),
                 mirror=(0.85, 0.88, 0.92), pcb=COL["pcb"], black=COL["black"], alu=COL["alu"], beam=COL["beam"],
                 print=COL["print"], print2=COL["print2"], brass=(0.80, 0.65, 0.30),
                 white=(0.92, 0.92, 0.88), wire_red=(0.85, 0.10, 0.10), wire_black=(0.08, 0.08, 0.08))
     z_low = None
     for nm, shp, ck, tr in lparts:
-        o = B.add("G_Optics", nm, moved(shp, 0, sy, z_exit), lcol[ck], transp=tr)
-        if nm == "LSU_Housing":
-            o.Label = "LSU_Housing (Brother LU7176001)"
-            hb = o.Shape.BoundBox
-            z_low = hb.ZMin
-        if nm == "LSU_Lid":
-            o.addProperty("App::PropertyBool", "Oculto", "Visual", "abre oculto na GUI")
-            o.Oculto = True
-            if App.GuiUp:
-                o.ViewObject.Visibility = False
+        mshp = moved(shp, 0, g["sy_lsu"], z_exit)
+        if nm == "LSU_Case_print":
+            z_low = mshp.BoundBox.ZMin
+            continue                                  # case impressa removida temporariamente da montagem
+        if nm in ("LSU_Lid_print", "LSU_Lid_Screws"):
+            continue
+        B.add("G_Optics", nm, mshp, lcol[ck], transp=tr)
     half = P["scan_len"] / 2
     hw, zf = linfo["hw_final"], z_exit + linfo["final_mirror"].z
     fan = poly_face([(-hw, sy - 0.3, zf), (hw, sy - 0.3, zf), (half, sy - 0.3, z_focus), (-half, sy - 0.3, z_focus)])
     B.add("G_Optics", "Beam_Fan", fan.extrude(V(0, 0.6, 0)), COL["beam"], transp=60)
     B.add("G_Optics", "Scan_Line", Part.makeBox(P["scan_len"], 0.6, 0.2, V(-half, sy - 0.3, z_focus)), COL["beam"])
+    for nm, shp, ck in base_optica.parts():
+        B.add("G_Optics", nm, moved(shp, 0, g["sy_lsu"], z_exit), COL[ck])
 
     ct = P["cradle_t"]
     z_ct = z_low - P["cradle_clear"]                  # topo da chapa
@@ -249,19 +286,12 @@ def build():
     brackets, base_holes = [], []
     for side, sgn in (("L", -1), ("R", 1)):
         cols = lsu_brother.standoffs(sgn, z_ct - z_exit, P["lsu_shim"])
-        comp = Part.makeCompound([moved(c, 0, sy, z_exit) for c, _ in cols])
+        comp = Part.makeCompound([moved(c, 0, g["sy_lsu"], z_exit) for c, _ in cols])
         brackets.append(comp)
-        base_holes += [(x, sy + y) for _, (x, y) in cols]
+        base_holes += [(x, g["sy_lsu"] + y) for _, (x, y) in cols]
         B.add("G_Portal", f"LSU_Standoffs_{side}_print", comp, COL["print"])
-    # calços de foco (arruelas M3) entre cada orelha e o berço
+    # calços de foco (LSU_Shims) removidos junto com a carcaça da LSU
     tl, tw_, tt = linfo["tab_size"]
-    shims = []
-    for hx, hy, hz in linfo["tab_holes"]:
-        w = Part.makeCylinder(3.5, P["lsu_shim"], V(0, 0, -P["lsu_shim"])).cut(
-            Part.makeCylinder(1.7, P["lsu_shim"], V(0, 0, -P["lsu_shim"])))
-        w.rotate(V(0, 0, 0), V(1, 0, 0), linfo["tilt"])
-        shims.append(moved(w, hx, sy + hy, z_exit + hz))
-    B.add("G_Optics", "LSU_Shims", Part.makeCompound(shims), COL["zinc"])
 
     # pilares na lateral de fora das longarinas (a mesa larga passa entre eles):
     # frente e trás, presos por 2 M5 no rasgo de fora; insertos M5 no topo
@@ -318,14 +348,12 @@ def build():
         # janela; os pontos se juntam no topo da placa
         fp = dict(ht=z_cb - z_focus)
         cy_fp = P["focus_ptr_y"] - focus_pointer.FP["y_t"]                 # y local 0 = borda de trás da janela
-        bx0, bx1, by0, by1 = focus_pointer.FP["blk"][:4]
-        wc, acc = 0.5, 14.0                                               # folga em volta do bloco; acesso à frente (parafusos de mira + chave)
-        plate = plate.cut(Part.makeBox(bx1 - bx0 + 2 * wc, by1 - by0 + wc + acc, ct,
-                                       V(bx0 - wc, cy_fp + by0 - acc, z_cb)))
+        wx0, wx1, wy0, wy1 = focus_pointer.window()                       # a parte de cima do bloco passa por ela
+        plate = plate.cut(Part.makeBox(wx1 - wx0, wy1 - wy0, ct, V(wx0, cy_fp + wy0, z_cb)))
         for x, y in focus_pointer.FP["screws"]:
             plate = plate.cut(Part.makeCylinder(1.25, ct, V(x, cy_fp + y, z_cb)))    # rosca M3 na chapa
-        fpcol = dict(print2=COL["print2"], brass=(0.80, 0.65, 0.30), glass=(0.55, 0.80, 0.95),
-                     black=COL["black"], steel=COL["steel"], red=(0.95, 0.10, 0.10))
+        fpcol = dict(print=COL["print"], print2=COL["print2"], brass=(0.80, 0.65, 0.30), glass=(0.55, 0.80, 0.95),
+                     black=COL["black"], steel=COL["steel"], red=(0.95, 0.10, 0.10), wire=(0.70, 0.12, 0.10))
         for nm, shp, ck in focus_pointer.parts(fp):
             B.add("G_Portal" if not nm.startswith("Beam_") else "G_Optics", nm, moved(shp, 0, cy_fp, z_cb),
                   fpcol[ck], transp=30 if ck == "red" else 0)
@@ -358,6 +386,20 @@ def build():
         mov.addProperty("App::PropertyFloat", prop, "Curso", "deslocamento Y válido (mm)")
         setattr(mov, prop, val)
 
+    # subgrupos da óptica (pasta G_Optics)
+    opt_grp = B.groups["G_Optics"]
+    for gname, label, pref in OPTICS_SUBGRUPOS:
+        sg = doc.addObject("App::DocumentObjectGroup", gname)
+        sg.Label = label
+        opt_grp.addObject(sg)
+        for o in list(opt_grp.Group):
+            if o.TypeId == "Part::Feature" and o.Name.startswith(pref):
+                opt_grp.removeObject(o)
+                sg.addObject(o)
+    sobra_o = [o.Name for o in opt_grp.Group if o.TypeId == "Part::Feature"]
+    if sobra_o:
+        print(f"  aviso: peças da óptica sem subgrupo (OPTICS_SUBGRUPOS): {sobra_o}")
+
     # ================= BOM: o que não está modelado =================
     bom.write_extras(doc, [
         ("Inserto roscado M3 x 5,7 (heat-set, furo Ø4,0)", "Fixação", "", 8 + 4, "topo dos blocos LM8LUU (8) e do suporte da porca T8 (4)"),
@@ -372,6 +414,8 @@ def build():
         ("Parafuso M3x10 DIN 912", "Fixação", "", 6, "orelhas da LSU -> colunas (no lugar dos Taptite M3x6)"),
         ("Inserto roscado M3 (heat-set)", "Fixação", "", 12, "colunas da LSU (6 no topo, 6 na base)"),
         ("Arruela M3 (calço de foco, sortidas)", "Fixação", "", 18, "ajuste de foco: calços sob as orelhas"),
+        ("Parafuso M3x8 DIN 912", "Fixação", "", 6, "tampa plana da caixa da LSU -> bossas do rim (insertos M3)"),
+        ("Inserto roscado M3 x 5,7 (heat-set, furo Ø4,0)", "Fixação", "", 6, "bossas do rim da caixa da LSU (tampa)"),
         ("Parafuso M2x10 autoatarraxante cabeça panela", "Fixação", "", 2, "micro chave -> cabeceira de trás (de cima)"),
         ("Pasta térmica (não condutiva)", "Outros", "", 1, "diodo 405: módulo -> sela"),
         ("Fio de silicone 26 AWG, vermelho e preto", "Outros", "", 1, "diodo 405: ~15 cm de cada (pinos -> J1)"),
@@ -385,12 +429,13 @@ def build():
          "monitor de potência: Rf 10–47 kΩ, Cf 10–100 pF, filtro RC, desacoplamento 100 nF"),
     ] if P["beam_mon"] else []) + ([
         ("Cabo 2 vias ~0,2 mm², ~0,6 m", "Outros", "", 1, "medidor de foco: módulos -> 5 V (chave ou pino do Pico)"),
+        ("Cola epóxi bicomponente", "Outros", "", 1, "medidor de foco: fixa os módulos 650 nm no bloco e no balancim"),
     ] if P["focus_ptr"] else []))
 
     # ================= Parâmetros =================
     sh = doc.addObject("Spreadsheet::Sheet", "Params")
     derived = dict(frame_x=fx, frame_y=fy, scan_y=sy, z_rod=z_rod, z_table=z_tb, z_focus=z_focus,
-                   z_lsu_exit=z_exit, z_lsu_low=z_low, z_cradle_top=z_ct, post_h=h_p,
+                   z_lsu_exit=z_exit, lsu_focus_real=g["opt"]["focus"], scan_y_lsu=g["sy_lsu"], z_lsu_low=z_low, z_cradle_top=z_ct, post_h=h_p,
                    travel_min=tp_min, travel_max=tp_max)
     sh.set("A1", "Parâmetro"); sh.set("B1", "Valor (mm)")
     for row, (k, v) in enumerate(list(P.items()) + [("--derivados--", "")] + list(derived.items()), start=2):

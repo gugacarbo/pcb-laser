@@ -1,0 +1,82 @@
+[
+  {
+    "id": "SPEC-0001",
+    "path": "docs/specs/0001-cotas-da-lsu-vem-de-medicao-da-peca-real.md",
+    "layer": "specs",
+    "title": "Cotas da LSU vêm de medição da peça real",
+    "status": "draft",
+    "builds-on": [],
+    "superseded-by": null,
+    "implemented-by": []
+  },
+  {
+    "id": "SPEC-0002",
+    "path": "docs/specs/0002-medidor-de-foco-e-uma-peca-imprimivel-validada.md",
+    "layer": "specs",
+    "title": "Medidor de foco é uma peça imprimível validada",
+    "status": "draft",
+    "builds-on": [],
+    "superseded-by": null,
+    "implemented-by": []
+  },
+  {
+    "id": "SPEC-0003",
+    "path": "docs/specs/0003-pes-integrados-as-cabeceiras-geram-solido-valido.md",
+    "layer": "specs",
+    "title": "Pés integrados às cabeceiras geram sólido válido",
+    "status": "draft",
+    "builds-on": [],
+    "superseded-by": null,
+    "implemented-by": []
+  },
+  {
+    "id": "SPEC-0004",
+    "path": "docs/specs/0004-pes-impressos-encaixados-no-rasgo-inferior-dos-perfis-2020.md",
+    "layer": "specs",
+    "title": "Pés impressos encaixam no rasgo inferior dos perfis 2020",
+    "status": "accepted",
+    "builds-on": [],
+    "superseded-by": null,
+    "implemented-by": []
+  },
+  {
+    "id": "SPEC-0005",
+    "path": "docs/specs/0005-furo-passante-m3-e-rebaixo-nos-pes-dos-perfis.md",
+    "layer": "specs",
+    "title": "Furo passante M3 e rebaixo nos pés dos perfis",
+    "status": "accepted",
+    "builds-on": [],
+    "superseded-by": null,
+    "implemented-by": []
+  },
+  {
+    "id": "SPEC-0006",
+    "path": "docs/specs/0006-alojamento-superior-de-porca-m3-nos-pes.md",
+    "layer": "specs",
+    "title": "Alojamento superior de porca M3 nos pés",
+    "status": "accepted",
+    "builds-on": [],
+    "superseded-by": null,
+    "implemented-by": []
+  },
+  {
+    "id": "SPEC-0007",
+    "path": "docs/specs/0007-pe-de-perfil-travado-por-parafuso-de-pressao.md",
+    "layer": "specs",
+    "title": "Pé de perfil travado por parafuso de pressão",
+    "status": "accepted",
+    "builds-on": [],
+    "superseded-by": null,
+    "implemented-by": []
+  },
+  {
+    "id": "SPEC-0008",
+    "path": "docs/specs/0008-pes-arredondados-com-borracha-adesiva-inferior.md",
+    "layer": "specs",
+    "title": "Pés arredondados com borracha adesiva inferior",
+    "status": "accepted",
+    "builds-on": [],
+    "superseded-by": null,
+    "implemented-by": []
+  }
+]
