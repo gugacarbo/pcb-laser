@@ -43,7 +43,8 @@ Confira com `make lib ID=<id>` até a caixa e os pontos fazerem sentido. Medidas
 ## 4. Usar na montagem
 
 ```python
-from parts import biblioteca
+from ponte import modulo
+biblioteca = modulo("biblioteca")                # em cad/b123d/, use `import biblioteca`
 s = biblioteca.peca("limit_switch_l1")          # cópia no referencial de montagem
 furo = biblioteca.ponto("limit_switch_l1", "furo_esq")
 s.translate(destino - furo)                      # posiciona pelo ponto nomeado

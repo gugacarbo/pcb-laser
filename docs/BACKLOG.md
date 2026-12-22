@@ -16,3 +16,6 @@ the table format is flagged explicitly, never ignored in silence.
 | 0006 | Alojamento superior de porca M3 nos pés | 2026-12-07 | in use |
 | 0007 | Pé de perfil travado por parafuso de pressão | 2026-12-07 | in use |
 | 0008 | Pés arredondados com borracha adesiva inferior | 2026-12-07 | in use |
+| 0009 | Espelho do fundo com ajuste fino de angulo | 2026-12-21 | in use |
+| 0010 | Lentes e espelho final apoiados em pontos definidos | 2026-12-21 | in use |
+| 0011 | Motor do polígono e laser apoiados na base óptica | 2026-12-22 | in use |

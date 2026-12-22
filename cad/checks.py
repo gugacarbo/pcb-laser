@@ -77,10 +77,24 @@ REPORT_MD = os.path.join(_OUT or os.path.join(os.path.dirname(CAD_DIR), "docs"),
 # objetos fora das checagens geométricas (feixes, linhas, peças que se cruzam por desenho)
 SKIP_PREFIX = ("Beam_", "Scan_Line", "LSU_Lid", "LeadScrew_Tr8_thread", "Fix_")
 # da LSU só entram a carcaça, a chapa, os calços e as colunas (o miolo é interno)
-LSU_KEEP = ("LSU_Case_print", "LSU_BaseOptica_print", "LSU_Cradle", "LSU_Shims", "LSU_Standoffs_")
+LSU_KEEP = ("LSU_Case_print", "LSU_BaseOptica_print", "LSU_MirrorMount_", "LSU_LensClamp_", "LSU_LensShim_", "LSU_RotorMount_", "LSU_LaserMount_", "LSU_Cradle", "LSU_Shims", "LSU_Standoffs_")
 
 # pares que se tocam ou se cruzam de propósito (eixo no furo, rolamento no varão...)
 CONTACT_OK = [
+    # suporte ajustável do espelho do fundo: insertos no plástico e parafusos neles
+    ("LSU_MirrorMount_Insert_M3x4_adj", "LSU_MirrorMount_Carrier_print"),
+    ("LSU_MirrorMount_Insert_M3x4_pull", "LSU_BaseOptica_print"),
+    ("LSU_MirrorMount_Adj_M3x12", "LSU_MirrorMount_Insert_M3x4_adj"),
+    ("LSU_MirrorMount_Scr_M3x20", "LSU_MirrorMount_Insert_M3x4_pull"),
+    # garras das lentes: insertos na base e parafusos neles
+    ("LSU_RotorMount_Insert_M3x4", "LSU_BaseOptica_print"),
+    ("LSU_RotorMount_Insert_M3x4", "LSU_RotorMount_Plate_print"),
+    ("LSU_RotorMount_Scr_M3x", "LSU_RotorMount_Insert_M3x4"),
+    ("LSU_LaserMount_Insert_M3x4", "LSU_BaseOptica_print"),
+    ("LSU_LaserMount_Insert_M3x4", "LSU_LaserMount_Carriage_print"),
+    ("LSU_LaserMount_Scr_M3x16", "LSU_LaserMount_Insert_M3x4"),
+    ("LSU_LensClamp_Insert_M3x4", "LSU_BaseOptica_print"),
+    ("LSU_LensClamp_Scr_M3x16", "LSU_LensClamp_Insert_M3x4"),
     ("LeadScrew_Tr8_core", "Coupler_5x8"),
     ("NEMA17_Y_Shaft", "Coupler_5x8"),
     ("LeadScrew_Tr8_core", "Bearing_608"),
@@ -340,8 +354,8 @@ def check_gaps(doc, R, gaps):
 
 
 LD_NEIGHBORS = ("LSU_Case_print", "LSU_Lid", "LSU_Polygon", "LSU_PolygonMotor", "LSU_MotorPCB",
-                "LSU_Lens1", "LSU_Lens2", "LSU_BackMirror", "LSU_FinalMirror", "LSU_FlatCable_", "LSU_FoldMirror", "LSU_BaseOptica",
-                "LSU_Window", "LSU_Cradle", "LSU_Standoffs_", "LSU_Shims")
+                "LSU_Lens1", "LSU_Lens2", "LSU_BackMirror", "LSU_FinalMirror", "LSU_FlatCable_", "LSU_BaseOptica", "LSU_RotorMount_", "LSU_LaserMount_", "LSU_LensClamp_",
+                "LSU_Cradle", "LSU_Standoffs_", "LSU_Shims")
 # interferências de projeto: inserto de calor e autoatarraxante entram no plástico
 LD_ALLOW = (("LSU_LD405F_Insert_M3", "LSU_LD405_Pedestal_print"),
             ("LSU_LD405F_Scr_M2x6", "LSU_LD405_Pedestal_print"),
@@ -401,7 +415,7 @@ def check_ld405(doc, R):
     (R.ok if dmin >= LD_OPT_CLEAR else R.fail)(f"folga até leques/espelho final: {dmin:.2f} mm ({pair})")
     beam = doc.getObject("Beam_LD")
     if beam:
-        blk = [o.Name for o in nb + [x for x in ld if x.Name.endswith("_Slit")] if not o.Name.startswith(("LSU_Polygon", "LSU_FoldMirror"))
+        blk = [o.Name for o in nb + [x for x in ld if x.Name.endswith("_Slit")] if not o.Name.startswith("LSU_Polygon")
                and o.Shape.BoundBox.intersect(beam.Shape.BoundBox) and o.Shape.common(beam.Shape).Volume > VOL_TOL]
         (R.fail if blk else R.ok)("feixe até o polígono " + (f"bloqueado por {', '.join(blk)}" if blk else "livre"))
 
@@ -521,7 +535,8 @@ def _check_focus_adjust(doc, R, p, blk, ray, plate):
         return
     if CAD_DIR not in sys.path:
         sys.path.insert(0, CAD_DIR)
-    from parts.focus_pointer import FP
+    from ponte import modulo
+    FP = modulo("focus_pointer").FP
     FP_RANGE, FP_PITCH = FP["rk_range"], FP["pitch"]      # giro livre pedido (±°) e passo do M3 de ajuste
     pb, ab = pin.Shape.BoundBox, adj.Shape.BoundBox
     piv = App.Vector(pb.Center.x, pb.Center.y, pb.Center.z)

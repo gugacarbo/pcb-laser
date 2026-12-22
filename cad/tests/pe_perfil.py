@@ -5,10 +5,11 @@ import sys
 sys.path.insert(0, os.path.join(os.environ['PCB_ROOT'], 'cad'))
 import FreeCAD as App
 import Part
-from parts import profiles, fasteners
+from ponte import modulo
 from parts._util import poly_face
+profiles, fasteners = modulo('profiles'), modulo('fasteners')
 try:
-    from parts import pe_perfil
+    pe_perfil = modulo('pe_perfil')
 except ImportError:
     print('RESULTADO: FALHOU — peça de pé ausente')
     raise AssertionError('peça de pé ausente')

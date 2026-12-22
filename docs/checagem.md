@@ -1,6 +1,6 @@
 # Relatório das checagens do modelo
 
-Gerado por `cad/checks.py` em 2026-12-15 18:41, a partir de `cad/mvp.FCStd`. Não edite: ele é refeito a cada `cad/checar.sh`.
+Gerado por `cad/checks.py` em 2026-12-15 19:45, a partir de `cad/mvp.FCStd`. Não edite: ele é refeito a cada `cad/checar.sh`.
 
 Resultado: **OK**: 7 aviso(s)
 
@@ -17,11 +17,11 @@ Resultado: **OK**: 7 aviso(s)
 ## Peças
 
 - ✅ todas as formas válidas
-- ✅ 21 peças impressas, 26 sólidos, cabem em 220×220×250
+- ✅ 19 peças impressas, 20 sólidos, cabem em 220×220×250
 
 ## Colisões
 
-- ✅ 64 peças fixas sem interferência
+- ✅ 62 peças fixas sem interferência
 - ✅ mesa móvel sem interferência em 9 posições (-75 → +85)
 
 ## Folgas
@@ -44,7 +44,7 @@ Resultado: **OK**: 7 aviso(s)
 ## Diodo 405 nm (dentro da LSU)
 
 - ✅ 8 objetos (10 sólidos) sem interferência entre si nem com carcaça, tampa, óptica e berço
-- ✅ folga até leques/espelho final: 8.06 mm (LSU_LD405_Heatsink x Beam_Fan_2)
+- ✅ folga até leques/espelho final: 8.23 mm (LSU_LD405_Heatsink x Beam_Fan_2)
 - ✅ feixe até o polígono livre
 
 ## Óptica e curso
@@ -59,7 +59,7 @@ Resultado: **OK**: 7 aviso(s)
 - ✅ feixe até o sensor livre de BeamMon_Block_print (interseção 0.000 mm³)
 - ✅ feixe até o sensor livre de LSU_Cradle (interseção 0.000 mm³)
 - ✅ folga até o topo da mesa (que passa por baixo): 3.00 mm (mín. 2,0)
-- ✅ sensor em x = 79.7..82.3 na face (z = 59.5, +7.9 mm do foco); no plano focal equivale a X = 83.6..86.4
+- ✅ sensor em x = 79.7..82.3 na face (z = 59.5, +7.9 mm do foco); no plano focal equivale a X = 83.6..86.3
 - ✅ dentro da sobra da varredura (75 < X < ~108 da LSU)
 
 ## Medidor de foco (2 ponteiros 650 nm)
@@ -67,36 +67,34 @@ Resultado: **OK**: 7 aviso(s)
 - ✅ feixes livres do bloco e da chapa (interseção 0.000 mm³)
 - ✅ pontos convergem a z = 51.60 (plano focal 51.60, Δ +0.00)
 - ✅ ponto em y = 167.0: a placa fica sob ele com a mesa em dy = -24 … +85 (curso -75 … +85)
-- ✅ folga do bloco até o topo da mesa: 6.55 mm (mín. 2,0)
+- ✅ folga do bloco até o topo da mesa: 8.65 mm (mín. 2,0)
 - ✅ balancim gira ±5° sem tocar no bloco (interseção 0.000 mm³)
-- ✅ ajuste: alavanca 9.7 mm; 1 volta do M3 = 2.95° = +1.17 mm na altura do cruzamento (apertar sobe); faixa ±5° = -2.0 … +2.0 mm
-- ✅ chave Ø3 x 150 pela direita até o parafuso de ajuste (z = 62.2): livre
-- ✅ visada pela frente (olho em y = 0, z = 74.5) até o ponto: livre
+- ✅ ajuste: alavanca 9.7 mm; 1 volta do M3 = 2.95° = +1.25 mm na altura do cruzamento (apertar sobe); faixa ±5° = -2.1 … +2.1 mm
+- ✅ chave Ø3 x 150 pela direita até o parafuso de ajuste (z = 65.1): livre
+- ✅ visada pela frente (olho em y = 0, z = 79.4) até o ponto: livre
 
 ## Filamento (estimativa da BOM)
 
-- ✅ total ≈ 391 g
+- ✅ total ≈ 394 g
 
 | Peça | g |
 |---|---|
-| `LSU_BaseOptica_print` | 89 |
+| `LSU_BaseOptica_print` | 111 |
 | `End_Back_print` | 58 |
 | `End_Front_print` | 54 |
-| `FocusPtr_Block_print` | 26 |
+| `FocusPtr_Block_print` | 27 |
 | `LM8LUU_Block_R_print` | 21 |
 | `LM8LUU_Block_L_print` | 21 |
-| `Post_RF_print` | 15 |
-| `Post_RB_print` | 15 |
-| `Post_LF_print` | 15 |
-| `Post_LB_print` | 15 |
+| `Post_RF_print` | 16 |
+| `Post_RB_print` | 16 |
+| `Post_LF_print` | 16 |
+| `Post_LB_print` | 16 |
 | `NutBracket_print` | 12 |
-| `LSU_Standoffs_R_print` | 11 |
-| `LSU_Standoffs_L_print` | 11 |
-| `BeamMon_Block_print` | 9 |
+| `BeamMon_Block_print` | 11 |
 | `Foot_Profile_R_Front_print` | 4 |
 | `Foot_Profile_R_Back_print` | 4 |
 | `Foot_Profile_L_Front_print` | 4 |
 | `Foot_Profile_L_Back_print` | 4 |
-| `FocusPtr_Rocker_print` | 2 |
 | `Reg_Fence_print` | 1 |
 | `Reg_Clamp_print` | 1 |
+| `FocusPtr_Rocker_print` | 1 |

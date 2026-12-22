@@ -53,7 +53,6 @@ Soma de cada peça em todos os usos (perfil e varão em mm, sem perda de corte).
 | Impresso 3D | Bloco do monitor de potência fixo (BPW34 + TIA) | **1 un** | sob a chapa do berço, ponta +X da varredura; PETG preto |
 | Impresso 3D | Cabeceira da frente (varões + 608 + fim de curso) | **1 un** | PETG, 20% gyroid; prende as longarinas |
 | Impresso 3D | Cabeceira de trás (varões + motor) | **1 un** | PETG, 20% gyroid; prende as longarinas |
-| Impresso 3D | Coluna da orelha da LSU (topo a 5°) | **6 un** | PETG 40%; 3 alturas (frente/meio/trás), 2 de cada; inserto M3 em cima e embaixo |
 | Impresso 3D | Esquadro de registro da placa (canto frente-esquerda) | **1 un** | 1,4 mm de altura: abaixo da superfície da placa |
 | Impresso 3D | Pilar do berço da LSU | **4 un** | PETG, 4 perímetros, 40% gyroid; 2× M5 no rasgo de fora da longarina, 2 insertos M5 no topo |
 | Impresso 3D | Presilha da placa (borda de trás) | **2 un** | PETG; cobre 3 mm da placa |
@@ -85,21 +84,20 @@ PETG 1.75 mm, 1.27 g/cm³; casca 1.2 mm (perímetros + topo/fundo), preenchiment
 
 | Peça | Qtd | g (total) | m (total) |
 |---|---:|---:|---:|
-| Base óptica única da LSU (rotor + lentes + espelhos) | 1 | 89 | 29.2 |
-| Pilar do berço da LSU | 4 | 62 | 20.1 |
+| Base óptica única da LSU (rotor + lentes + espelhos) | 1 | 111 | 36.5 |
+| Pilar do berço da LSU | 4 | 63 | 20.6 |
 | Cabeceira de trás (varões + motor) | 1 | 58 | 18.9 |
 | Cabeceira da frente (varões + 608 + fim de curso) | 1 | 54 | 17.7 |
 | Bloco do LM8LUU | 2 | 42 | 13.7 |
-| Suporte do medidor de foco (2 ponteiros 650 nm) | 1 | 26 | 8.6 |
-| Coluna da orelha da LSU (topo a 5°) | 6 | 22 | 7.1 |
+| Suporte do medidor de foco (2 ponteiros 650 nm) | 1 | 27 | 8.7 |
 | Pé para perfil 2020 | 4 | 14 | 4.7 |
 | Suporte da porca T8 | 1 | 12 | 3.8 |
-| Bloco do monitor de potência fixo (BPW34 + TIA) | 1 | 9 | 3.0 |
-| Balancim do medidor de foco | 1 | 2 | 0.6 |
+| Bloco do monitor de potência fixo (BPW34 + TIA) | 1 | 11 | 3.5 |
 | Esquadro de registro da placa (canto frente-esquerda) | 1 | 1 | 0.3 |
 | Presilha da placa (borda de trás) | 2 | 1 | 0.2 |
-| **Total** | | **391** | **127.9** |
-| Com 10% de perda (suporte, purga, teste) | | **430** | **140.7** |
+| Balancim do medidor de foco | 1 | 1 | 0.2 |
+| **Total** | | **394** | **128.9** |
+| Com 10% de perda (suporte, purga, teste) | | **433** | **141.8** |
 
 # Detalhe por uso
 
@@ -189,7 +187,6 @@ PETG 1.75 mm, 1.27 g/cm³; casca 1.2 mm (perímetros + topo/fundo), preenchiment
 | Bloco do monitor de potência fixo (BPW34 + TIA) |  | 1 | sob a chapa do berço, ponta +X da varredura; PETG preto |
 | Cabeceira da frente (varões + 608 + fim de curso) |  | 1 | PETG, 20% gyroid; prende as longarinas |
 | Cabeceira de trás (varões + motor) |  | 1 | PETG, 20% gyroid; prende as longarinas |
-| Coluna da orelha da LSU (topo a 5°) |  | 6 | PETG 40%; 3 alturas (frente/meio/trás), 2 de cada; inserto M3 em cima e embaixo |
 | Esquadro de registro da placa (canto frente-esquerda) |  | 1 | 1,4 mm de altura: abaixo da superfície da placa |
 | Pilar do berço da LSU |  | 4 | PETG, 4 perímetros, 40% gyroid; 2× M5 no rasgo de fora da longarina, 2 insertos M5 no topo |
 | Presilha da placa (borda de trás) |  | 2 | PETG; cobre 3 mm da placa |

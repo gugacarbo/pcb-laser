@@ -12,3 +12,6 @@
 | [SPEC-0006](0006-alojamento-superior-de-porca-m3-nos-pes.md) | Alojamento superior de porca M3 nos pés | accepted |
 | [SPEC-0007](0007-pe-de-perfil-travado-por-parafuso-de-pressao.md) | Pé de perfil travado por parafuso de pressão | accepted |
 | [SPEC-0008](0008-pes-arredondados-com-borracha-adesiva-inferior.md) | Pés arredondados com borracha adesiva inferior | accepted |
+| [SPEC-0009](0009-espelho-do-fundo-com-ajuste-fino-de-angulo.md) | Espelho do fundo com ajuste fino de ângulo | draft |
+| [SPEC-0010](0010-lentes-e-espelho-final-apoiados-em-pontos-definidos.md) | Lentes e espelho final apoiados em pontos definidos | draft |
+| [SPEC-0011](0011-motor-do-poligono-e-laser-apoiados-na-base-optica.md) | Motor do polígono e laser apoiados na base óptica | draft |

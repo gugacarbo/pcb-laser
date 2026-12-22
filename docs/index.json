@@ -78,5 +78,35 @@
     "builds-on": [],
     "superseded-by": null,
     "implemented-by": []
+  },
+  {
+    "id": "SPEC-0009",
+    "path": "docs/specs/0009-espelho-do-fundo-com-ajuste-fino-de-angulo.md",
+    "layer": "specs",
+    "title": "Espelho do fundo com ajuste fino de ângulo",
+    "status": "draft",
+    "builds-on": [],
+    "superseded-by": null,
+    "implemented-by": []
+  },
+  {
+    "id": "SPEC-0010",
+    "path": "docs/specs/0010-lentes-e-espelho-final-apoiados-em-pontos-definidos.md",
+    "layer": "specs",
+    "title": "Lentes e espelho final apoiados em pontos definidos",
+    "status": "draft",
+    "builds-on": [],
+    "superseded-by": null,
+    "implemented-by": []
+  },
+  {
+    "id": "SPEC-0011",
+    "path": "docs/specs/0011-motor-do-poligono-e-laser-apoiados-na-base-optica.md",
+    "layer": "specs",
+    "title": "Motor do polígono e laser apoiados na base óptica",
+    "status": "draft",
+    "builds-on": [],
+    "superseded-by": null,
+    "implemented-by": []
   }
 ]

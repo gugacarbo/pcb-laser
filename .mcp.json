@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "build123d": {
+      "command": "uv",
+      "args": ["run", "--project", ".", "build123d-mcp"]
+    }
+  }
+}

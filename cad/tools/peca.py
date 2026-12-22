@@ -1,8 +1,9 @@
 """Gera UMA peça/módulo isolado e mostra validade, volume e caixa (sem montar a máquina).
 
-    make peca P=focus_pointer              # chama parts.focus_pointer.parts()
-    make peca P=motors F=nema17            # chama parts.motors.nema17()
+    make peca P=focus_pointer              # chama focus_pointer.parts() de cad/b123d/
+    make peca P=motors F=nema17            # chama motors.nema17()
     make peca P=linear_motion F=t8_screw A="100"   # argumentos posicionais (Python)
+    ANTIGA=1 make peca P=base_optica      # a versão FreeCAD de cad/parts/
 
 A função pode devolver uma forma, uma lista de formas ou uma lista de (nome, forma, ...).
 Exporta build/pecas/<P>_<F>.step para abrir no FreeCAD.
@@ -31,7 +32,10 @@ sys.path.insert(0, CAD)
 mod_name, fn_name = os.environ["PECA"], os.environ.get("FUNC") or "parts"
 args = eval("(" + os.environ.get("ARGS", "") + ",)") if os.environ.get("ARGS") else ()
 t0 = time.time()
-mod = importlib.import_module("parts." + mod_name)
+if os.environ.get("ANTIGA"):
+    mod = importlib.import_module("parts." + mod_name)
+else:
+    mod = importlib.import_module("ponte").modulo(mod_name)
 res = getattr(mod, fn_name)(*args)
 
 items = []

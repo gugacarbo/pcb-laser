@@ -22,3 +22,6 @@ __pycache__/
 .cache/
 build/
 *.tmp
+
+# ambiente uv (build123d)
+.venv/

@@ -6,8 +6,10 @@
 
 FC      := cad/tools/fc.sh $(if $(V),,-q)
 OUT     := $(CURDIR)/build
-SRC     := cad/gen_mvp.py cad/mvp_params.py cad/bom.py $(wildcard cad/parts/*.py) $(wildcard cad/vendor/*)
+SRC     := cad/gen_mvp.py cad/mvp_params.py cad/bom.py cad/ponte.py uv.lock $(wildcard cad/b123d/*.py) $(wildcard cad/parts/*.py) $(wildcard cad/vendor/*)
 MODELO  := $(OUT)/mvp.FCStd
+
+SHELL   := /bin/bash
 
 .DEFAULT_GOAL := help
 .PHONY: help modelo check check-tudo peca lib lib-add grupo grupos oficial limpar hooks
@@ -16,7 +18,7 @@ help:
 	@echo "make modelo        gera build/mvp.FCStd (só se algum .py mudou)      ~15-25 s"
 	@echo "make check         modelo + checagens rápidas (sem paredes)          ~20 s"
 	@echo "make check-tudo    modelo + todas as checagens (paredes com cache)   ~20 s-min"
-	@echo "make peca P=mod [F=func] [A='args']   uma peça isolada de cad/parts   ~2-5 s"
+	@echo "make peca P=mod [F=func] [A='args']   uma peça isolada de cad/b123d   ~2-5 s"
 	@echo "make lib [Q=texto | ID=id]    biblioteca de peças de fornecedor (cad/vendor/catalogo.toml)"
 	@echo "make lib-add F=x.step ID=nome  cadastra um STEP na biblioteca (SLDPRT: converta antes)"
 	@echo "make grupo G=base [CTX=1]    só um grupo (base|mesa|lsu|fixacoes|mesa/carro...) em build/grupos/; CTX=1 = resto transparente, CTX=base,fixacoes = só esses"
@@ -35,6 +37,9 @@ $(MODELO): $(SRC)
 check: $(MODELO)
 	@$(FC) cad/tests/pe_perfil.py
 	@$(FC) cad/tests/biblioteca.py
+	@.venv/bin/python cad/b123d/testar_espelho.py | grep -E "✗|RESULTADO"; test $${PIPESTATUS[0]} -eq 0
+	@.venv/bin/python cad/b123d/testar_apoios.py | grep -E "✗|RESULTADO"; test $${PIPESTATUS[0]} -eq 0
+	@.venv/bin/python cad/b123d/testar_rotor_laser.py | grep -E "✗|RESULTADO"; test $${PIPESTATUS[0]} -eq 0
 	@PCB_OUT=$(OUT) CHECKS_RAPIDO=1 $(FC) cad/checks.py
 	@echo "    relatório completo: build/checagem.md"
 

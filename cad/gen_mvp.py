@@ -43,12 +43,19 @@ def _pcb_raiz():
 _CAD_DIR = os.path.join(_pcb_raiz(), "cad")
 if _CAD_DIR not in sys.path:
     sys.path.insert(0, _CAD_DIR)
-for _k in [k for k in sys.modules if k in ("parts", "bom", "mvp_params") or k.startswith("parts.")]:
+if "ponte" in sys.modules:
+    sys.modules["ponte"].encerrar()
+for _k in [k for k in sys.modules if k in ("parts", "ponte", "bom", "mvp_params") or k.startswith("parts.")]:
     del sys.modules[_k]
 import bom  # noqa: E402
-from parts import (base_optica, beam_monitor, berco, cabeceira, fasteners, focus_pointer, linear_motion,  # noqa: E402
-                   lsu_brother, mesa, motors, pe_perfil, profiles)  # noqa: E402
-from parts._util import moved, poly_face, round_edges, rounded_box  # noqa: E402
+from ponte import modulo  # noqa: E402
+from parts._util import moved, poly_face  # noqa: E402
+
+# peças em build123d (cad/b123d/), trazidas para o FreeCAD pela ponte
+(apoios_opticos, base_optica, beam_monitor, berco, cabeceira, espelho_fundo, fasteners, focus_pointer, linear_motion, lsu_brother, mesa, motors,
+ pe_perfil, profiles, rotor_laser) = map(modulo, (
+     "apoios_opticos", "base_optica", "beam_monitor", "berco", "cabeceira", "espelho_fundo", "fasteners", "focus_pointer", "linear_motion",
+     "lsu_brother", "mesa", "motors", "pe_perfil", "profiles", "rotor_laser"))
 
 from mvp_params import P, derivadas  # noqa: E402  (parâmetros: edite em cad/mvp_params.py)
 
@@ -123,10 +130,12 @@ Y_SUBGRUPOS = [
 # subgrupos da óptica (pasta G_Optics): (objeto, rótulo, prefixos dos nomes).
 OPTICS_SUBGRUPOS = [
     ("G_O_base", "Base óptica", ("LSU_BaseOptica",)),
-    ("G_O_rotor", "Rotor e motor", ("LSU_Polygon", "LSU_MotorPCB", "LSU_FlatCable")),
+    ("G_O_ajuste", "Suporte ajustável do espelho do fundo", ("LSU_MirrorMount",)),
+    ("G_O_lentes", "Garras e calços das lentes", ("LSU_LensClamp", "LSU_LensShim")),
+    ("G_O_rotor", "Rotor e motor", ("LSU_Polygon", "LSU_MotorPCB", "LSU_FlatCable", "LSU_RotorMount")),
     ("G_O_espelhos", "Espelhos, lentes e janela",
-     ("LSU_Lens", "LSU_BackMirror", "LSU_FinalMirror", "LSU_Window", "LSU_FoldMirror")),
-    ("G_O_ld405", "Diodo 405 nm", ("LSU_LD405", "LSU_Laser405")),
+     ("LSU_Lens", "LSU_BackMirror", "LSU_FinalMirror")),
+    ("G_O_ld405", "Diodo 405 nm", ("LSU_LD405", "LSU_Laser405", "LSU_LaserMount")),
     ("G_O_feixes", "Feixes e varredura (visual)", ("Beam_", "Scan_Line")),
 ]
 
@@ -268,7 +277,7 @@ def build():
         if nm == "LSU_Case_print":
             z_low = mshp.BoundBox.ZMin
             continue                                  # case impressa removida temporariamente da montagem
-        if nm in ("LSU_Lid_print", "LSU_Lid_Screws"):
+        if nm in ("LSU_Lid_print", "LSU_Lid_Screws") or nm.startswith("LSU_FlatCable_"):
             continue
         B.add("G_Optics", nm, mshp, lcol[ck], transp=tr)
     half = P["scan_len"] / 2
@@ -276,20 +285,19 @@ def build():
     fan = poly_face([(-hw, sy - 0.3, zf), (hw, sy - 0.3, zf), (half, sy - 0.3, z_focus), (-half, sy - 0.3, z_focus)])
     B.add("G_Optics", "Beam_Fan", fan.extrude(V(0, 0.6, 0)), COL["beam"], transp=60)
     B.add("G_Optics", "Scan_Line", Part.makeBox(P["scan_len"], 0.6, 0.2, V(-half, sy - 0.3, z_focus)), COL["beam"])
-    for nm, shp, ck in base_optica.parts():
-        B.add("G_Optics", nm, moved(shp, 0, g["sy_lsu"], z_exit), COL[ck])
+    for nm, shp, ck in base_optica.parts() + espelho_fundo.parts() + apoios_opticos.parts() + rotor_laser.parts():
+        B.add("G_Optics", nm, moved(shp, 0, g["sy_lsu"], z_exit), lcol[ck])
 
     ct = P["cradle_t"]
     z_ct = z_low - P["cradle_clear"]                  # topo da chapa
     z_cb = z_ct - ct                                  # fundo da chapa = topo dos pilares
-    # uma coluna impressa sob cada orelha (topo a 5°, perpendicular à tampa da LSU)
+    # colunas antigas das orelhas (LSU_Standoffs_*) removidas temporariamente; mantemos as cotas
+    # de referência (brackets) para preservar as dimensões da chapa e dos pilares até recriar os suportes
     brackets, base_holes = [], []
     for side, sgn in (("L", -1), ("R", 1)):
         cols = lsu_brother.standoffs(sgn, z_ct - z_exit, P["lsu_shim"])
         comp = Part.makeCompound([moved(c, 0, g["sy_lsu"], z_exit) for c, _ in cols])
         brackets.append(comp)
-        base_holes += [(x, g["sy_lsu"] + y) for _, (x, y) in cols]
-        B.add("G_Portal", f"LSU_Standoffs_{side}_print", comp, COL["print"])
     # calços de foco (LSU_Shims) removidos junto com a carcaça da LSU
     tl, tw_, tt = linfo["tab_size"]
 

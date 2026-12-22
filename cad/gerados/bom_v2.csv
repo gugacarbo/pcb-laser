@@ -50,19 +50,18 @@ Chapas / usinados,Chapa do berço da LSU,240x164x3 mm,1,"alumínio 3 mm; rasgo d
 Chapas / usinados,Fenda do diodo 405 (trocável),,1,"chapa 0,5 mm (latão/alumínio/lâmina); fenda 1 × 5 mm; fazer várias larguras",LSU_LD405_Slit,,
 Chapas / usinados,Mesa,165x160x3 mm,1,"alumínio ou MDF, 8 furos M3",Table,,
 Chapas / usinados,Sela/dissipador do diodo 405,36 × 22 × 16 mm,1,"alumínio 6061; furo Ø12 H7 passante; roscas M3 (lado, sem-cabeça), 2× M3 x 7 embaixo, 2× M2 x 5 na frente; chanfros 0,5",LSU_LD405_Heatsink,,
-Impresso 3D,Balancim do medidor de foco,,1,PETG; leva o módulo da direita; gira no pino M3x18,FocusPtr_Rocker_print,1.7,0.57
-Impresso 3D,Base óptica única da LSU (rotor + lentes + espelhos),,1,"PETG; placa retangular de 5 mm (aparada pela cavidade da caixa) com um furo retangular onde o feixe a cruza e pilares verticais nas pontas das lentes/espelhos, rasgados no ângulo da óptica (a óptica desce no rasgo até a prateleira; nada do pilar sobe acima da borda superior da óptica), nas posições da config do simulador (espelho do fundo aproximado, lente 2 recuada); espelho final preso por um berço atrás da face refletora (trilho + batentes + apoio nas pontas, com aleta que sobe ao colo da placa; colar o espelho no trilho)",LSU_BaseOptica_print,89.2,29.19
+Impresso 3D,Balancim do medidor de foco,,1,PETG; leva o módulo da direita; gira no pino M3x18,FocusPtr_Rocker_print,0.6,0.21
+Impresso 3D,Base óptica única da LSU (rotor + lentes + espelhos),,1,"PETG; placa retangular de 5 mm (aparada pela cavidade da caixa) com um furo retangular onde o feixe a cruza e pilares verticais nas pontas das lentes/espelhos, rasgados no ângulo da óptica (a óptica desce no rasgo até a prateleira; nada do pilar sobe acima da borda superior da óptica), nas posições da config do simulador (espelho do fundo aproximado, lente 2 recuada); espelho final preso por um berço atrás da face refletora (trilho + batentes + apoio nas pontas, com aleta que sobe ao colo da placa; colar o espelho no trilho)",LSU_BaseOptica_print,111.4,36.47
 Impresso 3D,Bloco do LM8LUU,,2,"PETG, impresso em pé (ponta da frente, com o batente, na mesa); 4 insertos M3 no topo + fenda de aperto com 3 M3x12, arruelas e porcas presas na orelha; LM8LUU entra por trás até o batente",LM8LUU_Block_L_print LM8LUU_Block_R_print,41.9,13.71
-Impresso 3D,Bloco do monitor de potência fixo (BPW34 + TIA),,1,"sob a chapa do berço, ponta +X da varredura; PETG preto",BeamMon_Block_print,9.2,3.0
+Impresso 3D,Bloco do monitor de potência fixo (BPW34 + TIA),,1,"sob a chapa do berço, ponta +X da varredura; PETG preto",BeamMon_Block_print,10.8,3.53
 Impresso 3D,Cabeceira da frente (varões + 608 + fim de curso),,1,"PETG, 20% gyroid; prende as longarinas",End_Front_print,54.0,17.69
 Impresso 3D,Cabeceira de trás (varões + motor),,1,"PETG, 20% gyroid; prende as longarinas",End_Back_print,57.6,18.85
-Impresso 3D,Coluna da orelha da LSU (topo a 5°),,6,"PETG 40%; 3 alturas (frente/meio/trás), 2 de cada; inserto M3 em cima e embaixo",LSU_Standoffs_L_print LSU_Standoffs_R_print,21.7,7.09
 Impresso 3D,Esquadro de registro da placa (canto frente-esquerda),,1,"1,4 mm de altura: abaixo da superfície da placa",Reg_Fence_print,0.9,0.31
-Impresso 3D,Pilar do berço da LSU,,4,"PETG, 4 perímetros, 40% gyroid; 2× M5 no rasgo de fora da longarina, 2 insertos M5 no topo",Post_LF_print Post_LB_print Post_RF_print Post_RB_print,61.5,20.13
+Impresso 3D,Pilar do berço da LSU,,4,"PETG, 4 perímetros, 40% gyroid; 2× M5 no rasgo de fora da longarina, 2 insertos M5 no topo",Post_LF_print Post_LB_print Post_RF_print Post_RB_print,63.0,20.64
 Impresso 3D,Presilha da placa (borda de trás),,2,PETG; cobre 3 mm da placa,Reg_Clamp_print,0.7,0.24
 Impresso 3D,Pé para perfil 2020,,4,"pé deslizante, alojamento para porca M3",Foot_Profile_L_Front_print Foot_Profile_L_Back_print Foot_Profile_R_Front_print Foot_Profile_R_Back_print,14.3,4.69
 Impresso 3D,Suporte da porca T8,,1,"PETG, impresso em pé (face de trás na mesa, rebaixo do flange da porca para cima); 4 insertos M3 no topo",NutBracket_print,11.7,3.83
-Impresso 3D,Suporte do medidor de foco (2 ponteiros 650 nm),,1,"PETG; janela da chapa do berço, sob a LSU (y = 167); 2 insertos M3",FocusPtr_Block_print,26.2,8.58
+Impresso 3D,Suporte do medidor de foco (2 ponteiros 650 nm),,1,"PETG; janela da chapa do berço, sob a LSU (y = 167); 2 insertos M3",FocusPtr_Block_print,26.6,8.72
 Outros,"Amp. op. MCP6022 (DIP-8, 10 MHz, rail-to-rail)",,1,monitor fixo: transimpedância + filtro/buffer,BeamMon_TIA_Opamp,,
 Outros,"Cabo 2 vias ~0,2 mm², ~0,6 m",,1,medidor de foco: módulos -> 5 V (chave ou pino do Pico),(não modelado),,
 Outros,"Cabo 4 vias blindado ~0,2 mm² (alimentação, GND, EN, MOD)",,1,"diodo 405: driver -> eletrônica principal, malha no GND do driver; comprimento conforme montagem",(não modelado),,

@@ -1,28 +1,22 @@
 """Base óptica única impressa da LSU (LSU_BaseOptica_print).
 
-Chassi óptico rígido monolítico em quadro fechado, simétrico em X e assentado
-continuamente no piso da carcaça (`inner`), sem vigas finas, gaps ou sobras
-desnecessárias, projetado para máxima rigidez contra vibração do rotor:
+Chassi óptico monolítico de alta rigidez construído com paredes contínuas e
+rampas estruturais (sem degraus bruscos, buracos ou paredes finas), mantendo
+apenas as posições e ângulos ópticos reais (motor/polígono, lentes 1/2, espelho traseiro e espelho final):
 
-- bloco frontal (`y = -20..-2,5`, alinhado à frente do berço do motor) fundido
-  em um único prisma YZ contínuo ao encosto traseiro do espelho final, com
-  largura superior limpa em `±64 mm` (alinhada à lente 2) e extensão inferior
-  (`z <= 14,5`) até `±71,5 mm` apenas na altura do espelho final;
-- paredes laterais contínuas do piso ao topo com face externa reta em `±64 mm`
-  de `y = -20` até logo após a lente 2 (`y = 29,5`), estreitando em diagonal
-  limpa diretamente aos cantos frontais do bloco traseiro (`y = 42,4`, `±50 mm`)
-  sem pontas nem degraus;
-- plataformas laterais maciças sob a região do motor (`y = -20..17,5`,
-  `x = ±25..64`, topo nivelado em `ZT`, fundo em `z = 18` acima do leque 2),
-  sem buracos e deixando a lente 2 (`y >= 19,4`) livre para inserção por cima;
-- berço do motor do polígono em U nivelado em `pcb_bot` (trilhos em `x = ±25..34`,
-  `y = -20..17,5` + travessa frontal sem gap sob a PCB);
-- bloco traseiro com topo único nivelado (`z_rear_top`) unindo paredes laterais
-  altas, pilares do espelho do fundo, parede traseira encostada atrás do espelho
-  sem fresta e pórtico suspenso da lente 1 sobre o leque 2.
+- contorno externo contínuo com rampas de amarração (`±71,5 mm` na frente,
+  rampas simétricas do bloco da `Lens2` ao bloco traseiro em `X = ±42,5`; o
+  laser 405 nm e o seu espelho de 45° não são suportados pela base) e fechamento
+  traseiro amarrado em `Y = 74,0 mm`);
+- fundo plano contínuo em `Z = 3,0 mm` (horizontal em relação à mesa, pronto
+  para impressão 3D sem suportes e para fixação nos futuros suportes);
+- plataformas laterais sob a PCB do motor com mísula inferior inclinada (ligação
+  triangularizada ao bloco frontal para máxima rigidez contra vibração do rotor);
+- cavidade interna acompanhando em rampa a divergência do `Beam_Fan_2`, com
+  passagem livre da janela de saída e do `FocusPtr_Block_print`.
 
-Saída no frame de saída (inclinada 5°), como `brother_parts`: quem chama
-translada para `(0, sy, z_exit)`.
+Saída no frame de saída (via `lb._tilt`, atualmente 0° / horizontal), como
+`brother_parts`: quem chama translada para `(0, sy, z_exit)`.
 """
 import math
 
@@ -34,11 +28,11 @@ from ._util import poly_face, placed
 
 V = App.Vector
 
-PLATE_TOP = lb.Z0 - 24.0       # topo mínimo do quadro base (23,3 mm no frame da carcaça)
-FLOOR_ZL = -52.0               # abaixo do piso mais baixo (aparado por `inner`)
-Y_FRONT = -20.0                # frente da base (alinhada à frente do berço do motor)
-Y_BACK = 76.0                  # fundo da parede traseira (atrás do espelho do fundo)
-Z_FLOOR = FLOOR_ZL + lb.Z0     # z inferior auxiliar (aparado por `inner`)
+X_OUT = 71.5          # meia-largura externa frontal (143 mm total, alinhada às pontas do espelho final)
+Y_FRONT = -14.0       # face frontal reta (cobre todo o motor do polígono e 13 mm na frente do espelho final)
+Y_BACK = 74.0         # face traseira reta (4,2 mm maciço atrás do espelho traseiro)
+Y_CHANF = 14.0        # início da rampa lateral reta (71,5, 14) -> (42,5, Y_BACK), sem quina em y = 29,5
+Z_BOT = 3.0           # plano inferior único (acima da chapa LSU_Cradle, plano para impressão 3D)
 
 
 def _rotYZ(v3, deg):
@@ -47,7 +41,7 @@ def _rotYZ(v3, deg):
 
 
 def _path(d):
-    """Centros, eixos/normais e direção de saída de cada óptica (frame da carcaça)."""
+    """Centros, eixos/normais e direção de saída de cada óptica (frame interno)."""
     def H(y, zl):
         return V(0, y, zl + lb.Z0)
 
@@ -101,33 +95,113 @@ def _local_box(C, n, c, x0, x1, y0, y1, up0, up1):
     return placed(b, C, V(1, 0, 0), n, c)
 
 
+def _aliviar(shape, wall=3.0, cell=17.0, floor=3.0, min_depth=5.0, min_area=40.0, manter=()):
+    """Bolsões abertos por cima nas regiões maciças (economia de filamento sem pontes).
+
+    Cada face de topo plana e grande é dividida numa grade de células `cell` x `cell` separadas
+    por nervuras de `wall` mm. Para cada célula procura-se (bisseção) o fundo mais baixo em que
+    o bolsão ainda fica a >= `wall` mm de qualquer outra superfície da peça (rasgos, cavidade do
+    feixe, apoios) e a >= `floor` mm do fundo. Bolsões abertos por cima imprimem sem
+    suporte; as nervuras em grade mantêm a rigidez de caixa. `manter`: retângulos (x0, x1, y0, y1)
+    que ficam maciços (mais `wall` em volta), p.ex. sob a placa do motor do polígono."""
+    zb = shape.BoundBox.ZMin
+    tops = [f for f in shape.Faces
+            if f.Surface.__class__.__name__ == "Plane" and f.BoundBox.ZLength < 1e-6 and f.Area > 300.0
+            and f.normalAt(0, 0).z * (1 if f.Orientation == "Forward" else -1) > 0.99]
+    pockets = []
+    for f in tops:
+        zt = f.BoundBox.ZMax
+        try:
+            inner = f.makeOffset2D(-wall)
+        except Exception:
+            continue
+        bb, pitch = f.BoundBox, cell + wall
+        x = bb.XMin + wall
+        while x < bb.XMax:
+            y = bb.YMin + wall
+            while y < bb.YMax:
+                r = Part.makePlane(cell, cell, V(x, y, zt)).common(inner)
+                for x0, x1, y0, y1 in manter:
+                    r = r.cut(Part.makePlane(x1 - x0 + 2 * wall, y1 - y0 + 2 * wall, V(x0 - wall, y0 - wall, zt)))
+                y += pitch
+                if not r.Faces or r.Area < min_area:
+                    continue
+                r = Part.makeCompound(r.Faces)
+                folga = Part.makeCompound([ff.makeOffset2D(wall) for ff in r.Faces])
+
+                def cabe(z):
+                    h = zt - 0.5 - (z - wall)                  # até 0,5 mm abaixo do topo (o topo é aberto)
+                    ex = folga.extrude(V(0, 0, h))
+                    ex.translate(V(0, 0, (z - wall) - zt))
+                    return ex.cut(shape).Volume < 1e-3
+
+                lo, hi = zb + floor + wall, zt - min_depth
+                if not cabe(hi):
+                    continue
+                for _ in range(6):
+                    m = (lo + hi) / 2
+                    if cabe(m):
+                        hi = m
+                    else:
+                        lo = m
+                pr = r.extrude(V(0, 0, zt - hi + 1.0))
+                pr.translate(V(0, 0, hi - zt))
+                pockets.append(pr)
+            x += pitch
+    return shape.cut(Part.makeCompound(pockets)).removeSplitter() if pockets else shape
+
+
+def _para_impressao(shape, r_canto=4.0, ch_fundo=0.5):
+    """Acabamento para FDM com o fundo (z = Z_BOT) na mesa: cantos verticais externos
+    arredondados (menos empeno) e chanfro no contorno do fundo (pé de elefante). Se o OCC
+    falhar em algum passo, mantém a forma anterior."""
+    def _tenta(fn, sh):
+        try:
+            out = fn(sh)
+            if out.isValid() and len(out.Solids) == 1:
+                return out
+        except Exception:
+            pass
+        return sh
+
+    def cantos(sh):
+        es = [e for e in sh.Edges
+              if abs(e.BoundBox.ZMin - Z_BOT) < 1e-6 and e.BoundBox.ZLength > 20.0
+              and e.BoundBox.XLength < 1e-6 and e.BoundBox.YLength < 1e-6
+              and abs(abs(e.BoundBox.XMin) - X_OUT) < 1e-6 and abs(e.BoundBox.YMin - Y_FRONT) < 1e-6]
+        return sh.makeFillet(r_canto, es) if es else sh
+
+    def fundo(sh):
+        bot = max((f for f in sh.Faces if abs(f.BoundBox.ZMax - Z_BOT) < 1e-6 and abs(f.BoundBox.ZMin - Z_BOT) < 1e-6),
+                  key=lambda f: f.Area)
+        return sh.makeChamfer(ch_fundo, bot.OuterWire.Edges)
+
+    for fn in (cantos, fundo):
+        shape = _tenta(fn, shape)
+    return shape
+
+
 def parts(d=None):
     d = dict(lb.BR, **(d or {}))
     P = _path(d)
 
-    # pré-cálculo das alturas de topo das ópticas para nivelar faces sem degraus
-    C1, C2, Cb = P["l1"], P["l2"], P["bm"]
+    # frames locais das ópticas
+    C1, C2, Cb, Cfm = P["l1"], P["l2"], P["bm"], P["fm"]
     n1, c1 = _frame(P["ax1"])
     n2, c2 = _frame(P["ax2"])
     nb, cb = _frame(P["n_bm"])
+    n_fm, c_fm = _frame(P["n_fm"])
     up1 = c1 if c1.z > 0 else -c1
-    up2 = c2 if c2.z > 0 else -c2
     upb = cb if cb.z > 0 else -cb
-    z1_top = C1.z + 4.0 * up1.z
-    z2_top = C2.z + 5.0 * up2.z + 2.5 * abs(n2.z)
-    zb_top = Cb.z + 4.0 * upb.z
-    z_rear_top = max(z1_top, zb_top)   # topo único nivelado para Lens1, BackMirror e paredes traseiras
-    ZT = max(PLATE_TOP, z2_top)        # topo do quadro nivelado à borda superior da Lens2 (~23,5 mm)
-    y1_0, y1_1 = 42.4, 54.6            # faixa em Y do pórtico da Lens1 (>=2 mm de parede no rasgo)
 
-    # vãos (mesma conta de brother_parts)
+    # vãos ópticos (mesma conta de brother_parts)
     opt = lb.optica(d)
     p_exit = V(0, opt["exit_y"], 0.0)
-    p1 = (P["l1"] - P["poly"]).Length
-    p2 = (P["bm"] - P["l1"]).Length
-    p3 = (P["l2"] - P["bm"]).Length
-    p4 = (P["fm"] - P["l2"]).Length
-    path_tot = p1 + p2 + p3 + p4 + (p_exit - P["fm"]).Length + opt["focus"]
+    p1 = (C1 - P["poly"]).Length
+    p2 = (Cb - C1).Length
+    p3 = (C2 - Cb).Length
+    p4 = (Cfm - C2).Length
+    path_tot = p1 + p2 + p3 + p4 + (p_exit - Cfm).Length + opt["focus"]
 
     def span(path):
         return d["scan_full"] * path / path_tot + 16.0
@@ -135,230 +209,204 @@ def parts(d=None):
     w1, wb, w2 = span(p1), span(p1 + p2), span(p1 + p2 + p3)
     wfm = span(p1 + p2 + p3 + p4)
 
-    # cavidade interna da caixa (mesma construção de brother_parts), para aparar tudo
-    inner_f = poly_face([(0, y, z + lb.Z0) for y, z in lb.PROFILE]).makeOffset2D(-d["wall"])
-    inner = inner_f.extrude(V(d["x_right"] - d["x_left"] - 2 * d["wall"], 0, 0))
-    inner.translate(V(d["x_left"] + d["wall"], 0, 0))
+    # níveis principais
+    _, _, mz = d["motor_pcb"]
+    z_main = mz + lb.Z0 - 1.6                              # 35,7 mm (fundo da PCB do motor)
+    z_rear = max(C1.z + 4.0 * up1.z, Cb.z + 4.0 * upb.z)   # ~42,5 mm (topo nivelado traseiro)
 
-    # cotas principais do chassi (simétrico em X)
-    xm = wfm / 2.0 + 0.25          # parede interna do batente do espelho final (~69,34)
-    xe = wfm / 2.0 + 2.40          # largura externa das pontas do espelho final (~71,49)
-    x_mid_in, x_mid_out = 55.0, 64.0     # lateral frontal/média reta (alinha com Lens2, 2 mm livre da DriverPlatform)
-    x_back_in, x_back_out = 42.0, 50.0   # lateral traseira (2 mm livre do Carriage, 4 mm do Pedestal)
-    y_mot1 = 17.5                        # borda traseira do berço do motor e da plataforma (livre da Lens2 em y>=19,4)
-    y_l2_end = 29.5                      # logo após a Lens2 (y<=27,3): início da diagonal limpa para o bloco traseiro
+    py_l, pz_l = d["poly"]
+    za_l = pz_l + lb.Z0                                    # altura do feixe do laser (40,0 mm)
+
+    # plano do leque 2 (BackMirror -> Lens2), + folga: limite inferior das faces sobre ele
+    k2 = (Cb.z - C2.z) / (Cb.y - C2.y)
+
+    def fan2_z(y, gap=1.4):
+        return C2.z + (y - C2.y) * k2 + gap
+
+    # cotas internas
+    xm = wfm / 2.0 + 0.25                                  # batente lateral do espelho final (~68,94)
+    x_l2_in = 55.0                                         # engaste lateral da Lens2 (meia-largura 58,60)
+    x_rear = 42.5                                          # meia-largura do bloco traseiro alto (simétrico ±42,5)
+    y_mot1 = 17.5                                          # fim do apoio do motor (livre da Lens2 em y >= 19,4)
+    y_l2_0, y_l2_1 = 17.5, 29.5                            # faixa da Lens2 (alinhada a y_mot1, parede >= 1,7 mm)
+    y_l1_0, y_l1_1 = 41.0, 56.0                            # faixa do pórtico da Lens1 (>= 3 mm em volta do rasgo)
 
     solids = []
     slots = []
 
-    # --- 1. Bloco frontal + berço traseiro do espelho final (prisma YZ único, sem fendas) ---
-    n_fm, Cfm = P["n_fm"], P["fm"]
-    _, c_fm = _frame(n_fm)
+    # --- 1. Bloco frontal + encosto do espelho final (largura total ±71,5, topo único em z_main) ---
     p_back_lo = Cfm + n_fm * (-1.05) + c_fm * (-4.55)
     p_back_hi = Cfm + n_fm * (-1.05) + c_fm * 4.5
     z_win_clear = 5.8
     t_lo = (z_win_clear - p_back_lo.z) / (p_back_hi.z - p_back_lo.z)
     y_at_win = p_back_lo.y + t_lo * (p_back_hi.y - p_back_lo.y)
-    z_fm_top = ZT                      # topo da extensão do espelho final nivelado à face superior ZT
 
-    # corpo principal (largura limpa ±64 mm até ZT, sem bochechas laterais)
+    # sem apoio do motor (a planejar): o bloco frontal só sobe até o topo do encosto do espelho final
+    z_front = p_back_hi.z
     front_yz = [
-        (Y_FRONT, Z_FLOOR),
-        (-2.5, Z_FLOOR),
-        (-2.5, z_win_clear),
+        (Y_FRONT, Z_BOT),
+        (-2.0, Z_BOT),
+        (-2.0, z_win_clear),
         (y_at_win, z_win_clear),
         (p_back_hi.y, p_back_hi.z),
-        (p_back_hi.y, ZT),
-        (Y_FRONT, ZT),
+        (p_back_hi.y, z_front),
+        (Y_FRONT, z_front),
     ]
-    solids.append(_yz_prism(front_yz, -x_mid_out, x_mid_out))
+    solids.append(_yz_prism(front_yz, -X_OUT, X_OUT))
 
-    # extensão inferior do berço do espelho final até as pontas (±71,5), só na altura do espelho
-    fm_ext_yz = [
-        (-8.0, Z_FLOOR),
-        (-2.5, Z_FLOOR),
-        (-2.5, z_win_clear),
-        (y_at_win, z_win_clear),
-        (p_back_hi.y, p_back_hi.z),
-        (p_back_hi.y, z_fm_top),
-        (-8.0, z_fm_top),
+    # batentes laterais + apoio inferior das pontas do espelho final (fora da janela ±68,0)
+    clip_bot = _box(-X_OUT, X_OUT, Y_FRONT, Y_BACK, Z_BOT, z_main)
+    for s in (-1, 1):
+        xa, xb = sorted((s * xm, s * X_OUT))
+        solids.append(_box(xa, xb, -2.0, 6.5, Z_BOT, z_front))
+        xc, xd = sorted((s * 66.5, s * (xm + 0.5)))   # >= 2,4 mm de largura (feixe útil até |x| ~60)
+        fm_sup = _local_box(Cfm, n_fm, c_fm, xc, xd, -1.05, 1.8, -7.0, -4.55)   # 2,45 mm de espessura
+        solids.append(fm_sup.common(clip_bot))
+        # pé vertical sob a face traseira inclinada do apoio (tirava uma cunha de 1,5 mm junto ao fundo)
+        bb = fm_sup.common(clip_bot).BoundBox
+        solids.append(_box(min(xc, xd), max(xc, xd), -2.0, min(bb.YMax, 1.2), Z_BOT, Z_BOT + 1.8))
+
+    # --- 2. Paredes laterais contínuas com rampas estruturais (sem degraus de 90°) ---
+    # lado esquerdo (-X): parede única contínua do bloco frontal até o canto traseiro em rampa limpa
+    # externa: (-71,5, 29,5) -> (-42,5, 74,0); interna acompanha o leque 2 em rampa (-55, 29,5) -> (-42,5, 48) -> (-42,5, 74)
+    wall_L = [
+        (-X_OUT, 6.0),
+        (-X_OUT, Y_CHANF),
+        (-x_rear, Y_BACK),
+        (-x_rear, 48.0),
+        (-x_l2_in, y_l2_1),
+        (-x_l2_in, y_l2_0),
+        (-62.5, 6.0),
     ]
-    solids.append(_yz_prism(fm_ext_yz, -xe, xe))
+    wall_L.reverse()
+    wall_R = [(-x, y) for x, y in reversed(wall_L)]
+    # paredes simétricas: altura total (z_main) até o início da Lens2; atrás dela o topo desce para
+    # z_r_back, 0,5 mm sob o módulo 405 nm (que não é mais suportado pela base)
+    z_r_back = za_l - 6.5 - 0.5                             # 33,0 mm
+    for w in (wall_L, wall_R):
+        solids.append(_xy_prism(w, Z_BOT, z_r_back))
 
-    # batentes laterais + apoios inferiores nas pontas do espelho final (fora da janela ±68,0)
-    def fm_box(x0, x1, v0, v1, w0, w1):
-        return _local_box(Cfm, n_fm, c_fm, x0, x1, v0, v1, w0, w1)
+    # --- 3. Plataformas laterais sob a PCB do motor com mísula inferior inclinada (rigidez vertical) ---
+    # apoiam em L no bloco frontal e nas paredes laterais; mísula sobe de z = 19,0 em y = -2,5 até 26,0 em y_mot1
+    k_fm = (C2.z - Cfm.z) / (C2.y - Cfm.y)                 # feixe Lens2 -> espelho final
+    yb = p_back_hi.y
+    zb = max(p_back_hi.z, Cfm.z + (yb - Cfm.y) * k_fm + 3.0)
+    z_deck = min(zb + (y_mot1 - yb), z_main - 4.0)         # 45° (imprime sem suporte)
+    deck_yz = [
+        (-2.5, zb),
+        (yb, zb),
+        (yb + (z_deck - zb), z_deck),
+        (y_mot1, z_deck),
+        (y_mot1, z_main),
+        (-2.5, z_main),
+    ]
+    # (plataformas do motor removidas: apoio do motor e do espelho 45° do laser serão planejados depois)
 
-    for s in (-1, 1):
-        xa, xb = sorted((s * xm, s * xe))
-        xc, xd = sorted((s * 68.3, s * xm))
-        solids.append(fm_box(xa, xb, -5.0, 1.8, -6.2, 4.5))
-        solids.append(fm_box(xc, xd, -1.05, 1.8, -6.2, -4.55))
-
-    # --- 2. Paredes laterais contínuas do piso ao topo (alinhadas sem pontas) ---
-    for s in (-1, 1):
-        # extensão lateral inferior unindo a ponta do espelho final à parede da Lens2 (z <= z_fm_top)
-        fm_wing_pts = [
-            (s * xe, -2.5),
-            (s * xe, 6.5),
-            (s * x_mid_out, 10.5),
-            (s * x_mid_out, 21.0),
-            (s * x_mid_in, 21.0),
-            (s * x_mid_in, 19.0),
-            (s * 62.5, 7.5),
-            (s * xm, 5.9),
-            (s * xm, -2.5),
-        ]
-        if s < 0:
-            fm_wing_pts.reverse()
-        solids.append(_xy_prism(fm_wing_pts, Z_FLOOR, z_fm_top))
-
-        # tampa superior lisa do bloquinho da ponta do espelho final (acima do espelho z=13,3 -> elimina o entalhe)
-        fm_cap_pts = [
-            (s * x_mid_out, -2.5),
-            (s * xe, -2.5),
-            (s * xe, 6.5),
-            (s * x_mid_out, 10.5),
-        ]
-        if s < 0:
-            fm_cap_pts.reverse()
-        solids.append(_xy_prism(fm_cap_pts, p_back_hi.z + 0.2, z_fm_top))
-
-        # parede lateral principal (piso até ZT): fecha lateral em ±64 desde y=7,5 até Lens2 e diagonal ao fundo
-        wall_pts = [
-            (s * x_mid_out, 7.5),
-            (s * x_mid_out, y_l2_end),
-            (s * x_back_out, y1_0),
-            (s * x_back_out, Y_BACK),
-            (s * x_back_in, Y_BACK),
-            (s * x_back_in, 50.0),
-            (s * 44.5, y1_0),
-            (s * x_mid_in, y_l2_end),
-            (s * x_mid_in, 19.0),
-            (s * 62.5, 7.5),
-        ]
-        if s < 0:
-            wall_pts.reverse()
-        solids.append(_xy_prism(wall_pts, Z_FLOOR, ZT))
-
-        # plataforma lateral maciça sem buracos (une bloco frontal, trilho do motor e longarina da Lens2)
-        # face externa reta em ±64 de Y_FRONT até y_l2_end; fundo em z=18 acima do leque 2
-        deck_pts = [
-            (s * 25.0, -2.5),
-            (s * x_mid_out, -2.5),
-            (s * x_mid_out, 19.5),
-            (s * x_mid_in, 19.5),
-            (s * x_mid_in, y_mot1),
-            (s * 25.0, y_mot1),
-        ]
-        if s < 0:
-            deck_pts.reverse()
-        solids.append(_xy_prism(deck_pts, 18.0, ZT))
-
-        # parede lateral traseira alta (y = y1_0..Y_BACK): nivelada em z_rear_top
-        # no lado +X recua para x_back_in + 0,5 (42,5 mm) para encaixar o laser mais para dentro da peça
-        if s > 0:
-            pts_hi = [
-                (x_back_in - 2.0, y1_0),
-                (x_back_in + 0.5, y1_0),
-                (x_back_in + 0.5, Y_BACK),
-                (x_back_in - 2.0, Y_BACK),
-            ]
-            solids.append(_xy_prism(pts_hi, 31.0, z_rear_top))
-        else:
-            pts_hi = [
-                (-44.5, y1_0),
-                (-x_back_out, y1_0),
-                (-x_back_out, Y_BACK),
-                (-x_back_in, Y_BACK),
-                (-x_back_in, 50.0),
-            ]
-            pts_hi.reverse()
-            solids.append(_xy_prism(pts_hi, ZT - 1.0, z_rear_top))
-
-    # --- 3. Parede traseira inteiriça encostada atrás do BackMirror (sem fresta, nivelada em z_rear_top) ---
+    # --- 4. Bloco traseiro simétrico (±x_rear = ±42,5 mm, topo nivelado em z_rear) ---
+    # parede traseira: desce até Z_BOT em y >= 70,0 (livre do FocusPtr_Block_print em y <= 68,96)
+    # e encosta sem fresta atrás do BackMirror acima de z = 12,0
     p_bm_lo = Cb + nb * (-1.25) + upb * (-4.0)
-    p_bm_hi = Cb + nb * (-1.25) + upb * ((z_rear_top - (Cb.z + nb.z * (-1.25))) / upb.z)
+    p_bm_hi = Cb + nb * (-1.25) + upb * ((z_rear - (Cb.z + nb.z * (-1.25))) / upb.z)
+    # maciço desde o fundo atrás e abaixo do espelho (o vão y < 70, z < 12 era do medidor de foco, removido)
     rear_yz = [
-        (p_bm_lo.y, Z_FLOOR),
-        (Y_BACK, Z_FLOOR),
-        (Y_BACK, z_rear_top),
-        (p_bm_hi.y, z_rear_top),
+        (p_bm_lo.y, Z_BOT),
+        (Y_BACK, Z_BOT),
+        (Y_BACK, z_rear),
+        (p_bm_hi.y, z_rear),
         (p_bm_lo.y, p_bm_lo.z),
     ]
-    solids.append(_yz_prism(rear_yz, -x_back_out, x_back_in + 0.5))
+    solids.append(_yz_prism(rear_yz, -x_rear, x_rear))
 
-    # --- 4. Berço do rotor / MotorPCB (U contínuo nivelado em pcb_bot, sem gap frontal) ---
-    m0, m1, mz = d["motor_pcb"]
-    pcb_bot = mz + lb.Z0 - 1.6      # 35,7 mm
+    # pilares laterais do BackMirror (engaste de 3,25 mm nas pontas do espelho)
+    xb_in = 34.0
     for s in (-1, 1):
-        xa, xb = sorted((s * 25.0, s * 34.0))
-        solids.append(_box(xa, xb, Y_FRONT, y_mot1, ZT - 1.0, pcb_bot))
-    solids.append(_box(-25.0, 25.0, Y_FRONT, -13.0, ZT - 1.0, pcb_bot))
-
-    # --- 5. Suporte da Lens2 (rasgo embutido na longarina lateral, topo nivelado em ZT) ---
-    for s in (-1, 1):
-        sx0, sx1 = sorted((s * (x_mid_in - 1.0), s * (w2 / 2.0 + 0.25)))
-        slots.append(_local_box(C2, n2, c2, sx0, sx1, -(5.0 / 2 + 0.25), 5.0 / 2 + 0.25, -5.0, 8.0))
-
-    # --- 6. Suporte do BackMirror (pilares fundidos à parede traseira e longarinas) ---
-    xb_in = 34.0                   # engaste de 3,25 mm nas pontas do espelho; >3 mm livre dos leques
-    for s in (-1, 1):
-        xa, xb = sorted((s * xb_in, s * (x_back_in + 1.0)))
-        solids.append(_box(xa, xb, 64.5, Y_BACK, Z_FLOOR, z_rear_top))
+        xa, xb = sorted((s * xb_in, s * x_rear))
+        solids.append(_box(xa, xb, 64.5, Y_BACK, 12.0, z_rear))
         sx0, sx1 = sorted((s * (xb_in - 1.0), s * (wb / 2.0 + 0.25)))
         slots.append(_local_box(Cb, nb, cb, sx0, sx1, -(2.0 / 2 + 0.25), 2.0 / 2 + 0.25, -4.0, 8.0))
 
-    # --- 7. Pórtico da Lens1 (suspenso sobre o leque 2, apoiado nas longarinas altas) ---
-    x1_in = 25.0                   # engaste de 3,64 mm na lente; >2 mm livre do leque 1
-    p_bm, p_fm = P["bm"], P["fm"]
-    slope2 = (p_bm.z - p_fm.z) / (p_bm.y - p_fm.y)
-
-    def z_beam2(y):
-        return p_fm.z + (y - p_fm.y) * slope2
-
-    z1_lo0 = z_beam2(y1_0) + 2.5   # ~29,1 mm (em y=42,4)
-    z1_lo1 = z_beam2(y1_1) + 1.8   # ~33,8 mm (em y=54,6)
-    l1_yz = [(y1_0, z1_lo0), (y1_1, z1_lo1), (y1_1, z_rear_top), (y1_0, z_rear_top)]
+    # pórtico suspenso da Lens1 (face inferior sobe de 30,5 para 33,2 mm, >= 1,4 mm de parede sob a lente)
+    x1_in = 25.0
+    z1_lo0, z1_lo1 = fan2_z(y_l1_0), fan2_z(y_l1_1)
+    l1_yz = [
+        (y_l1_0, z1_lo0),
+        (y_l1_1, z1_lo1),
+        (y_l1_1, z_rear),
+        (y_l1_0, z_rear),
+    ]
+    side_hi_yz = [
+        (y_l1_1, z1_lo1),
+        (64.5, 37.0),
+        (64.5, z_rear),
+        (y_l1_1, z_rear),
+    ]
     for s in (-1, 1):
-        xa, xb = sorted((s * x1_in, s * (x_back_in + 0.5 if s > 0 else 45.5)))
+        # parede lateral alta conectando o pórtico da Lens1 ao pilar do BackMirror sem degrau em X (|x| = 34..42,5)
+        xa, xb = sorted((s * xb_in, s * x_rear))
+        solids.append(_yz_prism(side_hi_yz, xa, xb))
+        xa, xb = sorted((s * x1_in, s * x_rear))
         solids.append(_yz_prism(l1_yz, xa, xb))
         sx0, sx1 = sorted((s * (x1_in - 1.0), s * (w1 / 2.0 + 0.25)))
-        slots.append(_local_box(C1, n1, c1, sx0, sx1, -(7.0 / 2 + 0.25), 7.0 / 2 + 0.25, -4.0, 8.0))
+        slots.append(_local_box(C1, n1, c1, sx0, sx1, -(7.0 / 2 + 0.25), 7.0 / 2 + 0.25, -4.0, 9.5))
 
-    # --- 8. Berço integrado do laser 405 nm (sela + canal do módulo) e do espelho frontal 45° ---
-    py_l, pz_l = d["poly"]
-    ya_l = py_l + d.get("ld_off", 6.0)
-    za_l = pz_l + lb.Z0
-    xm_l = d.get("fold_x", 51.0)
-    ys_l = d.get("fold_slit_y", 30.0)
-    zb_l = za_l - 4.0                           # fundo da sela de alumínio (36,0 mm)
-    y_sad0 = ys_l + 0.5                         # após a fenda de 0,5 mm (30,5 mm)
-    y_sad1 = y_sad0 + 6.0 + 30.0                # comprimento da sela (36,0 mm -> 66,5 mm)
-    # berço superior sob toda a sela alinhado à lateral externa x_mid_out (64 mm, sem degrau)
-    solids.append(_box(x_back_in, x_mid_out, y_sad0, y_sad1, 31.0, zb_l))
-    # apoio inferior contínuo do berço até o piso (face externa coplanar em x_mid_out = 64 mm)
-    solids.append(_box(x_back_out, x_mid_out, y_l2_end, y_sad1, Z_FLOOR, 31.5))
-    solids.append(_box(x_back_in, x_mid_out, 50.0, y_sad1, Z_FLOOR, 31.5))
-    # canal central rebaixado para o cilindro Ø12 do módulo (desce até za_l - 6 = 34,0)
-    slots.append(_box(xm_l - 6.2, xm_l + 6.2, y_sad0 - 0.5, y_sad1 + 1.0, za_l - 6.5, zb_l + 1.0))
+    # travessa sobre a Lens1: fecha os dois consoles num pórtico (não ficam mais em balanço só na parede);
+    # rasgo da lente atravessa a travessa para a inserção continuar por cima
+    z_br = z_rear + 4.0
+    # pés verticais sob o pórtico da Lens1 e as paredes altas: o leque 2 estreita em direção ao
+    # BackMirror (meia-largura ~42 em y = 41 -> ~31 em y = 64), então por fora dele o material desce
+    # em parede vertical até o fundo, sem a face inclinada em balanço (1,5 mm de folga do leque)
+    def fan2_half(y):
+        return 42.1 - (y - 41.0) * 0.483
 
-    # suporte traseiro integrado do espelho frontal de 45° (nasce da plataforma direita)
-    s2 = 1.0 / math.sqrt(2.0)
-    u_fm = V(s2, s2, 0.0)
-    v_fm = V(s2, -s2, 0.0)                      # aponta para trás da face refletora
-    w_fm = V(0.0, 0.0, -1.0)                    # +w = para baixo
-    C_fold = V(xm_l, ya_l, za_l)
-    w_base = za_l - (ZT - 1.0)                  # desce até dentro da plataforma (z = ZT - 1)
-    fold_back = Part.makeBox(11.0, 2.7, w_base + 4.5, V(-5.5, 0.80, -4.5))
-    solids.append(placed(fold_back, C_fold, u_fm, v_fm, w_fm))
-    fold_shelf = Part.makeBox(11.0, 4.25, 2.95, V(-5.5, -0.75, 6.05))
-    solids.append(placed(fold_shelf, C_fold, u_fm, v_fm, w_fm))
+    for s in (-1, 1):
+        # baixo (até z_r_back, sob o módulo 405 nm): do leque até a parede lateral (a rampa interna tinha ~3,6 mm de vão)
+        lo = [(fan2_half(y_l2_1 + 6.0) + 1.5, y_l2_1 + 6.0), (x_l2_in, y_l2_1), (x_l2_in + 2.0, y_l2_1),   # ponta chanfrada (x_rear + 2.0, 48.0),
+              (x_rear + 2.0, 64.5), (fan2_half(64.5) + 1.5, 64.5)]
+        # alto (até z_rear): sob o pórtico e as paredes altas, sem passar de |x| = x_rear
+        y_hi = 41.0 + (42.1 + 1.5 - x_rear) / 0.483             # onde a folga do leque cruza |x| = x_rear
+        hi = [(x_rear, y_hi), (x_rear, 64.5), (fan2_half(64.5) + 1.5, 64.5)]
+        for pts, z1 in ((lo, z_r_back), (hi, z_rear)):
+            pts = [(s * x, y) for x, y in pts]
+            if s < 0:
+                pts.reverse()
+            solids.append(_xy_prism(pts, Z_BOT, z1))
 
-    # fusão única + cortes dos rasgos + aparo pela cavidade interna
+    # tampo contínuo da Lens1 até o bloco do BackMirror: fecha pórtico + paredes altas + bloco traseiro
+    # num quadro (rigidez à torção; a distância Lens1 -> BackMirror não flexiona)
+    solids.append(_box(-x_rear, x_rear, y_l1_0, Y_BACK, z_rear - 0.5, z_br))
+    # rasgo do BackMirror atravessando o tampo (o espelho continua entrando por cima)
+    slots.append(_local_box(Cb, nb, cb, -(wb / 2.0 + 0.25), wb / 2.0 + 0.25, -(2.0 / 2 + 0.25), 2.0 / 2 + 0.25, -4.0, 16.0))
+    slots.append(_local_box(C1, n1, c1, -(x1_in - 0.5), x1_in - 0.5, -(7.0 / 2 + 0.25), 7.0 / 2 + 0.25, 2.0, 9.5))
+
+    # --- 5. Rasgos da Lens2 (rasgo inclinado na altura da lente + canal vertical alinhado de inserção) ---
+    for s in (-1, 1):
+        sx0, sx1 = sorted((s * (x_l2_in - 1.0), s * (w2 / 2.0 + 0.25)))
+        slots.append(_local_box(C2, n2, c2, sx0, sx1, -(5.0 / 2 + 0.25), 5.0 / 2 + 0.25, -5.0, 5.2))
+        slots.append(_box(sx0, sx1, 19.1, 27.6, 21.5, z_main + 1.0))
+
+    # fusão única + cortes dos rasgos + inclinação óptica (atualmente 0°)
     shape = solids[0].multiFuse(solids[1:])
     if slots:
         shape = shape.cut(Part.makeCompound(slots))
-    shape = shape.common(inner)
-    shape = lb._tilt(shape.removeSplitter())
+    m0, m1, _ = d["motor_pcb"]
+    sob_pcb = (-35.0, 35.0, m0, m1)                          # placa do motor do polígono: apoio maciço (vibração)
+    # rampa lateral reta: corta tudo que sobra fora da linha (±X_OUT, Y_CHANF) -> (±x_rear, Y_BACK)
+    for s in (-1, 1):
+        tri = [(s * X_OUT, Y_CHANF), (s * (X_OUT + 1.0), Y_CHANF), (s * (X_OUT + 1.0), Y_BACK + 1.0),
+               (s * x_rear, Y_BACK + 1.0), (s * x_rear, Y_BACK)]
+        if s < 0:
+            tri.reverse()
+        shape = shape.cut(_xy_prism(tri, Z_BOT - 1.0, z_br + 1.0))
+    shape = shape.removeSplitter()
+    # alívios simples e simétricos, abertos por cima (imprimem sem suporte), paredes e piso de 3 mm
+    pockets = []
+    for w in (wall_L, wall_R):
+        # parede lateral atrás da Lens2: casca de 3 mm (bolsão = contorno recuado 3 mm)
+        f = Part.Face(Part.makePolygon([V(x, y, Z_BOT + 3.0) for x, y in w] + [V(w[0][0], w[0][1], Z_BOT + 3.0)]))
+        f = f.common(_box(-X_OUT, X_OUT, y_l2_1 + 3.0, Y_BACK, Z_BOT + 3.0, z_main).Faces[4]).Faces[0]
+        inner = f.makeOffset2D(-3.0, join=2)
+        pockets.append(inner.extrude(V(0, 0, z_r_back + 1.0 - (Z_BOT + 3.0))))
+    shape = shape.cut(Part.makeCompound(pockets)).removeSplitter()
+    shape = _para_impressao(shape)
+    shape = lb._tilt(shape)
     return [("LSU_BaseOptica_print", shape, "print")]

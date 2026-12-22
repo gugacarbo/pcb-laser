@@ -40,7 +40,7 @@ from ._util import placed, poly_face
 
 V = App.Vector
 
-TILT = 5.0                       # ° (frente para baixo)
+TILT = 0.0                       # ° (base própria horizontal; 5° era da carcaça Brother original)
 Z0 = 47.3                        # tampa -> boca da janela, medido perpendicular à tampa
 
 # perfil da caixa no corte (y, z_tampa): z_tampa = 0 no rim da bandeja, negativo para baixo.
@@ -210,8 +210,7 @@ def brother_parts(scan_len, d=None):
             lid_scr.append(ld405._place(ld405.din912(8.0), V(hx, hy, Z0 + d["lid_t"]), -ld405.Z))
     out.append(("LSU_Lid_print", lid, "print", 75))
     out.append(("LSU_Lid_Screws", Part.makeCompound(lid_scr), "steel", 0))
-    out.append(("LSU_Window", Part.makeBox(win_w - 4, 6.0, 1.5, V(-(win_w - 4) / 2, ey - 3.0, Z0 + d["window"][1] - 0.75)),
-                "glass", 60))
+    # sem vidro na saída: a base óptica é aberta, o vidro não vedava nada (só deslocava o foco ~0,5 mm)
 
     # ---------- polígono de 6 faces + motor ----------
     py, pz = d["poly"]

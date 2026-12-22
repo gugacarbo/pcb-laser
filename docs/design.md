@@ -743,6 +743,10 @@ por calço e o `lsu_focus` é um parâmetro.
 
 #### 6.5.1 Adaptação do diodo 405 nm
 
+> **Histórico.** Esta seção descreve a versão dentro da carcaça original. Hoje o laser fica num carro
+> ajustável sobre a base óptica, apontado direto para o polígono: ver a
+> [SPEC-0011](specs/0011-motor-do-poligono-e-laser-apoiados-na-base-optica.md).
+
 Arquivo próprio: [`cad/parts/ld405.py`](../cad/parts/ld405.py). `parts()` gera todas as peças
 (mecânica, fixadores e elétrica) e os furos a fazer na carcaça; `beam()` dá o feixe até o
 polígono; os parâmetros ficam em `LD`. A `lsu_brother.brother_parts()` chama esse arquivo,

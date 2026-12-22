@@ -84,17 +84,17 @@ P = dict(
     registration=True,
     board_clamps=True, clamp_x=45.0,  # presilhas da placa na borda de trás, em ±x (fora do monitor)
     clamp_overlap=3.0, clamp_t=1.5,             # quanto a presilha cobre da placa / espessura sobre ela
-    beam_mon=True,            # monitor de potência fixo (BPW34 sob o berço, na ponta da varredura)
+    beam_mon=False,           # monitor de potência fixo (BPW34 sob o berço, na ponta da varredura); removido da montagem
     beam_mon_clear=3.0,       # fundo do bloco do monitor -> topo da mesa
-    focus_ptr=True,           # medidor de foco: 2 ponteiros 650 nm convergindo no foco, sob a LSU (esboço)
+    focus_ptr=False,          # removido da montagem; medidor de foco: 2 ponteiros 650 nm convergindo no foco, sob a LSU (esboço)
     focus_ptr_y=167.0,        # y do ponto de convergência: onde o fundo da carcaça já sobe o bastante (>= ~157 no bloco)
     focus_ptr_gap=1.5,        # bloco -> fundo da carcaça, mínimo
 )
 
 
 def _lsu_optica(d):
-    from parts import lsu_brother                     # import tardio: o módulo da LSU precisa do FreeCAD
-    return lsu_brother.optica(d)
+    from ponte import modulo                          # peças em build123d (cad/b123d/)
+    return modulo("lsu_brother").optica(d)
 
 
 def derivadas(P=P):

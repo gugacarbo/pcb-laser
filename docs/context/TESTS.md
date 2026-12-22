@@ -2,7 +2,7 @@
 
 ## Antes de editar
 
-Use GNU Make, Python 3 e FreeCAD 1.1. `cad/tools/fc.sh` procura `freecadcmd` em `$FREECADCMD`, no `PATH`, na montagem do AppImage aberto, em `~/Applications/squashfs-root/usr/bin/freecadcmd` e, por fim, no AppImage `~/Applications/FreeCAD_1.1*.AppImage` (versão de referência: FreeCAD 1.1.4). Com outra versão, `fc.sh` imprime um aviso `⚠`. Se necessário, aponte `FREECADCMD` para o binário da instalação local. Os scripts acham a raiz do repo por `PCB_ROOT` (exportado por `fc.sh`), por `__file__` ou pela pasta atual; na GUI, defina `__file__` antes do `exec`, como nos exemplos abaixo. Instale o pre-commit do CASA com `make hooks`.
+Use GNU Make, Python 3, FreeCAD 1.1 e `uv`; rode `uv sync` uma vez para criar o ambiente build123d das peças (`.venv/`), do qual a montagem depende. `cad/tools/fc.sh` procura `freecadcmd` em `$FREECADCMD`, no `PATH`, na montagem do AppImage aberto, em `~/Applications/squashfs-root/usr/bin/freecadcmd` e, por fim, no AppImage `~/Applications/FreeCAD_1.1*.AppImage` (versão de referência: FreeCAD 1.1.4). Com outra versão, `fc.sh` imprime um aviso `⚠`. Se necessário, aponte `FREECADCMD` para o binário da instalação local. Os scripts acham a raiz do repo por `PCB_ROOT` (exportado por `fc.sh`), por `__file__` ou pela pasta atual; na GUI, defina `__file__` antes do `exec`, como nos exemplos abaixo. Instale o pre-commit do CASA com `make hooks`.
 
 ## Checagens locais
 
@@ -18,13 +18,23 @@ make lib ID=limit_switch_l1          # peça de fornecedor: caixa, furos e ponto
 V=1 make check                       # mostra a saída completa
 ```
 
-Ao alterar `cad/parts/`, confira primeiro a peça correspondente com `make peca P=<módulo>` e depois rode `make check` na montagem. Use `make check-tudo` quando precisar medir paredes; a primeira execução pode ser mais lenta até preencher o cache.
+Ao alterar `cad/b123d/`, confira primeiro a peça correspondente com `make peca P=<módulo>` e depois rode `make check` na montagem. Use `make check-tudo` quando precisar medir paredes; a primeira execução pode ser mais lenta até preencher o cache.
 
 `make check` e `make check-tudo` trabalham em `build/` (`PCB_OUT`) e gravam o relatório completo em `build/checagem.md`. Não alteram o modelo oficial, a BOM nem `docs/checagem.md`. Use os resultados numéricos para validar geometria; só solicite imagem da GUI quando o usuário quiser vê-la.
 
-`make check` também roda `cad/tests/pe_perfil.py` e `cad/tests/biblioteca.py` (catálogo de `cad/vendor/`).
+`make check` também roda `cad/b123d/testar_espelho.py`, `cad/b123d/testar_apoios.py`, `cad/b123d/testar_rotor_laser.py`, `cad/tests/pe_perfil.py` e `cad/tests/biblioteca.py` (catálogo de `cad/vendor/`).
 
-`FC_NO_CACHE=1` ignora o cache de geometria e o da biblioteca; `make limpar` **apaga** `build/` e `.cache/`, ambos ignorados pelo Git.
+Se a ponte com o build123d falhar, o erro completo fica em `.cache/ponte/servidor.log`. `FC_NO_CACHE=1` ignora o cache das peças; `make limpar` **apaga** `build/` e `.cache/`, ambos ignorados pelo Git.
+
+## Comparar com a versão antiga em FreeCAD
+
+```bash
+cad/tools/fc.sh cad/b123d/referencia_fc.py       # grava as formas de cad/parts/ em build/ref123d/
+uv run python cad/b123d/conferir.py mesa berco   # compara; sem argumentos, todos os módulos
+ANTIGA=1 make peca P=mesa                        # inspeciona a peça antiga
+```
+
+Serve para provar que uma refatoração não mudou a geometria. Uma mudança de projeto feita só em `cad/b123d/` passa a acusar diferença, o que é esperado. Falha conhecida: `linear_motion.nut_bracket`, com as medidas padrão da função (0,75 mm³); `nut_bracket_montagem`, com as medidas da máquina, passa. `lsu_brother.brother_parts` acusa o `LSU_BackMirror` 1 mm mais para trás, de propósito: a face refletora é que passa pelo ponto óptico. `base_optica` não está nos casos porque a versão build123d já evoluiu.
 
 ## Inspecionar um grupo na GUI
 
